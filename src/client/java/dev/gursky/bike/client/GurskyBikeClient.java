@@ -156,8 +156,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         float throttleAxis = (throttle.isDown() ? 1.0F : 0.0F)
                 - (reverse.isDown() ? 1.0F : 0.0F);
-        float steeringAxis = (steerRight.isDown() ? 1.0F : 0.0F)
-                - (steerLeft.isDown() ? 1.0F : 0.0F);
+        float steeringAxis = (steerLeft.isDown() ? 1.0F : 0.0F)
+                - (steerRight.isDown() ? 1.0F : 0.0F);
 
         ClientPlayNetworking.send(new BikeControlPayload(
                 throttleAxis,
