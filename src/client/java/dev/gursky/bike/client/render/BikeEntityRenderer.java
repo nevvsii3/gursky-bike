@@ -169,22 +169,26 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.frontWheelRotation)));
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
-        submitMesh(frontWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
-        submitMesh(frontSpokes, poseStack, collector, state.lightCoords, METAL_COLOR);
-        submitMesh(frontRim, poseStack, collector, state.lightCoords, METAL_COLOR);
-        submitMesh(frontRotor, poseStack, collector, state.lightCoords, ROTOR_COLOR);
-        submitMesh(frontCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
+        submitMeshes(new BikeMeshBuilder.Mesh[]{
+                        frontWheel, frontSpokes, frontRim, frontRotor, frontCaliper
+                },
+                new int[]{
+                        weatherColor(TIRE_COLOR, state.wheelWear),
+                        METAL_COLOR, METAL_COLOR, ROTOR_COLOR, CALIPER_COLOR
+                }, poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
         poseStack.pushPose();
         poseStack.translate(wheelWobbleOffset(state.rearWheelRotation, state.wheelWobble), state.rearWheelY, state.rearWheelZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.rearWheelRotation)));
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
-        submitMesh(rearWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
-        submitMesh(rearSpokes, poseStack, collector, state.lightCoords, METAL_COLOR);
-        submitMesh(rearRim, poseStack, collector, state.lightCoords, METAL_COLOR);
-        submitMesh(rearRotor, poseStack, collector, state.lightCoords, ROTOR_COLOR);
-        submitMesh(rearCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
+        submitMeshes(new BikeMeshBuilder.Mesh[]{
+                        rearWheel, rearSpokes, rearRim, rearRotor, rearCaliper
+                },
+                new int[]{
+                        weatherColor(TIRE_COLOR, state.wheelWear),
+                        METAL_COLOR, METAL_COLOR, ROTOR_COLOR, CALIPER_COLOR
+                }, poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
         poseStack.popPose();
@@ -207,12 +211,27 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
     private static void submitMesh(BikeMeshBuilder.Mesh mesh, PoseStack poseStack,
                                    SubmitNodeCollector collector, int light, int color) {
-        PoseStack.Pose pose = poseStack.last();
+        submitMeshes(new BikeMeshBuilder.Mesh[]{mesh}, new int[]{color},
+                poseStack, collector, light);
+    }
+
+    /**
+     * Submit several material groups in one custom-geometry node. This keeps
+     * per-part colors while avoiding five collector submissions for each wheel.
+     */
+    private static void submitMeshes(BikeMeshBuilder.Mesh[] meshes, int[] colors,
+                                     PoseStack poseStack, SubmitNodeCollector collector, int light) {
+        if (meshes.length != colors.length) {
+            throw new IllegalArgumentException("Each bike mesh must have a matching color");
+        }
         collector.submitCustomGeometry(poseStack, RENDER_TYPE, (ignoredPose, buffer) -> {
-            for (BikeMeshBuilder.Triangle triangle : mesh.triangles()) {
-                putVertex(buffer, ignoredPose, triangle.a(), light, color);
-                putVertex(buffer, ignoredPose, triangle.b(), light, color);
-                putVertex(buffer, ignoredPose, triangle.c(), light, color);
+            for (int i = 0; i < meshes.length; i++) {
+                int color = colors[i];
+                for (BikeMeshBuilder.Triangle triangle : meshes[i].triangles()) {
+                    putVertex(buffer, ignoredPose, triangle.a(), light, color);
+                    putVertex(buffer, ignoredPose, triangle.b(), light, color);
+                    putVertex(buffer, ignoredPose, triangle.c(), light, color);
+                }
             }
         });
     }
