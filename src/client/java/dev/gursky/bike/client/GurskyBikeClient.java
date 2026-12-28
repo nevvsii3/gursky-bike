@@ -82,7 +82,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     }
 
     private static void registerBikeRenderers() {
-        EntityRendererProvider<?> renderer = BikeEntityRenderer::new;
+        EntityRendererProvider<BikeEntity> renderer = BikeEntityRenderer::new;
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
                 ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("bmx")), renderer);
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
