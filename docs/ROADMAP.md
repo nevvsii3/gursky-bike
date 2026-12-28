@@ -38,8 +38,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Server-side consecutive spin landing combo with a timed window and capped score multiplier.
 - [x] Initial rider HUD for server-synchronized score, spin combo, and balance reserve.
 - [x] Include bunny hops, Manual, Wheelie, and 180/360 spins in one server-authoritative combo scoring chain.
-- [ ] Expand HUD customization and presentation; add trick state machine and advanced landing quality.
-- [ ] Trick state machine, landing quality, and score calculation.
+- [ ] Expand HUD customization and presentation.
+- [ ] Advanced trick state machine, landing quality, and score tuning.
 - [ ] Fall and recovery loop.
 
 ## Stage 3 — customization and workshop
