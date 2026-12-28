@@ -55,8 +55,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
         reverse = register("key.gursky_bike.reverse", InputConstants.KEY_S);
         steerLeft = register("key.gursky_bike.steer_left", InputConstants.KEY_A);
         steerRight = register("key.gursky_bike.steer_right", InputConstants.KEY_D);
-        brake = register("key.gursky_bike.brake", InputConstants.KEY_LCONTROL);
-        bunnyHop = register("key.gursky_bike.bunny_hop", InputConstants.KEY_B);
+        brake = register("key.gursky_bike.brake_v2", InputConstants.KEY_LCONTROL);
+        bunnyHop = register("key.gursky_bike.bunny_hop_v2", InputConstants.KEY_B);
         manual = register("key.gursky_bike.manual", InputConstants.KEY_C);
         wheelie = register("key.gursky_bike.wheelie", InputConstants.KEY_V);
         spin180 = register("key.gursky_bike.spin_180", InputConstants.KEY_R);
