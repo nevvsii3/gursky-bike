@@ -178,12 +178,12 @@ public final class BikeEntity extends Entity {
         return trickBalance;
     }
 
-    /** Points awarded for the most recent landing. */
+    /** Points awarded for the most recent completed trick. */
     public int getLastTrickScore() {
         return lastTrickScore;
     }
 
-    /** Session score accumulated from clean spin landings, including combo bonuses. */
+    /** Session score accumulated from all scored tricks, including combo bonuses. */
     public int getTotalTrickScore() {
         return totalTrickScore;
     }
