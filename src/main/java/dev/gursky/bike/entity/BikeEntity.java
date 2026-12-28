@@ -368,6 +368,24 @@ public final class BikeEntity extends Entity {
             return InteractionResult.PASS;
         }
 
+        if (player.getItemInHand(hand).getItem() instanceof dev.gursky.bike.item.BikeUpgradeItem upgrade) {
+            BikePart part = upgrade.part();
+            BikePartTier currentTier = getPartTier(part);
+            if (upgrade.tier().id() <= currentTier.id()) {
+                return InteractionResult.FAIL;
+            }
+            if (level().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!installPartTier(part, upgrade.tier())) {
+                return InteractionResult.FAIL;
+            }
+            if (!player.getAbilities().instabuild) {
+                player.getItemInHand(hand).shrink(1);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         BikePart repairPart = BikeItems.repairPartFor(player.getItemInHand(hand).getItem());
         if (repairPart != null) {
             if (getPartCondition(repairPart) >= repairPart.maximumCondition()) {
