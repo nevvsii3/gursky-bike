@@ -153,6 +153,10 @@ public final class BikeEntity extends Entity {
      * not need to trust or synchronize raw rider key presses.
      */
     private void updatePassengerLeanAngle() {
+        if (getPassengers().isEmpty()) {
+            passengerLeanAngle += (0.0F - passengerLeanAngle) * 0.16F;
+            return;
+        }
         double bikeYaw = Math.toRadians(getYRot());
         double forwardX = -Math.sin(bikeYaw);
         double forwardZ = Math.cos(bikeYaw);
