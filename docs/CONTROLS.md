@@ -1,18 +1,21 @@
-# Rider input and authority
+# Rider controls
 
-## Current server protocol
+## Default key mappings
 
-The common networking layer registers `gursky_bike:bike_control` as a serverbound play payload. Each payload carries:
-- `throttle`: finite float, normalized to [-1, 1];
-- `steering`: finite float, normalized to [-1, 1];
-- `braking`: boolean.
+All five mappings can be changed in Options → Controls → GURSKY_BIKE.
 
-The server accepts controls only when the sending player is the sole passenger of the exact bike they are currently riding. The payload contains no entity ID, so a client cannot nominate another player's bike. Non-finite axes are rejected and neutralize the current input. The bike returns to neutral input after 10 server ticks without a fresh control packet.
+| Action | Default |
+|---|---|
+| Throttle | W |
+| Reverse | S |
+| Steer left | A |
+| Steer right | D |
+| Brake | Left Shift |
 
-The shared simulation clamps finite axes to [-1, 1] and applies the bike's server-side handling profile.
+The client samples these mappings while riding a BMX or Dirt Jump bike and sends a control snapshot to the server every two client ticks. On dismount, it sends one neutral snapshot.
 
-## Remaining work
+## Server authority
 
-Keyboard bindings and the periodic client packet sender are not connected yet. This is the server-side receiving and validation foundation, not a complete playable keyboard control system. Input sequence numbers, explicit rate limiting, movement snapshots, reconciliation, and client prediction remain future work.
+The server accepts a control packet only when the sending player is the sole passenger of the bike they are currently riding. The packet contains no entity ID, position, or velocity. The server clamps finite throttle and steering axes to [-1, 1], rejects non-finite values, and resets stale input after 10 server ticks without a fresh packet.
 
-Input must also be reset on dismount, disconnect, death, or timeout. The server must never accept client-supplied position or velocity as authoritative state.
+This is the first playable input path, not the finished vehicle controller. Input rate limiting, sequence numbers, client prediction, movement snapshots, and reconciliation remain future work.
