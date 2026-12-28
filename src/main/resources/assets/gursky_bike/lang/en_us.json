@@ -18,6 +18,7 @@
   "key.gursky_bike.wheelie": "Wheelie (hold V)",
   "key.gursky_bike.spin_180": "180 spin (R, auto-hop)",
   "key.gursky_bike.spin_360": "360 spin (T, auto-hop)",
+  "key.gursky_bike.hud_position": "Cycle HUD position (F7)",
   "hud.gursky_bike.title": "GURSKY BIKE",
   "hud.gursky_bike.score": "SCORE  %s",
   "hud.gursky_bike.landed": "TRICK  +%s",
