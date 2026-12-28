@@ -49,7 +49,7 @@ public record BikeModelGeometry(
         Vec3 seatTip = new Vec3(0.0F, 0.91F, 0.20F);
 
         return new BikeModelGeometry(
-                1.18F, 0.34F, 0.095F, 36,
+                1.18F, 0.34F, 0.085F, 36,
                 List.of(
                         new Tube("top_tube", seatCluster, headTop, 0.035F),
                         new Tube("down_tube", bottomBracket, headBottom, 0.040F),
@@ -88,8 +88,8 @@ public record BikeModelGeometry(
                         new Tube("saddle", seatTip.offset(-0.13F, 0.025F, -0.04F),
                                 seatTip.offset(0.13F, 0.025F, -0.04F), 0.055F)
                 ),
-                new Wheel(frontAxle, 0.34F, 0.095F, 36),
-                new Wheel(rearAxle, 0.34F, 0.095F, 36)
+                new Wheel(frontAxle, 0.34F, 0.085F, 36),
+                new Wheel(rearAxle, 0.34F, 0.085F, 36)
         );
     }
 
@@ -105,7 +105,7 @@ public record BikeModelGeometry(
         Vec3 seatTip = new Vec3(0.0F, 0.97F, 0.22F);
 
         return new BikeModelGeometry(
-                1.34F, 0.37F, 0.11F, 36,
+                1.34F, 0.37F, 0.09F, 36,
                 List.of(
                         new Tube("top_tube", seatCluster, headTop, 0.039F),
                         new Tube("down_tube", bottomBracket, headBottom, 0.046F),
@@ -144,8 +144,8 @@ public record BikeModelGeometry(
                         new Tube("saddle", seatTip.offset(-0.15F, 0.025F, -0.045F),
                                 seatTip.offset(0.15F, 0.025F, -0.045F), 0.060F)
                 ),
-                new Wheel(frontAxle, 0.37F, 0.11F, 36),
-                new Wheel(rearAxle, 0.37F, 0.11F, 36)
+                new Wheel(frontAxle, 0.37F, 0.09F, 36),
+                new Wheel(rearAxle, 0.37F, 0.09F, 36)
         );
     }
 
