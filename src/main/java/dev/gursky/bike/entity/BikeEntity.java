@@ -188,13 +188,13 @@ public final class BikeEntity extends Entity {
         return totalTrickScore;
     }
 
-    /** Number of consecutive scored spin landings in the active combo chain. */
-    public int getSpinComboCount() {
+    /** Number of consecutive scored tricks in the active combo chain. */
+    public int getTrickComboCount() {
         return spinComboCount;
     }
 
-    /** Current score multiplier for the spin combo chain. */
-    public double getSpinComboMultiplier() {
+    /** Current score multiplier for the trick combo chain. */
+    public double getTrickComboMultiplier() {
         return BikeTrickScoring.comboMultiplier(spinComboCount);
     }
 
