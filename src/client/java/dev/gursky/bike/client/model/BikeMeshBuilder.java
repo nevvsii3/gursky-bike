@@ -50,6 +50,13 @@ public final class BikeMeshBuilder {
     public static Mesh buildDrivetrain(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.drivetrain());
+        // A pair of chain runs links the rear hub to the bottom bracket.
+        for (float side : new float[]{-0.065F, 0.065F}) {
+            addCylinder(triangles,
+                    new BikeModelGeometry.Vec3(side, 0.035F, 0.035F),
+                    new BikeModelGeometry.Vec3(side, 0.30F, 0.34F),
+                    0.006F, 6);
+        }
         return new Mesh(triangles);
     }
 
@@ -57,6 +64,17 @@ public final class BikeMeshBuilder {
     public static Mesh buildWheel(BikeModelGeometry.Wheel wheel) {
         List<Triangle> triangles = new ArrayList<>();
         addWheel(triangles, wheel);
+        return new Mesh(triangles);
+    }
+
+    /** Metallic sidewall rim rings, rendered separately from the tire. */
+    public static Mesh buildWheelRims(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        Vector center = vector(wheel.center());
+        float majorRadius = wheel.radius() * 0.88F;
+        float halfWidth = wheel.width() * 0.5F;
+        addRim(triangles, center, majorRadius, halfWidth * 0.72F, 0.012F);
+        addRim(triangles, center, majorRadius, -halfWidth * 0.72F, 0.012F);
         return new Mesh(triangles);
     }
 
@@ -123,10 +141,6 @@ public final class BikeMeshBuilder {
 
         // Hub and spokes are represented as slim cylinders; alternating sides
         // keeps the wheel readable from either side of the bike.
-        // Two narrow alloy rim rings sit just inside the tire sidewalls.
-        addRim(output, center, majorRadius, halfWidth * 0.72F, 0.012F);
-        addRim(output, center, majorRadius, -halfWidth * 0.72F, 0.012F);
-
         addCylinder(output,
                 new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
                 new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
