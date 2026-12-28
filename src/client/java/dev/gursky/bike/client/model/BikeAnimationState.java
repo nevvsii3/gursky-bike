@@ -38,6 +38,7 @@ public record BikeAnimationState(
             float steeringInput,
             boolean manual,
             boolean wheelie,
+            boolean pedaling,
             boolean grounded
     ) {
         BikeAnimationState current = previous == null ? REST : previous;
@@ -47,7 +48,9 @@ public record BikeAnimationState(
         float wheelStep = speed / BMX_WHEEL_RADIUS;
         float frontWheel = wrapAngle(current.frontWheelRotation + wheelStep);
         float rearWheel = wrapAngle(current.rearWheelRotation + wheelStep);
-        float crank = wrapAngle(current.crankRotation + wheelStep * PEDAL_TO_WHEEL_RATIO);
+        float crank = pedaling
+                ? wrapAngle(current.crankRotation + wheelStep * PEDAL_TO_WHEEL_RATIO)
+                : current.crankRotation;
 
         float steeringTarget = steering * MAX_STEERING_ANGLE;
         float nextSteering = approach(current.steeringAngle, steeringTarget, 0.28F);
