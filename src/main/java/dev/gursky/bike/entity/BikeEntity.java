@@ -70,6 +70,7 @@ public final class BikeEntity extends Entity {
     private float condition = 100.0F;
     private final Map<BikePart, Float> partConditions = new EnumMap<>(BikePart.class);
     private final BikeBuildModel bikeBuild = new BikeBuildModel();
+    private float passengerLeanAngle;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -130,9 +131,28 @@ public final class BikeEntity extends Entity {
         double pitchedY = saddleOffset.y * pitchCos - saddleOffset.z * pitchSin;
         double pitchedZ = saddleOffset.y * pitchSin + saddleOffset.z * pitchCos;
 
-        // Match the frame's ground lean using the synchronized yaw change.
-        // The rider's key state is intentionally not trusted or required here:
-        // the authoritative turn rate and actual chassis rotation are enough.
+        // Renderer order is pitch, then lean, then yaw. The smoothed lean
+        // state is advanced on both sides from the synchronized chassis turn.
+        double leanCos = Math.cos(passengerLeanAngle);
+        double leanSin = Math.sin(passengerLeanAngle);
+        double leanedX = -pitchedY * leanSin;
+        double leanedY = pitchedY * leanCos;
+        double yawRadians = -bikeYaw;
+        double yawCos = Math.cos(yawRadians);
+        double yawSin = Math.sin(yawRadians);
+        return position().add(
+                leanedX * yawCos + pitchedZ * yawSin,
+                leanedY,
+                -leanedX * yawSin + pitchedZ * yawCos
+        );
+    }
+
+    /**
+     * Smooth the rider's seat anchor with the same response used by the bike's
+     * visual lean. Derive steering from authoritative yaw change so clients do
+     * not need to trust or synchronize raw rider key presses.
+     */
+    private void updatePassengerLeanAngle() {
         double bikeYaw = Math.toRadians(getYRot());
         double forwardX = -Math.sin(bikeYaw);
         double forwardZ = Math.cos(bikeYaw);
@@ -147,27 +167,14 @@ public final class BikeEntity extends Entity {
         yawDelta %= 360.0F;
         if (yawDelta > 180.0F) yawDelta -= 360.0F;
         if (yawDelta < -180.0F) yawDelta += 360.0F;
-        double lean = 0.0D;
+
+        double targetLean = 0.0D;
         if (onGround() && turnRate > 1.0E-4D && Math.abs(yawDelta) <= turnRate * 1.75D) {
             double travelSteering = -yawDelta / turnRate;
             double leanSpeedFactor = Math.min(1.0D, Math.abs(forwardSpeed) / 0.42D);
-            lean = -travelSteering * 0.32D * leanSpeedFactor;
+            targetLean = -travelSteering * 0.32D * leanSpeedFactor;
         }
-
-        // Renderer order is pitch, then lean, then yaw. Apply the same transform
-        // to the saddle anchor so the passenger stays centered over the seat.
-        double leanCos = Math.cos(lean);
-        double leanSin = Math.sin(lean);
-        double leanedX = -pitchedY * leanSin;
-        double leanedY = pitchedY * leanCos;
-        double yawRadians = -bikeYaw;
-        double yawCos = Math.cos(yawRadians);
-        double yawSin = Math.sin(yawRadians);
-        return position().add(
-                leanedX * yawCos + pitchedZ * yawSin,
-                leanedY,
-                -leanedX * yawSin + pitchedZ * yawCos
-        );
+        passengerLeanAngle += (float) ((targetLean - passengerLeanAngle) * 0.16D);
     }
 
     /** Make the bike targetable by the player's crosshair so Entity.interact is called. */
@@ -648,6 +655,7 @@ public final class BikeEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        updatePassengerLeanAngle();
 
         // The server owns physics. Clients render the tracked authoritative transform
         // and must not run a second, unsynchronized simulation.
