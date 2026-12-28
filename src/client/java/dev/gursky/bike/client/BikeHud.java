@@ -54,6 +54,9 @@ public final class BikeHud {
     }
 
     public static void reset() {
+        if (totalScore == 0 && lastScore == 0 && comboCount == 0 && balance == 1.0F) {
+            return;
+        }
         totalScore = 0;
         lastScore = 0;
         comboCount = 0;
