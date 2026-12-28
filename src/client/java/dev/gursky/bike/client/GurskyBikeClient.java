@@ -35,7 +35,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         reverse = register("key.gursky_bike.reverse", InputConstants.KEY_S);
         steerLeft = register("key.gursky_bike.steer_left", InputConstants.KEY_A);
         steerRight = register("key.gursky_bike.steer_right", InputConstants.KEY_D);
-        brake = register("key.gursky_bike.brake", InputConstants.KEY_LEFT_SHIFT);
+        brake = register("key.gursky_bike.brake", InputConstants.KEY_LSHIFT);
 
         ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickControls);
         GurskyBike.LOGGER.info("GURSKY_BIKE rider key mappings registered.");
