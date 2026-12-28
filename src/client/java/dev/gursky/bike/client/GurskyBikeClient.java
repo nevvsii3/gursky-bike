@@ -125,7 +125,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
                     BikeSounds.FREEHUB, SoundSource.PLAYERS, volume, 0.92F, false);
         }
 
-        if (speed > 0.035D && tick % 16L == 0L) {
+        // Tire noise is a contact sound: never play rolling gravel/road noise
+        // while the bike is airborne or after it has come to a stop.
+        if (bike.onGround() && speed > 0.035D && tick % 16L == 0L) {
             float volume = (float) Math.min(0.22D, 0.06D + speed * 0.30D);
             float pitch = 0.82F + (float) Math.min(0.38D, speed * 0.65D);
             client.level.playLocalSound(bike.getX(), bike.getY(), bike.getZ(),
