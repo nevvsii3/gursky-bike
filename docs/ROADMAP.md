@@ -1,43 +1,50 @@
 # Roadmap
 
+Progress is tracked against the complete project scope, not the number of commits.
+
 ## Stage 0 — project foundation
 
 - [x] Initialize Fabric project for Minecraft 26.4.1.
 - [x] Add common and client entrypoints.
 - [x] Establish source-set boundaries and project principles.
-- [x] Register the first server-safe BMX entity prototype.
-- [x] Add shared BMX and Dirt Jump handling profiles and environmental-force helpers.
-- [ ] Verify a clean build in CI and a local development environment.
+- [x] Register server-safe BMX and Dirt Jump entity types.
+- [x] Add separate BMX and Dirt Jump handling profiles.
+- [x] Add normalized rider input model with finite-value validation and axis clamping.
+- [x] Implement acceleration, braking, steering, speed clamping, and ground/air drag helpers.
+- [x] Connect the shared simulation to the bike entity.
+- [x] Pass a CI build for the rider-physics prototype (commit 0888b99).
+- [ ] Pass a CI build for the two-variant entity registration (latest run pending).
+- [ ] Verify a local in-game development session.
 
 ## Stage 1 — playable bike prototype
 
-- [ ] Register the first bike item and bike entity.
-- [ ] Implement spawn, despawn and ownership lifecycle.
-- [ ] Add basic acceleration, braking, steering and collision handling.
-- [ ] Add first-person/third-person riding presentation.
-- [ ] Add server-authoritative movement snapshots.
+- [ ] Register spawn items for BMX and Dirt Jump.
+- [ ] Implement item-driven spawning and safe spawn checks.
+- [ ] Implement mounting and dismounting.
+- [ ] Add serverbound input packets with rider-ownership validation and timeout reset.
+- [ ] Add collision response and authoritative movement snapshots.
+- [ ] Add a first render model and basic rider presentation.
 
 ## Stage 2 — riding and tricks
 
-- [ ] BMX and Dirt Jump handling profiles.
-- [ ] Bunny hop, manual, wheelie and basic rotations.
-- [ ] Trick state machine, landing quality and score calculation.
+- [ ] Bunny hop, manual, wheelie, and basic rotations.
+- [ ] Trick state machine, landing quality, and score calculation.
 - [ ] Fall and recovery loop.
 
 ## Stage 3 — customization and workshop
 
 - [ ] Modular bike parts and visual configurations.
-- [ ] Durability, damage, repair and replacement.
-- [ ] Garage storage, ownership locks and configurable limits.
+- [ ] Durability, damage, repair, and replacement.
+- [ ] Garage storage, ownership locks, and configurable limits.
 
 ## Stage 4 — multiplayer and activities
 
 - [ ] Server validation and reconciliation hardening.
-- [ ] Riding spots, competitions and crew features.
+- [ ] Riding spots, competitions, and crew features.
 - [ ] Server configuration and administration tools.
 
 ## Stage 5 — content and extensibility
 
-- [ ] Rider IK, advanced animation, camera and HUD.
-- [ ] Sound, surface effects and tire marks.
-- [ ] Public API, optional adapters and full documentation.
+- [ ] Rider IK, advanced animation, camera, and HUD.
+- [ ] Sound, surface effects, and tire marks.
+- [ ] Public API, optional adapters, and full documentation.
