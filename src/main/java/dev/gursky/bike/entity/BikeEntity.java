@@ -75,6 +75,12 @@ public final class BikeEntity extends Entity {
         }
     }
 
+    /** Place the rider above the frame, aligned with the saddle instead of inside the bike. */
+    @Override
+    protected double getPassengersRidingOffset() {
+        return 1.24D;
+    }
+
     /** Make the bike targetable by the player's crosshair so Entity.interact is called. */
     @Override
     public boolean isPickable() {
