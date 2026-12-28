@@ -21,10 +21,34 @@ public record BikeAnimationState(
     private static final float MAX_LEAN_ANGLE = 0.32F;
     private static final float MANUAL_PITCH = 0.16F;
     private static final float WHEELIE_PITCH = 0.30F;
+    private static final float TWO_PI = (float) (Math.PI * 2.0);
 
     public static final BikeAnimationState REST = new BikeAnimationState(
             0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F
     );
+
+    /**
+     * Interpolates presentation values between the previous and current client
+     * tick. Rotational channels use the shortest angular path across wraparound.
+     */
+    public static BikeAnimationState interpolate(
+            BikeAnimationState previous,
+            BikeAnimationState current,
+            float partialTick
+    ) {
+        BikeAnimationState from = previous == null ? REST : previous;
+        BikeAnimationState to = current == null ? REST : current;
+        float alpha = finiteClamp(partialTick, 0.0F, 1.0F);
+
+        return new BikeAnimationState(
+                interpolateAngle(from.frontWheelRotation, to.frontWheelRotation, alpha),
+                interpolateAngle(from.rearWheelRotation, to.rearWheelRotation, alpha),
+                interpolateAngle(from.crankRotation, to.crankRotation, alpha),
+                lerp(from.steeringAngle, to.steeringAngle, alpha),
+                lerp(from.leanAngle, to.leanAngle, alpha),
+                lerp(from.pitchAngle, to.pitchAngle, alpha)
+        );
+    }
 
     /**
      * Advances visual angles by one client tick.
@@ -66,13 +90,27 @@ public record BikeAnimationState(
                 nextSteering, nextLean, nextPitch);
     }
 
+    private static float interpolateAngle(float from, float to, float alpha) {
+        float difference = (to - from) % TWO_PI;
+        if (difference > Math.PI) {
+            difference -= TWO_PI;
+        } else if (difference < -Math.PI) {
+            difference += TWO_PI;
+        }
+        return wrapAngle(from + difference * alpha);
+    }
+
+    private static float lerp(float from, float to, float alpha) {
+        return from + (to - from) * alpha;
+    }
+
     private static float approach(float current, float target, float factor) {
         return current + (target - current) * factor;
     }
 
     private static float wrapAngle(float angle) {
-        float wrapped = angle % ((float) (Math.PI * 2.0));
-        return wrapped < 0.0F ? wrapped + (float) (Math.PI * 2.0) : wrapped;
+        float wrapped = angle % TWO_PI;
+        return wrapped < 0.0F ? wrapped + TWO_PI : wrapped;
     }
 
     private static float finiteClamp(float value, float min, float max) {
