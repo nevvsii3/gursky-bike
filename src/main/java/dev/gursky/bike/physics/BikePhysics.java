@@ -10,7 +10,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class BikePhysics {
     private static final double VERTICAL_DAMPING = 0.98D;
-    private static final double MIN_STEERING_SPEED = 0.015D;
 
     private BikePhysics() {
     }
@@ -41,18 +40,6 @@ public final class BikePhysics {
             double nextSpeed = Math.max(0.0D, horizontalSpeed - profile.braking());
             double scale = nextSpeed / horizontalSpeed;
             adjusted = new Vec3(adjusted.x * scale, adjusted.y, adjusted.z * scale);
-        }
-
-        double steeringAuthority = onGround ? 1.0D : profile.airControl();
-        if (horizontalSpeed > MIN_STEERING_SPEED && input.steering() != 0.0F) {
-            double angle = Math.toRadians(
-                    input.steering() * profile.steeringRate() * steeringAuthority
-            );
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            double rotatedX = adjusted.x * cos - adjusted.z * sin;
-            double rotatedZ = adjusted.x * sin + adjusted.z * cos;
-            adjusted = new Vec3(rotatedX, adjusted.y, rotatedZ);
         }
 
         return clampHorizontalSpeed(adjusted, profile.maximumSpeed());
