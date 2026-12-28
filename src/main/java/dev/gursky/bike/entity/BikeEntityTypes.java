@@ -29,7 +29,7 @@ public final class BikeEntityTypes {
                 BuiltInRegistries.ENTITY_TYPE,
                 key,
                 EntityType.Builder.<BikeEntity>of(BikeEntity::new, MobCategory.MISC)
-                        .sized(0.60F, 1.15F)
+                        .sized(0.85F, 1.48F)
                         .clientTrackingRange(10)
                         .updateInterval(1)
                         .build(key)
