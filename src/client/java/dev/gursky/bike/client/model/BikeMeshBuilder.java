@@ -11,9 +11,9 @@ import java.util.List;
  * active render pipeline without putting rendering classes in common code.
  */
 public final class BikeMeshBuilder {
-    private static final int TUBE_SIDES = 8;
-    private static final int TIRE_SEGMENTS = 32;
-    private static final int TIRE_CROSS_SECTION = 8;
+    private static final int TUBE_SIDES = 6;
+    private static final int TIRE_SEGMENTS = 20;
+    private static final int TIRE_CROSS_SECTION = 6;
 
     private BikeMeshBuilder() {
     }
@@ -223,7 +223,7 @@ public final class BikeMeshBuilder {
                     center.x() + side, center.y(), center.z());
             BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(
                     center.x() + side, center.y() + y, center.z() + z);
-            addCylinder(output, hub, rim, 0.0045F, 5);
+            addCylinder(output, hub, rim, 0.0055F, 4);
         }
     }
 
