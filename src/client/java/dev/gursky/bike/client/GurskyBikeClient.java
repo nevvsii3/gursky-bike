@@ -82,11 +82,15 @@ public final class GurskyBikeClient implements ClientModInitializer {
     }
 
     private static void registerBikeRenderers() {
-        EntityRendererProvider<BikeEntity> renderer = BikeEntityRenderer::new;
+        // Registry values must be unique. Do not reuse one provider instance for
+        // both entity types, even though both types share the same renderer class.
+        EntityRendererProvider<BikeEntity> bmxRenderer = context -> new BikeEntityRenderer(context);
+        EntityRendererProvider<BikeEntity> dirtJumpRenderer = context -> new BikeEntityRenderer(context);
+
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
-                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("bmx")), renderer);
+                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("bmx")), bmxRenderer);
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
-                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("dirt_jump")), renderer);
+                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("dirt_jump")), dirtJumpRenderer);
     }
 
     private static KeyMapping register(String translationKey, int defaultKey) {
