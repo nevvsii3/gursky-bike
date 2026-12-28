@@ -1,31 +1,33 @@
-# Bike physics
+# Bike physics foundation
 
-## Current prototype
+## Simulation model
 
-The first physics slice is intentionally small and server-safe.
+Each bike is simulated as one rigid body with a single world-space velocity. Wheel rotation, suspension, rider pose, and trick animation will be presentation layers; they must not create independent competing movement simulations.
 
-- BMX and Dirt Jump handling profiles are separate immutable values.
-- Environmental forces are calculated in shared code.
-- The entity applies movement on the common side.
-- Horizontal speed clamping is available as a shared helper for the upcoming
-  rider-input stage.
+## Implemented prototype
 
-## Current force order
+The current prototype contains:
 
-1. The entity moves using its current velocity.
-2. The physics helper applies gravity while airborne.
-3. Downward velocity is cleared when grounded.
-4. Horizontal drag is selected from the handling profile.
-5. Vertical damping is applied.
+- Separate BMX and Dirt Jump handling profiles.
+- Normalized throttle and steering input with finite-value validation and axis clamping.
+- Forward acceleration based on bike yaw.
+- Ground/air steering authority, with reduced air control.
+- Braking that reduces horizontal speed without changing vertical velocity.
+- A configurable horizontal speed cap.
+- Ground/air drag and a simple gravity term.
+- A server-side entity input seam; the future packet handler must validate rider ownership before passing controls to it.
 
-## Not implemented yet
+## Handling profiles
 
-- Rider input and server-validated control packets.
-- Acceleration, braking and steering integration.
-- Bunny-hop impulses and trick-specific angular state.
-- Surface-dependent traction and collision response.
-- Landing quality, falls and bike damage.
+The BMX profile is tuned for quicker steering and lower top speed. The Dirt Jump profile is tuned for higher speed and more stable steering. These are initial gameplay constants, not final balance values.
 
-Graphics settings must never alter these simulation values. When multiplayer
-input arrives, the server will own the accepted simulation state and clients
-will only predict movement for responsiveness.
+## Required next steps
+
+- Connect a validated serverbound input packet to `BikeEntity.updateControlInput`.
+- Add input timeout and reset handling for dismount/disconnect.
+- Add deterministic unit tests for acceleration, braking, steering, speed clamping, and air control.
+- Add server snapshot replication and client reconciliation.
+- Replace placeholder gravity/drag with measured, versioned tuning values.
+- Validate collision and landing behavior in an actual game instance.
+
+Physics must remain independent of graphics quality and shader settings.
