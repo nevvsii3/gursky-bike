@@ -265,7 +265,7 @@ public final class BikeEntity extends Entity {
             if (baseScore > 0) {
                 if (lastComboLandingGameTime != Long.MIN_VALUE
                         && now - lastComboLandingGameTime <= COMBO_WINDOW_TICKS) {
-                    spinComboCount++;
+                    spinComboCount = Math.min(9, spinComboCount + 1);
                 } else {
                     spinComboCount = 1;
                 }
