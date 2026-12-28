@@ -1,0 +1,206 @@
+package dev.gursky.bike.client.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Builds triangle meshes from the renderer-independent bike layout.
+ *
+ * The returned triangles are deliberately independent from Minecraft's
+ * VertexConsumer API. A client renderer can stream these vertices into the
+ * active render pipeline without putting rendering classes in common code.
+ */
+public final class BikeMeshBuilder {
+    private static final int TUBE_SIDES = 8;
+    private static final int TIRE_SEGMENTS = 32;
+    private static final int TIRE_CROSS_SECTION = 8;
+
+    private BikeMeshBuilder() {
+    }
+
+    public static Mesh build(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.frame());
+        addTubes(triangles, geometry.fork());
+        addTubes(triangles, geometry.cockpit());
+        addTubes(triangles, geometry.drivetrain());
+        addTubes(triangles, geometry.seat());
+        addWheel(triangles, geometry.frontWheel());
+        addWheel(triangles, geometry.rearWheel());
+        return new Mesh(triangles);
+    }
+
+    private static void addTubes(List<Triangle> output, List<BikeModelGeometry.Tube> tubes) {
+        for (BikeModelGeometry.Tube tube : tubes) {
+            addCylinder(output, tube.start(), tube.end(), tube.radius(), TUBE_SIDES);
+        }
+    }
+
+    private static void addCylinder(
+            List<Triangle> output,
+            BikeModelGeometry.Vec3 start,
+            BikeModelGeometry.Vec3 end,
+            float radius,
+            int sides
+    ) {
+        Vector axis = vector(end).subtract(vector(start));
+        if (axis.lengthSquared() < 1.0E-8F) {
+            return;
+        }
+
+        Vector direction = axis.normalized();
+        Vector reference = Math.abs(direction.y()) < 0.9F
+                ? new Vector(0.0F, 1.0F, 0.0F)
+                : new Vector(1.0F, 0.0F, 0.0F);
+        Vector tangent = direction.cross(reference).normalized();
+        Vector bitangent = direction.cross(tangent).normalized();
+
+        for (int i = 0; i < sides; i++) {
+            float a0 = (float) (Math.PI * 2.0 * i / sides);
+            float a1 = (float) (Math.PI * 2.0 * (i + 1) / sides);
+            Vector n0 = tangent.scale((float) Math.cos(a0))
+                    .add(bitangent.scale((float) Math.sin(a0)));
+            Vector n1 = tangent.scale((float) Math.cos(a1))
+                    .add(bitangent.scale((float) Math.sin(a1)));
+            Vertex s0 = vertex(vector(start).add(n0.scale(radius)), n0);
+            Vertex s1 = vertex(vector(start).add(n1.scale(radius)), n1);
+            Vertex e0 = vertex(vector(end).add(n0.scale(radius)), n0);
+            Vertex e1 = vertex(vector(end).add(n1.scale(radius)), n1);
+            quad(output, s0, s1, e1, e0);
+        }
+    }
+
+    private static void addWheel(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
+        Vector center = vector(wheel.center());
+        float majorRadius = wheel.radius() * 0.88F;
+        float minorRadius = Math.max(wheel.radius() * 0.12F, wheel.width() * 0.42F);
+        float halfWidth = wheel.width() * 0.5F;
+
+        // A rounded tire cross-section around the wheel's axle (the X axis).
+        for (int i = 0; i < TIRE_SEGMENTS; i++) {
+            float a0 = (float) (Math.PI * 2.0 * i / TIRE_SEGMENTS);
+            float a1 = (float) (Math.PI * 2.0 * (i + 1) / TIRE_SEGMENTS);
+            for (int j = 0; j < TIRE_CROSS_SECTION; j++) {
+                float b0 = (float) (Math.PI * 2.0 * j / TIRE_CROSS_SECTION);
+                float b1 = (float) (Math.PI * 2.0 * (j + 1) / TIRE_CROSS_SECTION);
+                Vertex v00 = tireVertex(center, majorRadius, minorRadius, halfWidth, a0, b0);
+                Vertex v10 = tireVertex(center, majorRadius, minorRadius, halfWidth, a1, b0);
+                Vertex v11 = tireVertex(center, majorRadius, minorRadius, halfWidth, a1, b1);
+                Vertex v01 = tireVertex(center, majorRadius, minorRadius, halfWidth, a0, b1);
+                quad(output, v00, v10, v11, v01);
+            }
+        }
+
+        // Hub and spokes are represented as slim cylinders; alternating sides
+        // keeps the wheel readable from either side of the bike.
+        addCylinder(output,
+                new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
+                new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
+                Math.max(wheel.width() * 0.18F, 0.012F), 10);
+
+        for (int i = 0; i < wheel.spokes(); i++) {
+            float angle = (float) (Math.PI * 2.0 * i / wheel.spokes());
+            float y = (float) Math.cos(angle) * majorRadius;
+            float z = (float) Math.sin(angle) * majorRadius;
+            float side = (i & 1) == 0 ? -halfWidth * 0.78F : halfWidth * 0.78F;
+            BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(
+                    center.x() + side, center.y(), center.z());
+            BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(
+                    center.x() + side, center.y() + y, center.z() + z);
+            addCylinder(output, hub, rim, 0.0045F, 5);
+        }
+    }
+
+    private static Vertex tireVertex(
+            Vector center,
+            float majorRadius,
+            float minorRadius,
+            float halfWidth,
+            float wheelAngle,
+            float crossAngle
+    ) {
+        float radial = majorRadius + minorRadius * (float) Math.cos(crossAngle);
+        float x = halfWidth * (float) Math.sin(crossAngle);
+        Vector normal = new Vector(
+                (float) Math.sin(crossAngle),
+                (float) Math.cos(crossAngle) * (float) Math.cos(wheelAngle),
+                (float) Math.cos(crossAngle) * (float) Math.sin(wheelAngle)
+        ).normalized();
+        Vector position = center.add(new Vector(
+                x,
+                radial * (float) Math.cos(wheelAngle),
+                radial * (float) Math.sin(wheelAngle)
+        ));
+        return vertex(position, normal);
+    }
+
+    private static void quad(
+            List<Triangle> output,
+            Vertex a,
+            Vertex b,
+            Vertex c,
+            Vertex d
+    ) {
+        output.add(new Triangle(a, b, c));
+        output.add(new Triangle(a, c, d));
+    }
+
+    private static Vertex vertex(Vector position, Vector normal) {
+        return new Vertex(position.x(), position.y(), position.z(),
+                normal.x(), normal.y(), normal.z());
+    }
+
+    private static Vector vector(BikeModelGeometry.Vec3 value) {
+        return new Vector(value.x(), value.y(), value.z());
+    }
+
+    public record Vertex(
+            float x, float y, float z,
+            float normalX, float normalY, float normalZ
+    ) {
+    }
+
+    public record Triangle(Vertex a, Vertex b, Vertex c) {
+    }
+
+    public record Mesh(List<Triangle> triangles) {
+        public Mesh {
+            triangles = List.copyOf(triangles);
+        }
+
+        public int vertexCount() {
+            return triangles.size() * 3;
+        }
+    }
+
+    private record Vector(float x, float y, float z) {
+        private Vector add(Vector other) {
+            return new Vector(x + other.x, y + other.y, z + other.z);
+        }
+
+        private Vector subtract(Vector other) {
+            return new Vector(x - other.x, y - other.y, z - other.z);
+        }
+
+        private Vector scale(float amount) {
+            return new Vector(x * amount, y * amount, z * amount);
+        }
+
+        private float lengthSquared() {
+            return x * x + y * y + z * z;
+        }
+
+        private Vector normalized() {
+            float length = (float) Math.sqrt(lengthSquared());
+            return length < 1.0E-8F ? new Vector(0.0F, 0.0F, 0.0F) : scale(1.0F / length);
+        }
+
+        private Vector cross(Vector other) {
+            return new Vector(
+                    y * other.z - z * other.y,
+                    z * other.x - x * other.z,
+                    x * other.y - y * other.x
+            );
+        }
+    }
+}
