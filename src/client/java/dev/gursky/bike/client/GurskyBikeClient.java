@@ -131,13 +131,17 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         wasRidingBike = true;
         BikeEntity bike = (BikeEntity) client.player.getVehicle();
-        double horizontalSpeed = Math.sqrt(
-                bike.getDeltaMovement().x * bike.getDeltaMovement().x
-                        + bike.getDeltaMovement().z * bike.getDeltaMovement().z);
+        // Signed speed along the bike's forward axis: negative values mean reversing.
+        // Minecraft yaw 0 faces +Z, so forward is (-sin(yaw), cos(yaw)).
+        double yawRadians = Math.toRadians(bike.getYRot());
+        double forwardX = -Math.sin(yawRadians);
+        double forwardZ = Math.cos(yawRadians);
+        double signedSpeed = bike.getDeltaMovement().x * forwardX
+                + bike.getDeltaMovement().z * forwardZ;
         float animationSteering = (steerLeft.isDown() ? 1.0F : 0.0F)
                 - (steerRight.isDown() ? 1.0F : 0.0F);
         previousAnimationState = animationState;
-        animationState = BikeAnimationState.advance(animationState, horizontalSpeed,
+        animationState = BikeAnimationState.advance(animationState, signedSpeed,
                 animationSteering, manual.isDown(), wheelie.isDown(), throttle.isDown(), bike.onGround());
         while (bunnyHop.consumeClick()) {
             ClientPlayNetworking.send(new BikeJumpPayload());
