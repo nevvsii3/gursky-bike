@@ -529,8 +529,9 @@ public final class BikeEntity extends Entity {
                     ? BikeItems.DIRT_JUMP_SPAWN
                     : BikeItems.BMX_SPAWN;
             ItemStack pickupStack = new ItemStack(bikeItem);
+            // Never remove the world entity unless the item was safely inserted.
             if (!player.getInventory().add(pickupStack)) {
-                player.drop(pickupStack, false);
+                return InteractionResult.FAIL;
             }
             discard();
             return InteractionResult.SUCCESS;
@@ -621,13 +622,8 @@ public final class BikeEntity extends Entity {
         move(MoverType.SELF, velocity);
         tickSpinRotation();
 
-        boolean hardLanding = !wasGrounded && onGround() && landingImpact >= HARD_LANDING_IMPACT;
-        boolean hardCollision = horizontalCollision
-                && approachSpeedSquared >= COLLISION_CRASH_SPEED * COLLISION_CRASH_SPEED;
-        if (isVehicle() && (hardLanding || hardCollision)) {
-            applyCrashDamage(landingImpact, Math.sqrt(approachSpeedSquared));
-            ejectRiderAfterCrash(velocity, hardLanding);
-        }
+        // Riding is intentionally crash-safe: hard landings and collisions do not
+        // eject the player or damage the bike. The bike remains rideable at any fall height.
 
         long gameTime = level().getGameTime();
         if (lastComboEventGameTime != Long.MIN_VALUE
