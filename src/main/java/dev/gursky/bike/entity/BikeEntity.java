@@ -63,6 +63,7 @@ public final class BikeEntity extends Entity {
     private float trickBalance = 1.0F;
     private static final int FALL_RECOVERY_TICKS = 40;
     private static final double HARD_LANDING_IMPACT = 1.55D;
+    private static final double CRITICAL_LANDING_IMPACT = 2.65D;
     private static final double COLLISION_CRASH_SPEED = 0.95D;
     private int fallRecoveryTicks;
     private float condition = 100.0F;
@@ -622,8 +623,24 @@ public final class BikeEntity extends Entity {
         move(MoverType.SELF, velocity);
         tickSpinRotation();
 
-        // Riding is intentionally crash-safe: hard landings and collisions do not
-        // eject the player or damage the bike. The bike remains rideable at any fall height.
+        boolean hardLanding = !wasGrounded && onGround() && landingImpact >= HARD_LANDING_IMPACT;
+        boolean hardCollision = horizontalCollision
+                && approachSpeedSquared >= COLLISION_CRASH_SPEED * COLLISION_CRASH_SPEED;
+        if (isVehicle() && (hardLanding || hardCollision)) {
+            double horizontalImpact = Math.sqrt(approachSpeedSquared);
+            applyCrashDamage(landingImpact, horizontalImpact);
+
+            // A sufficiently violent vertical impact destroys the bike outright.
+            // Component condition is zeroed as well so replacement/repair reflects
+            // the catastrophic failure rather than leaving pristine-looking parts.
+            if (hardLanding && landingImpact >= CRITICAL_LANDING_IMPACT) {
+                condition = 0.0F;
+                for (BikePart part : BikePart.values()) {
+                    partConditions.put(part, 0.0F);
+                }
+            }
+            ejectRiderAfterCrash(velocity, hardLanding);
+        }
 
         long gameTime = level().getGameTime();
         if (lastComboEventGameTime != Long.MIN_VALUE
