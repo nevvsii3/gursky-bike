@@ -594,10 +594,19 @@ public final class BikeEntity extends Entity {
             }
             if (horizontalSpeedSquared > 0.000225D && controlInput.steering() != 0.0F) {
                 double steeringAuthority = onGround() ? 1.0D : profile.airControl();
-                // Minecraft yaw increases toward the rider's right for this forward-axis convention.
-                // Invert the input so A/left turns left and D/right turns right.
-                setYRot(getYRot() - (float) (controlInput.steering()
-                        * profile.steeringRate() * steeringAuthority));
+                // Steering follows the direction of travel, not merely the bike's facing.
+                // When reversing, the same handlebar input must rotate the bike the
+                // opposite way so A/left does not make the rear of the bike drift right.
+                double yawRadians = Math.toRadians(getYRot());
+                double forwardSpeed = velocity.x * -Math.sin(yawRadians)
+                        + velocity.z * Math.cos(yawRadians);
+                double travelDirection = Math.abs(forwardSpeed) > 0.03D
+                        ? Math.signum(forwardSpeed)
+                        : Math.signum(controlInput.throttle());
+                if (travelDirection != 0.0D) {
+                    setYRot(getYRot() - (float) (controlInput.steering()
+                            * profile.steeringRate() * steeringAuthority * travelDirection));
+                }
             }
 
             velocity = BikePhysics.applyRiderInput(
