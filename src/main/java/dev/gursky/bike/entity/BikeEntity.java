@@ -87,11 +87,12 @@ public final class BikeEntity extends Entity {
     /** Bikes carry exactly one player and reject all other passengers. */
     @Override
     protected boolean canAddPassenger(Entity passenger) {
+        // Do not delegate to Entity's generic capacity rules: this custom vehicle
+        // owns its one-rider policy and must explicitly accept a player.
         return passenger instanceof Player
                 && getPassengers().isEmpty()
                 && !isRemoved()
-                && !isBroken()
-                && super.canAddPassenger(passenger);
+                && !isBroken();
     }
 
     @Override
