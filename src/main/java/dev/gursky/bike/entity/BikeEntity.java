@@ -40,6 +40,7 @@ public final class BikeEntity extends Entity {
     private int spinTicksRemaining;
     private float airborneSpinDegrees;
     private int lastTrickScore;
+    private long lastTrickScoreGameTime = Long.MIN_VALUE;
     private int totalTrickScore;
     private int spinComboCount;
     private long lastComboLandingGameTime = Long.MIN_VALUE;
@@ -272,6 +273,7 @@ public final class BikeEntity extends Entity {
                 }
                 lastComboLandingGameTime = now;
                 lastTrickScore = BikeTrickScoring.applyComboMultiplier(baseScore, spinComboCount);
+                lastTrickScoreGameTime = now;
                 totalTrickScore += lastTrickScore;
             } else {
                 spinComboCount = 0;
@@ -281,7 +283,12 @@ public final class BikeEntity extends Entity {
             airborneSpinDegrees = 0.0F;
         } else if (wasGrounded) {
             airborneSpinDegrees = 0.0F;
+        }
+
+        if (lastTrickScoreGameTime != Long.MIN_VALUE
+                && gameTime - lastTrickScoreGameTime > 40L) {
             lastTrickScore = 0;
+            lastTrickScoreGameTime = Long.MIN_VALUE;
         }
 
         // Manuals and wheelies consume a server-owned balance reserve.
