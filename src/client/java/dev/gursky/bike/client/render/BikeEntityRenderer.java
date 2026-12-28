@@ -122,7 +122,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             double forwardZ = Math.cos(yawRadians);
             double signedSpeed = entity.getDeltaMovement().x * forwardX
                     + entity.getDeltaMovement().z * forwardZ;
-            float spin = (float) (entity.tickCount * signedSpeed / geometry.wheelRadius());
+            float spin = (float) ((entity.tickCount + renderAlpha) * signedSpeed / geometry.wheelRadius());
 
             // Remote clients do not receive the rider's raw key state. Rebuild
             // a presentation-only steering angle from the synchronized yaw
