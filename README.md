@@ -4,7 +4,7 @@ A standalone Fabric mod that brings BMX and dirt-jump riding to Minecraft.
 
 ## Project status
 
-**Early development — foundation stage.**
+**Active prototype development.** The mod has server-authoritative riding, BMX and Dirt Jump variants, tricks, repair/upgrade items, procedural 3D bike meshes, and generated riding sounds. In-game visual and handling validation is still required.
 
 GURSKY_BIKE is planned as a complete bicycle gameplay system: rideable BMX and dirt-jump bikes, trick mechanics, semi-realistic handling, customization, damage and repair, skatepark infrastructure, progression, and multiplayer support.
 
@@ -42,7 +42,7 @@ The Gradle wrapper is not included in this initial scaffold yet.
 ## Development principles
 
 - Server-authoritative validation for multiplayer gameplay.
-- Client prediction with server reconciliation; never trust client physics blindly.
+- Server-authoritative simulation; clients interpolate tracked transforms and presentation-only animations.
 - Gameplay simulation must not depend on graphics quality.
 - Optional integrations must never be hard dependencies.
 - Keep gameplay systems modular and testable.
@@ -71,7 +71,25 @@ Manual and wheelie pitch now use the same nose-up sign in both the client presen
 
 ### Multiplayer bike presentation
 
-For remote riders, the client estimates front-fork steering from the synchronized yaw change and travel direction, and reads the synchronized entity pitch for manual/wheelie presentation. This keeps other players' bike animations visible without trusting remote client key state.
+For remote riders, the client reconstructs front-fork steering from the synchronized yaw delta and the same speed-dependent handling rate as the server. Large airborne yaw changes are treated as spins rather than handlebar input. Yaw, pitch, and wheel rotation are interpolated between render frames.
+
+
+
+## Spawn commands
+
+The canonical item IDs are `gursky_bike:bmx_bike` and `gursky_bike:dirt_jump_bike`. Short compatibility aliases are also registered, so both older commands remain valid:
+
+```mcfunction
+/give @s gursky_bike:bmx
+/give @s gursky_bike:dirt_jump
+```
+
+The canonical IDs work too:
+
+```mcfunction
+/give @s gursky_bike:bmx_bike
+/give @s gursky_bike:dirt_jump_bike
+```
 
 ## Handling and trick controls
 
