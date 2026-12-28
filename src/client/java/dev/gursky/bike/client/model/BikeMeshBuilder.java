@@ -48,20 +48,24 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
-    /** Independently animated crank arms and spindle. */
+    /** Independently animated crank arms, spindle, and chainring. */
     public static Mesh buildDrivetrain(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.drivetrain());
-        // A pair of chain runs links the rear hub to the bottom bracket.
+        // The chainring rotates with the crank; the chain and rear driver do not.
+        addSprocket(triangles, new Vector(0.0F, 0.30F, 0.34F), 0.115F, 0.12F);
+        return new Mesh(triangles);
+    }
+
+    /** Static chain runs and rear driver sprockets, attached to the frame/hub. */
+    public static Mesh buildChain(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
         for (float side : new float[]{-0.065F, 0.065F}) {
             addCylinder(triangles,
                     new BikeModelGeometry.Vec3(side, 0.035F, 0.035F),
                     new BikeModelGeometry.Vec3(side, 0.30F, 0.34F),
                     0.006F, 6);
         }
-        // A compact chainring and its six radial web arms rotate with the crank.
-        addSprocket(triangles, new Vector(0.0F, 0.30F, 0.34F), 0.115F, 0.12F);
-        // Rear driver sprockets sit at the hub on both sides of the cassette.
         addSprocket(triangles, new Vector(0.0F, 0.0F, 0.0F), 0.072F, -0.060F);
         addSprocket(triangles, new Vector(0.0F, 0.0F, 0.0F), 0.072F, 0.060F);
         return new Mesh(triangles);
