@@ -23,11 +23,13 @@ The toolchain above follows the current FabricMC example project for Minecraft 2
 
 ## Build
 
-Install JDK 25 and Gradle 9.9.4, then run:
+Install JDK 25, Gradle 9.9.4, and FFmpeg with the libvorbis encoder, then run:
 
 ```sh
 gradle build
 ```
+
+The build generates the original chain, freehub, and tire-roll OGG effects into `build/` before packaging the mod. FFmpeg is only a build-time requirement; players do not need to install it.
 
 The Gradle wrapper is not included in this initial scaffold yet.
 
