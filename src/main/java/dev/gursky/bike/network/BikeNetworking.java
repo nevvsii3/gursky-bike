@@ -5,13 +5,11 @@ import dev.gursky.bike.physics.BikeControlInput;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 
 /** Server-authoritative validation for incoming rider controls. */
 public final class BikeNetworking {
     private BikeNetworking() {
     }
-
 
     /** Sends the authoritative score/balance snapshot only to the bike's rider. */
     public static void sendStatus(BikeEntity bike) {
