@@ -10,6 +10,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
+import dev.gursky.bike.physics.BikeHandlingProfile;
+import dev.gursky.bike.physics.BikePhysics;
+
 /**
  * First server-safe bike entity prototype.
  *
@@ -18,9 +21,6 @@ import net.minecraft.world.phys.Vec3;
  * collision response and presentation will be introduced in later stages.</p>
  */
 public final class BikeEntity extends Entity {
-    private static final double GRAVITY = 0.08D;
-    private static final double AIR_DRAG = 0.99D;
-    private static final double GROUND_DRAG = 0.60D;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -56,16 +56,11 @@ public final class BikeEntity extends Entity {
         }
 
         Vec3 velocity = getDeltaMovement();
-        if (!onGround()) {
-            velocity = velocity.add(0.0D, -GRAVITY, 0.0D);
-        } else if (velocity.y < 0.0D) {
-            velocity = new Vec3(velocity.x, 0.0D, velocity.z);
-        }
-
         move(MoverType.SELF, velocity);
-
-        double drag = onGround() ? GROUND_DRAG : AIR_DRAG;
-        Vec3 afterMove = getDeltaMovement();
-        setDeltaMovement(afterMove.x * drag, afterMove.y * 0.98D, afterMove.z * drag);
+        setDeltaMovement(BikePhysics.applyEnvironmentalForces(
+                getDeltaMovement(),
+                onGround(),
+                BikeHandlingProfile.BMX
+        ));
     }
 }
