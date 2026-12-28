@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import dev.gursky.bike.physics.BikeControlInput;
 import dev.gursky.bike.physics.BikeHandlingProfile;
 import dev.gursky.bike.physics.BikePhysics;
+import dev.gursky.bike.physics.BikeTrickScoring;
 
 /**
  * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
@@ -34,6 +35,9 @@ public final class BikeEntity extends Entity {
     private long lastSpinGameTime = Long.MIN_VALUE;
     private float remainingSpinDegrees;
     private int spinTicksRemaining;
+    private float airborneSpinDegrees;
+    private int lastTrickScore;
+    private int totalTrickScore;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -130,8 +134,19 @@ public final class BikeEntity extends Entity {
         float step = remainingSpinDegrees / spinTicksRemaining;
         setYRot(getYRot() + step);
         remainingSpinDegrees -= step;
+        airborneSpinDegrees += Math.abs(step);
         spinTicksRemaining--;
         hasImpulse = true;
+    }
+
+    /** Points awarded for the most recent landing. */
+    public int getLastTrickScore() {
+        return lastTrickScore;
+    }
+
+    /** Session score accumulated from clean spin landings. */
+    public int getTotalTrickScore() {
+        return totalTrickScore;
     }
 
     public BikeHandlingProfile getHandlingProfile() {
@@ -212,8 +227,19 @@ public final class BikeEntity extends Entity {
             lastControlInputGameTime = Long.MIN_VALUE;
         }
 
+        boolean wasGrounded = onGround();
+        double landingImpact = Math.max(0.0D, -velocity.y);
         move(MoverType.SELF, velocity);
         tickSpinRotation();
+
+        if (!wasGrounded && onGround()) {
+            lastTrickScore = BikeTrickScoring.scoreSpinLanding(airborneSpinDegrees, landingImpact);
+            totalTrickScore += lastTrickScore;
+            airborneSpinDegrees = 0.0F;
+        } else if (wasGrounded) {
+            airborneSpinDegrees = 0.0F;
+            lastTrickScore = 0;
+        }
 
         // Manual and wheelie are server-driven balance poses, not client-side toggles.
         float targetPitch = 0.0F;
