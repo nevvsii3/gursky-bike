@@ -1,0 +1,29 @@
+{
+  "chain": {
+    "sounds": [
+      {
+        "name": "gursky_bike:chain",
+        "volume": 0.65,
+        "pitch": 1
+      }
+    ]
+  },
+  "freehub": {
+    "sounds": [
+      {
+        "name": "gursky_bike:chain",
+        "volume": 0.55,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "tire_roll": {
+    "sounds": [
+      {
+        "name": "gursky_bike:chain",
+        "volume": 0.5,
+        "pitch": 0.72
+      }
+    ]
+  }
+}
