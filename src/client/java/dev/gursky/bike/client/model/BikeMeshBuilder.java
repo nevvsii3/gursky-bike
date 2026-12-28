@@ -69,16 +69,35 @@ public final class BikeMeshBuilder {
         BikeModelGeometry.Tube spindle = findTube(geometry, "crank_spindle");
         Vector crankCenter = midpoint(spindle);
         Vector rearCenter = vector(geometry.rearWheel().center());
-        float chainSideOffset = geometry.wheelWidth() * 0.76F;
-        for (float side : new float[]{-chainSideOffset, chainSideOffset}) {
-            addCylinder(triangles,
-                    new BikeModelGeometry.Vec3(
-                            side, rearCenter.y() + 0.035F, rearCenter.z() + 0.035F),
-                    new BikeModelGeometry.Vec3(
-                            side, crankCenter.y(), crankCenter.z()),
-                    0.006F, 6);
-            addSprocket(triangles, rearCenter, 0.072F, side);
+        // A bicycle has one chain line, on the drivetrain side. Keep it aligned
+        // with the chainring offset used by buildDrivetrain(), not on both hubs.
+        float chainSideOffset = 0.12F;
+        float rearRadius = 0.072F;
+        float frontRadius = 0.115F;
+        float centerY = crankCenter.y() - rearCenter.y();
+        float centerZ = crankCenter.z() - rearCenter.z();
+        float centerDistance = (float) Math.sqrt(centerY * centerY + centerZ * centerZ);
+        if (centerDistance > Math.abs(frontRadius - rearRadius) + 1.0E-4F) {
+            float alongY = centerY / centerDistance;
+            float alongZ = centerZ / centerDistance;
+            float alongComponent = (rearRadius - frontRadius) / centerDistance;
+            float perpendicularComponent = (float) Math.sqrt(
+                    Math.max(0.0F, 1.0F - alongComponent * alongComponent));
+            for (float sign : new float[]{-1.0F, 1.0F}) {
+                float normalY = alongY * alongComponent - sign * alongZ * perpendicularComponent;
+                float normalZ = alongZ * alongComponent + sign * alongY * perpendicularComponent;
+                BikeModelGeometry.Vec3 rearTangent = new BikeModelGeometry.Vec3(
+                        chainSideOffset,
+                        rearCenter.y() + normalY * rearRadius,
+                        rearCenter.z() + normalZ * rearRadius);
+                BikeModelGeometry.Vec3 frontTangent = new BikeModelGeometry.Vec3(
+                        chainSideOffset,
+                        crankCenter.y() + normalY * frontRadius,
+                        crankCenter.z() + normalZ * frontRadius);
+                addCylinder(triangles, rearTangent, frontTangent, 0.006F, 6);
+            }
         }
+        addSprocket(triangles, rearCenter, rearRadius, chainSideOffset);
         return new Mesh(triangles);
     }
 
