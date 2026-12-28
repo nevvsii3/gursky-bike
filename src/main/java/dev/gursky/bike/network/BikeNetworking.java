@@ -20,8 +20,8 @@ public final class BikeNetworking {
         ServerPlayNetworking.send(rider, new BikeStatusPayload(
                 bike.getTotalTrickScore(),
                 bike.getLastTrickScore(),
-                bike.getSpinComboCount(),
-                (float) bike.getSpinComboMultiplier(),
+                bike.getTrickComboCount(),
+                (float) bike.getTrickComboMultiplier(),
                 bike.getTrickBalance()
         ));
     }
