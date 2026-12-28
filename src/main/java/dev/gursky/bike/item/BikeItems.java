@@ -86,7 +86,16 @@ public final class BikeItems {
         return null;
     }
 
-    public static BikePart replacementPartFor(Item item) {\n        if (item == FRAME_REPLACEMENT) return BikePart.FRAME;\n        if (item == FORK_REPLACEMENT) return BikePart.FORK;\n        if (item == WHEELS_REPLACEMENT) return BikePart.WHEELS;\n        if (item == BRAKES_REPLACEMENT) return BikePart.BRAKES;\n        if (item == DRIVETRAIN_REPLACEMENT) return BikePart.DRIVETRAIN;\n        return null;\n    }\n\n    public static void initialize() {
+    public static BikePart replacementPartFor(Item item) {
+        if (item == FRAME_REPLACEMENT) return BikePart.FRAME;
+        if (item == FORK_REPLACEMENT) return BikePart.FORK;
+        if (item == WHEELS_REPLACEMENT) return BikePart.WHEELS;
+        if (item == BRAKES_REPLACEMENT) return BikePart.BRAKES;
+        if (item == DRIVETRAIN_REPLACEMENT) return BikePart.DRIVETRAIN;
+        return null;
+    }
+
+    public static void initialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
             output.accept(new ItemStack(BMX_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept(new ItemStack(DIRT_JUMP_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
@@ -96,7 +105,13 @@ public final class BikeItems {
             output.accept(new ItemStack(WHEELS_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept(new ItemStack(BRAKES_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept(new ItemStack(DRIVETRAIN_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            for (Item replacement : new Item[] {\n                    FRAME_REPLACEMENT, FORK_REPLACEMENT, WHEELS_REPLACEMENT,\n                    BRAKES_REPLACEMENT, DRIVETRAIN_REPLACEMENT\n            }) {\n                output.accept(new ItemStack(replacement), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);\n            }\n            for (Item upgrade : new Item[] {
+            for (Item replacement : new Item[] {
+                    FRAME_REPLACEMENT, FORK_REPLACEMENT, WHEELS_REPLACEMENT,
+                    BRAKES_REPLACEMENT, DRIVETRAIN_REPLACEMENT
+            }) {
+                output.accept(new ItemStack(replacement), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            }
+            for (Item upgrade : new Item[] {
                     FRAME_SPORT_UPGRADE, FRAME_PRO_UPGRADE, FORK_SPORT_UPGRADE, FORK_PRO_UPGRADE,
                     WHEELS_SPORT_UPGRADE, WHEELS_PRO_UPGRADE, BRAKES_SPORT_UPGRADE, BRAKES_PRO_UPGRADE,
                     DRIVETRAIN_SPORT_UPGRADE, DRIVETRAIN_PRO_UPGRADE
