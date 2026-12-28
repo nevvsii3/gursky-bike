@@ -76,7 +76,11 @@ public record BikeAnimationState(
                 ? wrapAngle(current.crankRotation + wheelStep * PEDAL_TO_WHEEL_RATIO)
                 : current.crankRotation;
 
-        float steeringTarget = steering * MAX_STEERING_ANGLE;
+        // The model faces +Z. Positive Y rotation turns its front wheel toward +X,
+        // while positive Minecraft yaw steers the bike toward -X (the rider's left).
+        // Invert the visual steering angle so A/left points the fork in the same
+        // direction as the authoritative entity yaw, including reverse travel.
+        float steeringTarget = -steering * MAX_STEERING_ANGLE;
         float nextSteering = approach(current.steeringAngle, steeringTarget, 0.28F);
 
         float speedFactor = clamp(speed / 0.42F, 0.0F, 1.0F);
