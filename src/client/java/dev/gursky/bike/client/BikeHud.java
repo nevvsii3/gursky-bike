@@ -17,6 +17,8 @@ public final class BikeHud {
     private static int comboCount;
     private static float comboMultiplier = 1.0F;
     private static float balance = 1.0F;
+    private static float bikeCondition = 100.0F;
+    private static float partsCondition = 100.0F;
     private static Component scoreText = Component.translatable("hud.gursky_bike.score", 0);
     private static Component lastScoreText;
     private static Component comboText;
@@ -34,7 +36,8 @@ public final class BikeHud {
     }
 
     public static void update(int newTotalScore, int newLastScore, int newComboCount,
-                              float newComboMultiplier, float newBalance) {
+                              float newComboMultiplier, float newBalance,
+                              float newBikeCondition, float newPartsCondition) {
         totalScore = Math.max(0, newTotalScore);
         lastScore = Math.max(0, newLastScore);
         comboCount = Math.max(0, newComboCount);
@@ -42,6 +45,10 @@ public final class BikeHud {
                 ? Math.max(1.0F, Math.min(3.0F, newComboMultiplier)) : 1.0F;
         balance = Float.isFinite(newBalance)
                 ? Math.max(0.0F, Math.min(1.0F, newBalance)) : 0.0F;
+        bikeCondition = Float.isFinite(newBikeCondition)
+                ? Math.max(0.0F, Math.min(100.0F, newBikeCondition)) : 0.0F;
+        partsCondition = Float.isFinite(newPartsCondition)
+                ? Math.max(0.0F, Math.min(100.0F, newPartsCondition)) : 0.0F;
         scoreText = Component.translatable("hud.gursky_bike.score", totalScore);
         lastScoreText = lastScore > 0
                 ? Component.translatable("hud.gursky_bike.landed", lastScore) : null;
@@ -62,6 +69,8 @@ public final class BikeHud {
         comboCount = 0;
         comboMultiplier = 1.0F;
         balance = 1.0F;
+        bikeCondition = 100.0F;
+        partsCondition = 100.0F;
         scoreText = Component.translatable("hud.gursky_bike.score", 0);
         lastScoreText = null;
         comboText = null;
@@ -93,5 +102,11 @@ public final class BikeHud {
             graphics.fill(x + 1, y + 61, x + 1 + fillWidth, y + 64,
                     balance > 0.25F ? 0xFF42C9A5 : 0xFFE45B5B);
         }
+        graphics.text(client.font, Component.translatable("hud.gursky_bike.condition",
+                Math.round(bikeCondition)), x, y + 72,
+                bikeCondition > 30.0F ? 0xFFFFFFFF : 0xFFFF7777, true);
+        graphics.text(client.font, Component.translatable("hud.gursky_bike.parts",
+                Math.round(partsCondition)), x, y + 84,
+                partsCondition > 30.0F ? 0xFFFFFFFF : 0xFFFF7777, true);
     }
 }
