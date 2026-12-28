@@ -5,6 +5,7 @@
 - [x] Initialize Fabric project for Minecraft 26.4.1.
 - [x] Add common and client entrypoints.
 - [x] Establish source-set boundaries and project principles.
+- [x] Register the first server-safe BMX entity prototype.
 - [ ] Verify a clean build in CI and a local development environment.
 
 ## Stage 1 — playable bike prototype
