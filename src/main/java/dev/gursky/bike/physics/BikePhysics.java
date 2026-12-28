@@ -66,6 +66,42 @@ public final class BikePhysics {
         return clampHorizontalSpeed(gripped, profile.maximumSpeed());
     }
 
+    /**
+     * Computes the server-authoritative steering yaw from the bike's actual
+     * direction of travel. The same left/right input must reverse its yaw
+     * response while the bike is moving backward.
+     */
+    public static float applySteeringYaw(
+            float yawDegrees,
+            Vec3 velocity,
+            BikeControlInput input,
+            boolean onGround,
+            BikeHandlingProfile profile
+    ) {
+        double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+        if (horizontalSpeedSquared <= 0.000225D || input.steering() == 0.0F) {
+            return yawDegrees;
+        }
+
+        double yawRadians = Math.toRadians(yawDegrees);
+        double forwardSpeed = velocity.x * -Math.sin(yawRadians)
+                + velocity.z * Math.cos(yawRadians);
+        double travelDirection = Math.abs(forwardSpeed) > 0.03D
+                ? Math.signum(forwardSpeed)
+                : Math.signum(input.throttle());
+        if (travelDirection == 0.0D) {
+            return yawDegrees;
+        }
+
+        double steeringAuthority = onGround ? 1.0D : profile.airControl();
+        double speedFactor = Math.min(1.0D, Math.sqrt(horizontalSpeedSquared) / 0.24D);
+        double turnRate = profile.steeringRate() * (0.22D + 0.78D * speedFactor);
+        // Minecraft yaw decreases toward +X when facing +Z: positive steering
+        // is the rider's left. Reverse travel naturally flips the response.
+        return yawDegrees - (float) (input.steering()
+                * turnRate * steeringAuthority * travelDirection);
+    }
+
     public static Vec3 applyEnvironmentalForces(
             Vec3 velocity,
             boolean onGround,
