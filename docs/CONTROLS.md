@@ -16,6 +16,6 @@ The client samples these mappings while riding a BMX or Dirt Jump bike and sends
 
 ## Server authority
 
-The server accepts a control packet only when the sending player is the sole passenger of the bike they are currently riding. The packet contains no entity ID, position, or velocity. The server clamps finite throttle and steering axes to [-1, 1], rejects non-finite values, and resets stale input after 10 server ticks without a fresh packet.
+The server accepts a control packet only when the sending player is the sole passenger of the bike they are currently riding. The packet contains no entity ID, position, or velocity. The server clamps finite throttle and steering axes to [-1, 1], rejects non-finite values, and resets stale input after 10 server ticks without a fresh packet. Steering changes the bike entity's yaw on the server, with reduced steering authority in the air; the entity's normal tracked movement replicates its position and rotation to nearby clients.
 
 This is the first playable input path, not the finished vehicle controller. Input rate limiting, sequence numbers, client prediction, movement snapshots, and reconciliation remain future work.
