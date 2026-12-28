@@ -60,7 +60,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Add deterministic pristine, worn, damaged, and critical condition bands for the bike and each replaceable component; expose stage getters for future rendering.
 - [x] Add renderer-ready per-component visual damage channels for deformation, wheel wobble, surface wear, and grime.
 - [x] Define immutable, renderer-independent BMX and Dirt Jump geometry layouts for frame tubes, fork, cockpit, drivetrain, seat, and wheel dimensions.
-- [ ] Generate render meshes and register entity renderers using the Minecraft 26.4 client registry API.
+- [x] Generate renderer-independent triangle meshes for frame tubes, rounded tires, hubs, and wheel spokes from the bike geometry layouts.
+- [ ] Stream generated meshes through Minecraft's render pipeline and register entity renderers using the Minecraft 26.4 client registry API.
 - [ ] Render visible damage stages on bike models.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
