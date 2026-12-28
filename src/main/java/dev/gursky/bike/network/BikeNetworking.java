@@ -22,7 +22,9 @@ public final class BikeNetworking {
                 bike.getLastTrickScore(),
                 bike.getTrickComboCount(),
                 (float) bike.getTrickComboMultiplier(),
-                bike.getTrickBalance()
+                bike.getTrickBalance(),
+                bike.getCondition(),
+                bike.getAveragePartCondition()
         ));
     }
 
