@@ -33,9 +33,10 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Server-validated bunny hop request with rider ownership, grounded-state check, and cooldown.
 - [x] Server-driven manual and wheelie balance poses with speed/ground gating and smoothed pitch.
 - [x] Server-authoritative airborne 180/360 rotations with rider validation and cooldown.
-- [x] Basic server-side spin landing score with impact-based landing quality.
+- [x] Basic server-side spin and bunny-hop landing scores with impact-based landing quality.
+- [x] Basic server-side Manual/Wheelie hold scoring gated by remaining balance.
 - [x] Basic server-side balance reserve for sustained manuals and wheelies, with steering recovery.
-- [x] Server-side consecutive spin landing combo with a timed window and capped score multiplier.
+- [x] Unified server-side trick combo across bunny hops, Manual, Wheelie, and 180/360 spins, with a timed window and capped multiplier.
 - [x] Initial rider HUD for server-synchronized score, spin combo, and balance reserve.
 - [x] Include bunny hops, Manual, Wheelie, and 180/360 spins in one server-authoritative combo scoring chain.
 - [ ] Expand HUD customization and presentation.
