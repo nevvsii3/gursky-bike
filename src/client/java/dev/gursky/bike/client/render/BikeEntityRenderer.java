@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import org.joml.Matrix4f;
 
 /**
  * First in-world renderer for the procedural bicycle meshes.
@@ -119,16 +120,16 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.34F, -state.wheelbase * 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-state.yaw));
-        poseStack.mulPose(Axis.ZP.rotation(state.leanAngle));
-        poseStack.mulPose(Axis.XP.rotation(state.pitchAngle));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(-state.yaw)));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.ZP.rotation(state.leanAngle)));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.pitchAngle)));
 
         submitMesh(frame, poseStack, collector, state.lightCoords, weatherColor(FRAME_COLOR, state.frameWear));
 
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.60F, 0.90F);
-        poseStack.mulPose(Axis.YP.rotation(state.steeringAngle));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
         poseStack.translate(0.0F, -0.60F, -0.90F);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         submitMesh(frontEnd, poseStack, collector, state.lightCoords, weatherColor(FRAME_COLOR, state.frameWear));
@@ -137,7 +138,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // Crank arms rotate around the bottom bracket (model-space pivot).
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.30F, 0.34F);
-        poseStack.mulPose(Axis.XP.rotation(state.crankRotation));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.crankRotation)));
         poseStack.translate(0.0F, -0.30F, -0.34F);
         submitMesh(drivetrain, poseStack, collector, state.lightCoords, METAL_COLOR);
         poseStack.popPose();
@@ -146,7 +147,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.pushPose();
         poseStack.translate(wheelWobbleOffset(state.frontWheelRotation, state.wheelWobble), state.frontWheelY, state.frontWheelZ);
         poseStack.mulPose(Axis.YP.rotation(state.steeringAngle));
-        poseStack.mulPose(Axis.XP.rotation(state.frontWheelRotation));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.frontWheelRotation)));
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
         submitMesh(frontWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
         submitMesh(frontRim, poseStack, collector, state.lightCoords, METAL_COLOR);
@@ -154,7 +155,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         poseStack.pushPose();
         poseStack.translate(wheelWobbleOffset(state.rearWheelRotation, state.wheelWobble), state.rearWheelY, state.rearWheelZ);
-        poseStack.mulPose(Axis.XP.rotation(state.rearWheelRotation));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.rearWheelRotation)));
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
         submitMesh(rearWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
         submitMesh(rearRim, poseStack, collector, state.lightCoords, METAL_COLOR);
