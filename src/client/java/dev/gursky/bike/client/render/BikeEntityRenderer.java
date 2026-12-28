@@ -63,7 +63,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh DJ_FRONT_CALIPER = BikeMeshBuilder.buildBrakeCaliper(DIRT_JUMP.frontWheel());
     private static final BikeMeshBuilder.Mesh DJ_REAR_CALIPER = BikeMeshBuilder.buildBrakeCaliper(DIRT_JUMP.rearWheel());
 
-    private static final int FRAME_COLOR = 0xFF2878C8;
+    private static final int BMX_FRAME_COLOR = 0xFF2878C8;
+    private static final int DIRT_JUMP_FRAME_COLOR = 0xFFE36B2C;
     private static final int METAL_COLOR = 0xFFB8C2CC;
     private static final int ROTOR_COLOR = 0xFF69727B;
     private static final int CALIPER_COLOR = 0xFF30343A;
@@ -137,6 +138,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         BikeMeshBuilder.Mesh rearRotor = state.dirtJump ? DJ_REAR_ROTOR : BMX_REAR_ROTOR;
         BikeMeshBuilder.Mesh frontCaliper = state.dirtJump ? DJ_FRONT_CALIPER : BMX_FRONT_CALIPER;
         BikeMeshBuilder.Mesh rearCaliper = state.dirtJump ? DJ_REAR_CALIPER : BMX_REAR_CALIPER;
+        int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
 
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.34F, -state.wheelbase * 0.5F);
@@ -144,7 +146,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(new Matrix4f().rotation(Axis.ZP.rotation(state.leanAngle)));
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.pitchAngle)));
 
-        submitMesh(frame, poseStack, collector, state.lightCoords, weatherColor(FRAME_COLOR, state.frameWear));
+        submitMesh(frame, poseStack, collector, state.lightCoords, weatherColor(frameColor, state.frameWear));
 
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
