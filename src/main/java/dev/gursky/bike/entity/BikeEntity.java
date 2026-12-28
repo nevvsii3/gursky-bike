@@ -75,6 +75,12 @@ public final class BikeEntity extends Entity {
         }
     }
 
+    /** Make the bike targetable by the player's crosshair so Entity.interact is called. */
+    @Override
+    public boolean isPickable() {
+        return !isRemoved();
+    }
+
     /**
      * A plain Entity does not accept passengers by default. Explicitly enable
      * passenger support so the bike can be mounted like a vehicle.
