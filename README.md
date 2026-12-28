@@ -50,3 +50,8 @@ Not an official Minecraft product. Not approved by or associated with Mojang or 
 
 
 The BMX and Dirt Jump spawn items use separate, variant-specific inventory icons.
+
+
+### Latest handling/rendering correction
+
+The client-side front fork and front wheel steering animation uses the same left/right convention as Minecraft entity yaw, so pressing A turns the visible fork left rather than right.
