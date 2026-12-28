@@ -52,7 +52,8 @@ public final class BikePhysics {
 
         // Reverse riding is deliberately much slower than forward riding.
         // A BMX cannot realistically sustain the same speed backwards.
-        // Reverse speed is capped at 20% of forward speed (about 4-5 km/h).\n        double reverseLimit = profile.maximumSpeed() * 0.20D;
+        // Reverse speed is capped at 20% of forward speed (about 4-5 km/h).
+        double reverseLimit = profile.maximumSpeed() * 0.20D;
         forwardVelocity = Math.max(-reverseLimit, Math.min(profile.maximumSpeed(), forwardVelocity));
 
         double lateralGrip = onGround ? GROUND_LATERAL_GRIP : AIR_LATERAL_GRIP;
