@@ -90,7 +90,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
-                       net.minecraft.client.renderer.state.CameraRenderState camera) {
+                       net.minecraft.client.renderer.state.level.CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
 
         BikeMeshBuilder.Mesh frame = state.dirtJump ? DJ_FRAME : BMX_FRAME;
