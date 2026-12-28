@@ -123,6 +123,38 @@ public final class BikePhysics {
         );
     }
 
+    /**
+     * Removes only the velocity component that was actually clipped by a
+     * collision. Preserving the unblocked axis lets the bike slide along walls
+     * instead of losing all forward motion on a glancing impact.
+     */
+    public static Vec3 resolveCollisionVelocity(
+            Vec3 postMoveVelocity,
+            Vec3 attemptedVelocity,
+            Vec3 actualDisplacement,
+            boolean horizontalCollision,
+            boolean verticalCollision
+    ) {
+        final double epsilon = 1.0E-4D;
+        double x = postMoveVelocity.x;
+        double y = postMoveVelocity.y;
+        double z = postMoveVelocity.z;
+
+        if (horizontalCollision) {
+            if (Math.abs(actualDisplacement.x) + epsilon < Math.abs(attemptedVelocity.x)) {
+                x = 0.0D;
+            }
+            if (Math.abs(actualDisplacement.z) + epsilon < Math.abs(attemptedVelocity.z)) {
+                z = 0.0D;
+            }
+        }
+        if (verticalCollision
+                && Math.abs(actualDisplacement.y) + epsilon < Math.abs(attemptedVelocity.y)) {
+            y = 0.0D;
+        }
+        return new Vec3(x, y, z);
+    }
+
     public static Vec3 clampHorizontalSpeed(Vec3 velocity, double maximumSpeed) {
         double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
         double maximumSpeedSquared = maximumSpeed * maximumSpeed;
