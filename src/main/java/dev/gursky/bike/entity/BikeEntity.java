@@ -116,6 +116,14 @@ public final class BikeEntity extends Entity {
                     || gameTime - lastControlInputGameTime > INPUT_TIMEOUT_TICKS) {
                 controlInput = BikeControlInput.NEUTRAL;
             }
+            double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+            if (horizontalSpeedSquared > 0.000225D && controlInput.steering() != 0.0F) {
+                double steeringAuthority = onGround() ? 1.0D : profile.airControl();
+                // Positive steering input is right; Minecraft yaw increases to the left.
+                setYRot(getYRot() - (float) (controlInput.steering()
+                        * profile.steeringRate() * steeringAuthority));
+            }
+
             velocity = BikePhysics.applyRiderInput(
                     velocity,
                     getYRot(),
