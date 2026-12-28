@@ -13,7 +13,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Implement acceleration, braking, steering, speed clamping, and ground/air drag helpers.
 - [x] Connect the shared simulation to the bike entity.
 - [x] Pass a CI build for the rider-physics prototype (commit 0888b99).
-- [ ] Pass a CI build for the latest client controls and networking changes.
+- [x] Pass a CI build for the latest client controls and networking changes.
 - [ ] Verify a local in-game development session.
 
 ## Stage 1 — playable bike prototype
@@ -42,6 +42,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Show overall bike and average component condition in the rider HUD.
 - [x] Add a live horizontal-speed readout and 0–60 km/h HUD meter alongside score, combo, balance, and condition.
 - [ ] Expand HUD customization and presentation.
+- [x] Add persistent four-corner HUD placement, a rider keybind to cycle positions, and keep bottom anchors clear of the vanilla hotbar.
 - [ ] Advanced trick state machine, landing quality, and score tuning.
 - [x] Initial server-authoritative fall loop: hard landings and fast horizontal collisions eject the rider, apply a fall impulse, reset the active trick combo, and temporarily block remounting.
 
@@ -83,6 +84,7 @@ Progress is tracked against the complete project scope, not the number of commit
 
 ## Stage 5 — content and extensibility
 
-- [ ] Rider IK, advanced animation, camera, and HUD.
-- [ ] Sound, surface effects, and tire marks.
+- [ ] Rider IK, advanced animation, camera, and full HUD customization.
+- [x] Generate original chain, freehub, and tire-roll OGG cues during the build and trigger them from riding state.
+- [ ] Add surface-specific effects and tire marks.
 - [ ] Public API, optional adapters, and full documentation.
