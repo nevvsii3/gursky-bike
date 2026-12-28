@@ -64,7 +64,7 @@ public final class BikeEntity extends Entity {
     private static final int FALL_RECOVERY_TICKS = 40;
     private static final double HARD_LANDING_IMPACT = 1.55D;
     private static final double CRITICAL_LANDING_IMPACT = 2.65D;
-    private static final double COLLISION_CRASH_SPEED = 0.95D;
+    private static final double COLLISION_CRASH_SPEED = 1.80D;
     private int fallRecoveryTicks;
     private float condition = 100.0F;
     private final Map<BikePart, Float> partConditions = new EnumMap<>(BikePart.class);
@@ -342,10 +342,10 @@ public final class BikeEntity extends Entity {
         double sideX = Math.cos(yaw);
         double sideZ = Math.sin(yaw);
         double sideDirection = rider.getId() % 2 == 0 ? 1.0D : -1.0D;
-        double horizontalKick = hardLanding ? 0.16D : 0.28D;
+        double horizontalKick = hardLanding ? 0.10D : 0.16D;
         rider.setDeltaMovement(
                 bikeVelocity.x * 0.35D + sideX * horizontalKick * sideDirection,
-                hardLanding ? 0.24D : 0.30D,
+                hardLanding ? 0.18D : 0.22D,
                 bikeVelocity.z * 0.35D + sideZ * horizontalKick * sideDirection
         );
 
