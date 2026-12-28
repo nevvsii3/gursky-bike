@@ -15,10 +15,8 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
@@ -88,10 +86,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         EntityRendererProvider<BikeEntity> bmxRenderer = context -> new BikeEntityRenderer(context);
         EntityRendererProvider<BikeEntity> dirtJumpRenderer = context -> new BikeEntityRenderer(context);
 
-        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
-                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("bmx")), bmxRenderer);
-        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
-                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("dirt_jump")), dirtJumpRenderer);
+        // Minecraft 26.4 resolves entity renderers by the entity type's identifier.
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, GurskyBike.id("bmx"), bmxRenderer);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, GurskyBike.id("dirt_jump"), dirtJumpRenderer);
     }
 
     private static KeyMapping register(String translationKey, int defaultKey) {
