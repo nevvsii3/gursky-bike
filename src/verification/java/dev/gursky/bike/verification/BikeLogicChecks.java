@@ -1,0 +1,129 @@
+package dev.gursky.bike.verification;
+
+import dev.gursky.bike.client.model.BikeAnimationState;
+import dev.gursky.bike.client.model.BikeMeshBuilder;
+import dev.gursky.bike.client.model.BikeModelGeometry;
+import dev.gursky.bike.physics.BikeControlInput;
+import dev.gursky.bike.physics.BikeHandlingProfile;
+import dev.gursky.bike.physics.BikePhysics;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Dependency-free executable regression checks for the pure bike logic.
+ * Runs as part of Gradle check; no game client or world is required.
+ */
+public final class BikeLogicChecks {
+    private static final double EPSILON = 1.0E-6D;
+
+    private BikeLogicChecks() {
+    }
+
+    public static void main(String[] args) {
+        verifyGeometry(BikeModelGeometry.bmx(), "BMX");
+        verifyGeometry(BikeModelGeometry.dirtJump(), "Dirt Jump");
+        verifyHandling(BikeHandlingProfile.BMX, "BMX");
+        verifyHandling(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
+        verifyAnimation();
+        System.out.println("GURSKY_BIKE logic verification passed: geometry, meshes, speed limits, braking, reverse, and animation.");
+    }
+
+    private static void verifyGeometry(BikeModelGeometry geometry, String name) {
+        require(Math.abs(geometry.frontWheel().center().z()
+                - geometry.rearWheel().center().z() - geometry.wheelbase()) <= 1.0E-3F,
+                name + " wheelbase does not match axle spacing");
+        require(geometry.frontWheel().spokes() == 48 && geometry.rearWheel().spokes() == 48,
+                name + " must have 48 spokes per wheel");
+        require(hasTube(geometry, "head_tube"), name + " has no steering pivot tube");
+        require(hasTube(geometry, "crank_spindle"), name + " has no crank pivot tube");
+
+        verifyMesh(BikeMeshBuilder.buildFrame(geometry), name + " frame");
+        verifyMesh(BikeMeshBuilder.buildFrontEnd(geometry), name + " fork/cockpit");
+        verifyMesh(BikeMeshBuilder.buildDrivetrain(geometry), name + " drivetrain");
+        verifyMesh(BikeMeshBuilder.buildChain(geometry), name + " chain");
+        verifyMesh(BikeMeshBuilder.buildWheel(geometry.frontWheel()), name + " front tire");
+        verifyMesh(BikeMeshBuilder.buildWheel(geometry.rearWheel()), name + " rear tire");
+        verifyMesh(BikeMeshBuilder.buildWheelStructure(geometry.frontWheel()), name + " front spokes/hub");
+        verifyMesh(BikeMeshBuilder.buildWheelStructure(geometry.rearWheel()), name + " rear spokes/hub");
+        verifyMesh(BikeMeshBuilder.buildWheelRims(geometry.frontWheel()), name + " front rims");
+        verifyMesh(BikeMeshBuilder.buildWheelRims(geometry.rearWheel()), name + " rear rims");
+        verifyMesh(BikeMeshBuilder.buildBrakeRotor(geometry.frontWheel()), name + " front rotor");
+        verifyMesh(BikeMeshBuilder.buildBrakeRotor(geometry.rearWheel()), name + " rear rotor");
+        verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.frontWheel()), name + " front caliper");
+        verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.rearWheel()), name + " rear caliper");
+    }
+
+    private static boolean hasTube(BikeModelGeometry geometry, String id) {
+        return geometry.frame().stream().anyMatch(tube -> tube.partId().equals(id))
+                || geometry.drivetrain().stream().anyMatch(tube -> tube.partId().equals(id));
+    }
+
+    private static void verifyMesh(BikeMeshBuilder.Mesh mesh, String label) {
+        require(mesh != null && !mesh.triangles().isEmpty(), label + " mesh is empty");
+        for (BikeMeshBuilder.Triangle triangle : mesh.triangles()) {
+            verifyVertex(triangle.a(), label);
+            verifyVertex(triangle.b(), label);
+            verifyVertex(triangle.c(), label);
+        }
+    }
+
+    private static void verifyVertex(BikeMeshBuilder.Vertex vertex, String label) {
+        require(Float.isFinite(vertex.x()) && Float.isFinite(vertex.y()) && Float.isFinite(vertex.z()),
+                label + " contains a non-finite vertex position");
+        require(Float.isFinite(vertex.normalX()) && Float.isFinite(vertex.normalY())
+                        && Float.isFinite(vertex.normalZ()),
+                label + " contains a non-finite vertex normal");
+    }
+
+    private static void verifyHandling(BikeHandlingProfile profile, String name) {
+        Vec3 forward = Vec3.ZERO;
+        BikeControlInput accelerate = new BikeControlInput(1.0F, 0.0F, false, false, false);
+        for (int i = 0; i < 500; i++) {
+            forward = BikePhysics.applyRiderInput(forward, 0.0F, accelerate, true, profile);
+        }
+        double forwardSpeed = forward.z;
+        require(forwardSpeed <= profile.maximumSpeed() + EPSILON,
+                name + " forward speed exceeds configured maximum");
+        require(forwardSpeed >= profile.maximumSpeed() - EPSILON,
+                name + " forward acceleration never reaches configured maximum");
+
+        Vec3 reverse = Vec3.ZERO;
+        BikeControlInput reverseInput = new BikeControlInput(-1.0F, 0.0F, false, false, false);
+        for (int i = 0; i < 500; i++) {
+            reverse = BikePhysics.applyRiderInput(reverse, 0.0F, reverseInput, true, profile);
+        }
+        double reverseLimit = profile.maximumSpeed() * 0.20D;
+        require(-reverse.z <= reverseLimit + EPSILON,
+                name + " reverse speed exceeds 20 percent of forward maximum");
+        require(-reverse.z >= reverseLimit - EPSILON,
+                name + " reverse acceleration never reaches its configured cap");
+
+        Vec3 beforeBrake = new Vec3(0.0D, 0.0D, profile.maximumSpeed() * 0.75D);
+        Vec3 afterBrake = BikePhysics.applyRiderInput(beforeBrake, 0.0F,
+                new BikeControlInput(0.0F, 0.0F, true, false, false), true, profile);
+        require(afterBrake.horizontalDistanceSqr(Vec3.ZERO)
+                        < beforeBrake.horizontalDistanceSqr(Vec3.ZERO),
+                name + " braking does not reduce horizontal speed");
+    }
+
+    private static void verifyAnimation() {
+        BikeAnimationState forward = BikeAnimationState.advance(BikeAnimationState.REST,
+                0.20D, 1.0F, false, false, true, true, 0.34F);
+        BikeAnimationState reverse = BikeAnimationState.advance(BikeAnimationState.REST,
+                -0.20D, 1.0F, false, false, true, true, 0.34F);
+        require(forward.steeringAngle() > 0.0F, "Forward left steering has the wrong sign");
+        require(reverse.steeringAngle() < 0.0F, "Reverse left steering is not mirrored");
+        require(forward.frontWheelRotation() > 0.0F && reverse.frontWheelRotation() < 0.0F,
+                "Wheel rotation does not follow signed travel speed");
+        BikeAnimationState interpolated = BikeAnimationState.interpolate(
+                BikeAnimationState.REST, forward, 0.5F);
+        require(interpolated.steeringAngle() > 0.0F
+                        && interpolated.steeringAngle() < forward.steeringAngle(),
+                "Steering interpolation is not smooth");
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) {
+            throw new IllegalStateException("GURSKY_BIKE verification failed: " + message);
+        }
+    }
+}
