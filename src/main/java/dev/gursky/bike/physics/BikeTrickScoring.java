@@ -5,7 +5,7 @@ public final class BikeTrickScoring {
     private BikeTrickScoring() {
     }
 
-    /** Combo multiplier: +0.25 per consecutive clean spin, capped at 3x. */
+    /** Combo multiplier: +0.25 per consecutive scored trick, capped at 3x. */
     public static double comboMultiplier(int comboCount) {
         if (comboCount <= 1) {
             return 1.0D;
@@ -19,6 +19,22 @@ public final class BikeTrickScoring {
             return 0;
         }
         return (int) Math.round(baseScore * comboMultiplier(comboCount));
+    }
+
+    /** Scores a bunny hop completed with a controlled landing. */
+    public static int scoreBunnyHopLanding(double verticalImpact) {
+        if (!Double.isFinite(verticalImpact)) {
+            return 0;
+        }
+        return (int) Math.round(40.0D * landingQualityMultiplier(verticalImpact));
+    }
+
+    /** Scores a held manual or wheelie when the rider exits the trick. */
+    public static int scoreBalanceHold(int heldTicks) {
+        if (heldTicks < 10) {
+            return 0;
+        }
+        return Math.min(60, (heldTicks / 10) * 10);
     }
 
     /**
@@ -35,16 +51,22 @@ public final class BikeTrickScoring {
         }
 
         int base = spinDegrees >= 359.0F ? 250 : 100;
-        double landingMultiplier;
-        if (verticalImpact <= 0.30D) {
-            landingMultiplier = 1.0D;
-        } else if (verticalImpact <= 0.55D) {
-            landingMultiplier = 0.75D;
-        } else if (verticalImpact <= 0.80D) {
-            landingMultiplier = 0.40D;
-        } else {
-            landingMultiplier = 0.0D;
+        return (int) Math.round(base * landingQualityMultiplier(verticalImpact));
+    }
+
+    private static double landingQualityMultiplier(double verticalImpact) {
+        if (verticalImpact < 0.0D) {
+            return 0.0D;
         }
-        return (int) Math.round(base * landingMultiplier);
+        if (verticalImpact <= 0.30D) {
+            return 1.0D;
+        }
+        if (verticalImpact <= 0.55D) {
+            return 0.75D;
+        }
+        if (verticalImpact <= 0.80D) {
+            return 0.40D;
+        }
+        return 0.0D;
     }
 }
