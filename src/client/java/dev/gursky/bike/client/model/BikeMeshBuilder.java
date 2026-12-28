@@ -316,8 +316,31 @@ public final class BikeMeshBuilder {
             Vertex c,
             Vertex d
     ) {
-        output.add(new Triangle(a, b, c));
-        output.add(new Triangle(a, c, d));
+        addOutwardTriangle(output, a, b, c);
+        addOutwardTriangle(output, a, c, d);
+    }
+
+    /**
+     * Procedural tubes and wheel surfaces are assembled from different axis
+     * conventions. Align each triangle's winding with its supplied outward
+     * vertex normals so opaque, back-face-culled rendering remains reliable.
+     */
+    private static void addOutwardTriangle(List<Triangle> output, Vertex a, Vertex b, Vertex c) {
+        Vector edgeAB = new Vector(b.x() - a.x(), b.y() - a.y(), b.z() - a.z());
+        Vector edgeAC = new Vector(c.x() - a.x(), c.y() - a.y(), c.z() - a.z());
+        Vector faceNormal = edgeAB.cross(edgeAC);
+        Vector expectedNormal = new Vector(
+                a.normalX() + b.normalX() + c.normalX(),
+                a.normalY() + b.normalY() + c.normalY(),
+                a.normalZ() + b.normalZ() + c.normalZ()
+        );
+        if (faceNormal.x() * expectedNormal.x()
+                + faceNormal.y() * expectedNormal.y()
+                + faceNormal.z() * expectedNormal.z() < 0.0F) {
+            output.add(new Triangle(a, c, b));
+        } else {
+            output.add(new Triangle(a, b, c));
+        }
     }
 
     private static Vertex vertex(Vector position, Vector normal) {
