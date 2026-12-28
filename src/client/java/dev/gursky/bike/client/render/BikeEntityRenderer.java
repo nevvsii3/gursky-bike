@@ -209,8 +209,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         // Wheel meshes rotate around their X-axis hubs, independently of the frame.
         poseStack.pushPose();
-        poseStack.translate(wheelWobbleOffset(state.frontWheelRotation, state.wheelWobble), state.frontWheelY, state.frontWheelZ);
+        // Steer the complete front assembly around the head-tube axis first.
+        // Rotating only the wheel around its own hub leaves it detached from the
+        // fork as the handlebar turns, creating a visible gap at larger angles.
+        poseStack.translate(0.0F, state.steeringPivotY, state.steeringPivotZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
+        poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
+        poseStack.translate(wheelWobbleOffset(state.frontWheelRotation, state.wheelWobble),
+                state.frontWheelY, state.frontWheelZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.frontWheelRotation)));
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
         submitMeshes(new BikeMeshBuilder.Mesh[]{
