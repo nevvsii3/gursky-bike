@@ -11,5 +11,10 @@
   "key.gursky_bike.manual": "Manual",
   "key.gursky_bike.wheelie": "Wheelie",
   "key.gursky_bike.spin_180": "180 spin",
-  "key.gursky_bike.spin_360": "360 spin"
+  "key.gursky_bike.spin_360": "360 spin",
+  "hud.gursky_bike.title": "GURSKY BIKE",
+  "hud.gursky_bike.score": "SCORE  %s",
+  "hud.gursky_bike.landed": "+%s  LANDED",
+  "hud.gursky_bike.combo": "COMBO x%s  (%s)",
+  "hud.gursky_bike.balance": "BALANCE  %s%%"
 }
