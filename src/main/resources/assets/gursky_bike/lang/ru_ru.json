@@ -5,5 +5,7 @@
   "key.gursky_bike.steer_left": "Поворот налево",
   "key.gursky_bike.steer_right": "Поворот направо",
   "key.gursky_bike.brake": "Тормоз",
-  "key.gursky_bike.bunny_hop": "Bunny hop"
+  "key.gursky_bike.bunny_hop": "Bunny hop",
+  "key.gursky_bike.manual": "Manual",
+  "key.gursky_bike.wheelie": "Wheelie"
 }
