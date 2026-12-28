@@ -307,7 +307,7 @@ public final class BikeEntity extends Entity {
         }
         lastBunnyHopGameTime = now;
         bunnyHopPending = true;
-        double impulse = getHandlingProfile() == BikeHandlingProfile.DIRT_JUMP ? 0.52D : 0.46D;
+        double impulse = getType() == BikeEntityTypes.DIRT_JUMP ? 0.52D : 0.46D;
         Vec3 velocity = getDeltaMovement();
         setDeltaMovement(velocity.x, Math.max(velocity.y, impulse), velocity.z);
         return true;
