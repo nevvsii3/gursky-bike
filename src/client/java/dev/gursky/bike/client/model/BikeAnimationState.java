@@ -66,7 +66,7 @@ public record BikeAnimationState(
             boolean grounded
     ) {
         BikeAnimationState current = previous == null ? REST : previous;
-        float speed = finiteClamp((float) horizontalSpeed, 0.0F, 2.0F);
+        float speed = finiteClamp((float) horizontalSpeed, -2.0F, 2.0F);
         float steering = finiteClamp(steeringInput, -1.0F, 1.0F);
 
         float wheelStep = speed / BMX_WHEEL_RADIUS;
