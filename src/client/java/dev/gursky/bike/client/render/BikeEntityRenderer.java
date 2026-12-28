@@ -63,7 +63,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh DJ_FRONT_CALIPER = BikeMeshBuilder.buildBrakeCaliper(DIRT_JUMP.frontWheel());
     private static final BikeMeshBuilder.Mesh DJ_REAR_CALIPER = BikeMeshBuilder.buildBrakeCaliper(DIRT_JUMP.rearWheel());
 
-    private static final int BMX_FRAME_COLOR = 0xFF339BFF;
+    private static final int BMX_FRAME_COLOR = 0xFF30363D;
     private static final int DIRT_JUMP_FRAME_COLOR = 0xFFFF7A32;
     private static final int METAL_COLOR = 0xFFD8E0E8;
     private static final int ROTOR_COLOR = 0xFF69727B;
