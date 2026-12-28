@@ -35,6 +35,19 @@ public record BikeModelGeometry(
         cockpit = List.copyOf(cockpit);
         drivetrain = List.copyOf(drivetrain);
         seat = List.copyOf(seat);
+        if (frontWheel == null || rearWheel == null) {
+            throw new IllegalArgumentException("Bike geometry must define both wheel assemblies");
+        }
+        float axleSpacing = frontWheel.center().z() - rearWheel.center().z();
+        if (Math.abs(axleSpacing - wheelbase) > 1.0E-3F
+                || Math.abs(frontWheel.radius() - wheelRadius) > 1.0E-3F
+                || Math.abs(rearWheel.radius() - wheelRadius) > 1.0E-3F
+                || Math.abs(frontWheel.width() - wheelWidth) > 1.0E-3F
+                || Math.abs(rearWheel.width() - wheelWidth) > 1.0E-3F
+                || frontWheel.spokes() != wheelSpokes
+                || rearWheel.spokes() != wheelSpokes) {
+            throw new IllegalArgumentException("Bike geometry wheel dimensions do not match its chassis specification");
+        }
     }
 
     /** Compact BMX proportions: short rear triangle and responsive front end. */
