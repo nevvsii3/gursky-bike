@@ -49,7 +49,9 @@ public final class BikeNetworking {
             bike.updateControlInput(new BikeControlInput(
                     payload.throttle(),
                     payload.steering(),
-                    payload.braking()
+                    payload.braking(),
+                    payload.manual(),
+                    payload.wheelie()
             ));
         });
     }
