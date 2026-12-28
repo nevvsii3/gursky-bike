@@ -84,7 +84,29 @@ tasks.register("verifyBikeAssets") {
         if (checked != 23) {
             throw new GradleException("Expected 23 GURSKY_BIKE item definitions, found ${checked}")
         }
-        println("Verified ${checked} GURSKY_BIKE item definitions and their model/texture references.")
+
+        // Decode the actual PNGs as part of verification. A path that exists
+        // but contains a corrupt/unsupported image can still produce missing
+        // item icons or an invisible in-world mesh at runtime.
+        def bmxIcon = new File(assetsRoot, "textures/item/bike_icon.png")
+        def dirtJumpIcon = new File(assetsRoot, "textures/item/dirt_jump_icon.png")
+        if (!bmxIcon.isFile() || !dirtJumpIcon.isFile()) {
+            throw new GradleException("Both dedicated BMX and Dirt Jump item icons must exist.")
+        }
+        if (bmxIcon.bytes == dirtJumpIcon.bytes) {
+            throw new GradleException("BMX and Dirt Jump must use separate inventory icon textures.")
+        }
+        [bmxIcon, dirtJumpIcon, new File(assetsRoot, "textures/entity/bike_white.png")].each { texture ->
+            if (!texture.isFile()) {
+                throw new GradleException("Missing required GURSKY_BIKE texture: ${texture}")
+            }
+            def decoded = javax.imageio.ImageIO.read(texture)
+            if (decoded == null || decoded.width <= 0 || decoded.height <= 0) {
+                throw new GradleException("Invalid or undecodable GURSKY_BIKE PNG: ${texture}")
+            }
+        }
+
+        println("Verified ${checked} item definitions, separate bike icons, and decodable entity texture.")
     }
 }
 
