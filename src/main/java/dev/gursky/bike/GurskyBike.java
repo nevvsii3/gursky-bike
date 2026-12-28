@@ -1,19 +1,16 @@
 package dev.gursky.bike;
 
-import net.fabricmc.api.ModInitializer;
-import net.minecraft.resources.Identifier;
-
 import dev.gursky.bike.entity.BikeEntityTypes;
 import dev.gursky.bike.item.BikeItems;
 import dev.gursky.bike.network.BikeNetworking;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Common entrypoint for GURSKY_BIKE.
- *
- * <p>Keep game-independent rules and shared registrations out of client-only
- * packages so this entrypoint remains safe on dedicated servers.</p>
+ * Keep shared registrations safe for dedicated servers.
  */
 public final class GurskyBike implements ModInitializer {
     public static final String MOD_ID = "gursky_bike";
@@ -25,7 +22,6 @@ public final class GurskyBike implements ModInitializer {
         BikeEntityTypes.initialize();
         BikeItems.initialize();
         BikeNetworking.initialize();
-        // Feature modules will be registered here in later development stages.
     }
 
     public static Identifier id(String path) {
