@@ -462,8 +462,9 @@ public final class BikeEntity extends Entity {
         double buildAirControl = bikeBuild.airControlFactor();
         return new BikeHandlingProfile(
                 base.gravity(), base.airDrag(), base.groundDrag(),
-                base.maximumSpeed() * BikePartConditionModel.handlingFactor(getPartCondition(BikePart.DRIVETRAIN))
-                        * BikePartConditionModel.handlingFactor(getPartCondition(BikePart.WHEELS)) * buildSpeed,
+                Math.min(base.maximumSpeed(),
+                        base.maximumSpeed() * BikePartConditionModel.handlingFactor(getPartCondition(BikePart.DRIVETRAIN))
+                                * BikePartConditionModel.handlingFactor(getPartCondition(BikePart.WHEELS)) * buildSpeed),
                 base.acceleration() * drivetrain,
                 base.braking() * brakes,
                 base.steeringRate() * wheels * frame * buildSteering,
