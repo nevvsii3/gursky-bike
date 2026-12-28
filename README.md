@@ -34,6 +34,7 @@ The Gradle wrapper is not included in this initial scaffold yet.
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Bike physics](docs/PHYSICS.md)
 - [Development roadmap](docs/ROADMAP.md)
 
 ## Development principles
