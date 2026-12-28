@@ -709,6 +709,7 @@ public final class BikeEntity extends Entity {
         // Persist the newly accelerated/braked velocity before moving. Without
         // this, move() used the local velocity for displacement but the entity
         // kept its previous delta movement, discarding throttle acceleration.
+        Vec3 positionBeforeMove = position();
         setDeltaMovement(velocity);
         move(MoverType.SELF, velocity);
         tickSpinRotation();
@@ -815,13 +816,10 @@ public final class BikeEntity extends Entity {
         setXRot(getXRot() + Math.max(-TRICK_PITCH_STEP, Math.min(TRICK_PITCH_STEP, pitchDelta)));
 
         // Stop velocity into solid geometry instead of repeatedly pushing into it.
-        Vec3 postMoveVelocity = getDeltaMovement();
-        if (horizontalCollision) {
-            postMoveVelocity = new Vec3(0.0D, postMoveVelocity.y, 0.0D);
-        }
-        if (verticalCollision) {
-            postMoveVelocity = new Vec3(postMoveVelocity.x, 0.0D, postMoveVelocity.z);
-        }
+        Vec3 actualDisplacement = position().subtract(positionBeforeMove);
+        Vec3 postMoveVelocity = BikePhysics.resolveCollisionVelocity(
+                getDeltaMovement(), velocity, actualDisplacement,
+                horizontalCollision, verticalCollision);
 
         setDeltaMovement(BikePhysics.applyEnvironmentalForces(
                 postMoveVelocity,
