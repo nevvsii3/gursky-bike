@@ -1,4 +1,9 @@
 {
+  "item.gursky_bike.frame_repair_kit": "Frame Repair Kit",
+  "item.gursky_bike.fork_repair_kit": "Fork Repair Kit",
+  "item.gursky_bike.wheels_repair_kit": "Wheel Repair Kit",
+  "item.gursky_bike.brakes_repair_kit": "Brake Repair Kit",
+  "item.gursky_bike.drivetrain_repair_kit": "Drivetrain Repair Kit",
   "item.gursky_bike.repair_kit": "Bike Repair Kit",
   "key.category.gursky_bike": "GURSKY_BIKE",
   "key.category.gursky_bike.riding": "Bike Riding",
