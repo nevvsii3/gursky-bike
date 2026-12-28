@@ -17,11 +17,11 @@ public record BikeHandlingProfile(
         double airControl
 ) {
     public static final BikeHandlingProfile BMX = new BikeHandlingProfile(
-            0.08D, 0.99D, 0.965D, 0.28D, 0.010D, 0.026D, 3.2D, 0.35D
+            0.08D, 0.99D, 0.965D, 0.2778D, 0.010D, 0.026D, 1.45D, 0.35D
     );
 
     public static final BikeHandlingProfile DIRT_JUMP = new BikeHandlingProfile(
-            0.08D, 0.992D, 0.972D, 0.36D, 0.012D, 0.024D, 2.4D, 0.28D
+            0.08D, 0.992D, 0.972D, 0.3472D, 0.011D, 0.024D, 1.25D, 0.28D
     );
 
     public BikeHandlingProfile {
