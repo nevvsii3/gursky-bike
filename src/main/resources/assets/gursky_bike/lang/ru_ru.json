@@ -22,5 +22,15 @@
   "hud.gursky_bike.combo": "КОМБО x%s  (%s)",
   "hud.gursky_bike.balance": "БАЛАНС  %s%%",
   "hud.gursky_bike.condition": "СОСТОЯНИЕ ВЕЛОСИПЕДА  %s%%",
-  "hud.gursky_bike.parts": "СОСТОЯНИЕ ДЕТАЛЕЙ  %s%%"
+  "hud.gursky_bike.parts": "СОСТОЯНИЕ ДЕТАЛЕЙ  %s%%",
+  "item.gursky_bike.frame_sport_upgrade": "Апгрейд рамы SPORT",
+  "item.gursky_bike.frame_pro_upgrade": "Апгрейд рамы PRO",
+  "item.gursky_bike.fork_sport_upgrade": "Апгрейд вилки SPORT",
+  "item.gursky_bike.fork_pro_upgrade": "Апгрейд вилки PRO",
+  "item.gursky_bike.wheels_sport_upgrade": "Апгрейд колёс SPORT",
+  "item.gursky_bike.wheels_pro_upgrade": "Апгрейд колёс PRO",
+  "item.gursky_bike.brakes_sport_upgrade": "Апгрейд тормозов SPORT",
+  "item.gursky_bike.brakes_pro_upgrade": "Апгрейд тормозов PRO",
+  "item.gursky_bike.drivetrain_sport_upgrade": "Апгрейд трансмиссии SPORT",
+  "item.gursky_bike.drivetrain_pro_upgrade": "Апгрейд трансмиссии PRO"
 }
