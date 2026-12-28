@@ -2,6 +2,7 @@ package dev.gursky.bike.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.gursky.bike.GurskyBike;
+import dev.gursky.bike.sound.BikeSounds;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.client.render.BikeEntityRenderer;
@@ -18,6 +19,7 @@ import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Registry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -100,6 +102,37 @@ public final class GurskyBikeClient implements ClientModInitializer {
         ));
     }
 
+    /**
+     * Short, spatialized drivetrain and rolling cues. Sounds are deliberately
+     * rate-limited and depend on motion so they do not become a constant loop.
+     */
+    private static void tickBikeAudio(Minecraft client, BikeEntity bike) {
+        double speed = Math.sqrt(bike.getDeltaMovement().x * bike.getDeltaMovement().x
+                + bike.getDeltaMovement().z * bike.getDeltaMovement().z);
+        boolean pedaling = throttle.isDown() && speed > 0.025D;
+        boolean coasting = !throttle.isDown() && !reverse.isDown() && !brake.isDown()
+                && speed > 0.045D;
+        long tick = client.level.getGameTime();
+
+        if (pedaling && tick % 12L == 0L) {
+            float volume = (float) Math.min(0.42D, 0.16D + speed * 0.55D);
+            float pitch = 0.88F + (float) Math.min(0.35D, speed * 0.55D);
+            client.level.playLocalSound(bike.getX(), bike.getY(), bike.getZ(),
+                    BikeSounds.CHAIN, SoundSource.PLAYERS, volume, pitch, false);
+        } else if (coasting && tick % 18L == 0L) {
+            float volume = (float) Math.min(0.30D, 0.12D + speed * 0.35D);
+            client.level.playLocalSound(bike.getX(), bike.getY(), bike.getZ(),
+                    BikeSounds.FREEHUB, SoundSource.PLAYERS, volume, 0.92F, false);
+        }
+
+        if (speed > 0.035D && tick % 16L == 0L) {
+            float volume = (float) Math.min(0.22D, 0.06D + speed * 0.30D);
+            float pitch = 0.82F + (float) Math.min(0.38D, speed * 0.65D);
+            client.level.playLocalSound(bike.getX(), bike.getY(), bike.getZ(),
+                    BikeSounds.TIRE_ROLL, SoundSource.PLAYERS, volume, pitch, false);
+        }
+    }
+
     private static void resetAnimationState() {
         previousAnimationState = BikeAnimationState.REST;
         animationState = BikeAnimationState.REST;
@@ -131,6 +164,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         wasRidingBike = true;
         BikeEntity bike = (BikeEntity) client.player.getVehicle();
+        tickBikeAudio(client, bike);
         // Signed speed along the bike's forward axis: negative values mean reversing.
         // Minecraft yaw 0 faces +Z, so forward is (-sin(yaw), cos(yaw)).
         double yawRadians = Math.toRadians(bike.getYRot());
