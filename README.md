@@ -70,3 +70,17 @@ Manual and wheelie pitch now use the same nose-up sign in both the client presen
 ### Multiplayer bike presentation
 
 For remote riders, the client estimates front-fork steering from the synchronized yaw change and travel direction, and reads the synchronized entity pitch for manual/wheelie presentation. This keeps other players' bike animations visible without trusting remote client key state.
+
+## Handling and trick controls
+
+The current handling profiles use Minecraft's 20-tick-per-second movement scale:
+- BMX forward limit: 0.2778 blocks/tick (about 20 km/h).
+- Dirt Jump forward limit: 0.3472 blocks/tick (about 25 km/h).
+- Reverse is limited to 20% of the forward limit (about 4 km/h BMX / 5 km/h Dirt Jump).
+- Ground steering rate is reduced to make direction changes less abrupt.
+
+Default trick controls:
+- C: hold Manual while moving on the ground.
+- V: hold Wheelie while moving on the ground.
+- B: Bunny hop.
+- R: 180-degree spin; T: 360-degree spin. Spins can now initiate a small automatic hop when pressed on the ground, and can also be started in the air. A little forward speed is still required.
