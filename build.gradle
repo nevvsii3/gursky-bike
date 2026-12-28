@@ -216,9 +216,17 @@ tasks.named("verifyBikeAssets") {
 sourceSets {
     verification {
         java.srcDir "src/verification/java"
-        compileClasspath += sourceSets.main.output + sourceSets.client.output
-                + sourceSets.main.compileClasspath + sourceSets.client.compileClasspath
-        runtimeClasspath += output + sourceSets.main.runtimeClasspath + sourceSets.client.runtimeClasspath
+        compileClasspath += files(
+                sourceSets.main.output,
+                sourceSets.client.output,
+                sourceSets.main.compileClasspath,
+                sourceSets.client.compileClasspath
+        )
+        runtimeClasspath += files(
+                output,
+                sourceSets.main.runtimeClasspath,
+                sourceSets.client.runtimeClasspath
+        )
     }
 }
 
