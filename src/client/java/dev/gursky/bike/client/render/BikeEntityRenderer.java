@@ -42,6 +42,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh BMX_REAR_WHEEL = BikeMeshBuilder.buildWheel(BMX.rearWheel());
     private static final BikeMeshBuilder.Mesh BMX_FRONT_RIM = BikeMeshBuilder.buildWheelRims(BMX.frontWheel());
     private static final BikeMeshBuilder.Mesh BMX_REAR_RIM = BikeMeshBuilder.buildWheelRims(BMX.rearWheel());
+    private static final BikeMeshBuilder.Mesh BMX_FRONT_ROTOR = BikeMeshBuilder.buildBrakeRotor(BMX.frontWheel());
+    private static final BikeMeshBuilder.Mesh BMX_REAR_ROTOR = BikeMeshBuilder.buildBrakeRotor(BMX.rearWheel());
 
     private static final BikeMeshBuilder.Mesh DJ_FRAME = BikeMeshBuilder.buildFrame(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_FRONT_END = BikeMeshBuilder.buildFrontEnd(DIRT_JUMP);
@@ -50,9 +52,12 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh DJ_REAR_WHEEL = BikeMeshBuilder.buildWheel(DIRT_JUMP.rearWheel());
     private static final BikeMeshBuilder.Mesh DJ_FRONT_RIM = BikeMeshBuilder.buildWheelRims(DIRT_JUMP.frontWheel());
     private static final BikeMeshBuilder.Mesh DJ_REAR_RIM = BikeMeshBuilder.buildWheelRims(DIRT_JUMP.rearWheel());
+    private static final BikeMeshBuilder.Mesh DJ_FRONT_ROTOR = BikeMeshBuilder.buildBrakeRotor(DIRT_JUMP.frontWheel());
+    private static final BikeMeshBuilder.Mesh DJ_REAR_ROTOR = BikeMeshBuilder.buildBrakeRotor(DIRT_JUMP.rearWheel());
 
     private static final int FRAME_COLOR = 0xFF2878C8;
     private static final int METAL_COLOR = 0xFFB8C2CC;
+    private static final int ROTOR_COLOR = 0xFF69727B;
     private static final int TIRE_COLOR = 0xFF202329;
 
     public BikeEntityRenderer(EntityRendererProvider.Context context) {
@@ -117,6 +122,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         BikeMeshBuilder.Mesh rearWheel = state.dirtJump ? DJ_REAR_WHEEL : BMX_REAR_WHEEL;
         BikeMeshBuilder.Mesh frontRim = state.dirtJump ? DJ_FRONT_RIM : BMX_FRONT_RIM;
         BikeMeshBuilder.Mesh rearRim = state.dirtJump ? DJ_REAR_RIM : BMX_REAR_RIM;
+        BikeMeshBuilder.Mesh frontRotor = state.dirtJump ? DJ_FRONT_ROTOR : BMX_FRONT_ROTOR;
+        BikeMeshBuilder.Mesh rearRotor = state.dirtJump ? DJ_REAR_ROTOR : BMX_REAR_ROTOR;
 
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.34F, -state.wheelbase * 0.5F);
@@ -151,6 +158,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
         submitMesh(frontWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
         submitMesh(frontRim, poseStack, collector, state.lightCoords, METAL_COLOR);
+        submitMesh(frontRotor, poseStack, collector, state.lightCoords, ROTOR_COLOR);
         poseStack.popPose();
 
         poseStack.pushPose();
@@ -159,6 +167,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
         submitMesh(rearWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
         submitMesh(rearRim, poseStack, collector, state.lightCoords, METAL_COLOR);
+        submitMesh(rearRotor, poseStack, collector, state.lightCoords, ROTOR_COLOR);
         poseStack.popPose();
 
         poseStack.popPose();
