@@ -9,6 +9,8 @@ import dev.gursky.bike.client.model.BikeMeshBuilder;
 import dev.gursky.bike.client.model.BikeModelGeometry;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.entity.BikeEntityTypes;
+import dev.gursky.bike.physics.BikePart;
+import dev.gursky.bike.physics.BikeDamageVisualProfile;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -88,6 +90,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         state.steeringAngle = animation.steeringAngle();
         state.leanAngle = animation.leanAngle();
         state.pitchAngle = animation.pitchAngle();
+
+        BikeDamageVisualProfile frameDamage = entity.getPartDamageVisualProfile(BikePart.FRAME);
+        BikeDamageVisualProfile wheelDamage = entity.getPartDamageVisualProfile(BikePart.WHEELS);
+        BikeDamageVisualProfile forkDamage = entity.getPartDamageVisualProfile(BikePart.FORK);
+        state.frameWear = Math.max(frameDamage.surfaceWear(), frameDamage.grime());
+        state.wheelWear = wheelDamage.surfaceWear();
+        state.wheelWobble = wheelDamage.wheelWobble();
+        state.forkDeformation = forkDamage.deformation();
     }
 
     @Override
@@ -107,14 +117,15 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(Axis.ZP.rotation(state.leanAngle));
         poseStack.mulPose(Axis.XP.rotation(state.pitchAngle));
 
-        submitMesh(frame, poseStack, collector, state.lightCoords, FRAME_COLOR);
+        submitMesh(frame, poseStack, collector, state.lightCoords, weatherColor(FRAME_COLOR, state.frameWear));
 
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.60F, 0.90F);
         poseStack.mulPose(Axis.YP.rotation(state.steeringAngle));
         poseStack.translate(0.0F, -0.60F, -0.90F);
-        submitMesh(frontEnd, poseStack, collector, state.lightCoords, FRAME_COLOR);
+        poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
+        submitMesh(frontEnd, poseStack, collector, state.lightCoords, weatherColor(FRAME_COLOR, state.frameWear));
         poseStack.popPose();
 
         // Crank arms rotate around the bottom bracket (model-space pivot).
@@ -127,21 +138,36 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         // Wheel meshes rotate around their X-axis hubs, independently of the frame.
         poseStack.pushPose();
-        poseStack.translate(0.0F, state.frontWheelY, state.frontWheelZ);
+        poseStack.translate(wheelWobbleOffset(state.frontWheelRotation, state.wheelWobble), state.frontWheelY, state.frontWheelZ);
         poseStack.mulPose(Axis.YP.rotation(state.steeringAngle));
         poseStack.mulPose(Axis.XP.rotation(state.frontWheelRotation));
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
-        submitMesh(frontWheel, poseStack, collector, state.lightCoords, TIRE_COLOR);
+        submitMesh(frontWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
         poseStack.popPose();
 
         poseStack.pushPose();
-        poseStack.translate(0.0F, state.rearWheelY, state.rearWheelZ);
+        poseStack.translate(wheelWobbleOffset(state.rearWheelRotation, state.wheelWobble), state.rearWheelY, state.rearWheelZ);
         poseStack.mulPose(Axis.XP.rotation(state.rearWheelRotation));
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
-        submitMesh(rearWheel, poseStack, collector, state.lightCoords, TIRE_COLOR);
+        submitMesh(rearWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
         poseStack.popPose();
 
         poseStack.popPose();
+    }
+
+    private static float wheelWobbleOffset(float rotation, float intensity) {
+        return (float) Math.sin(rotation * 2.0F) * intensity * 0.018F;
+    }
+
+    private static int weatherColor(int color, float wear) {
+        float amount = Math.max(0.0F, Math.min(1.0F, wear)) * 0.38F;
+        int red = (color >> 16) & 0xFF;
+        int green = (color >> 8) & 0xFF;
+        int blue = color & 0xFF;
+        red = Math.round(red * (1.0F - amount));
+        green = Math.round(green * (1.0F - amount));
+        blue = Math.round(blue * (1.0F - amount));
+        return (color & 0xFF000000) | (red << 16) | (green << 8) | blue;
     }
 
     private static void submitMesh(BikeMeshBuilder.Mesh mesh, PoseStack poseStack,
@@ -180,5 +206,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         private float steeringAngle;
         private float leanAngle;
         private float pitchAngle;
+        private float frameWear;
+        private float wheelWear;
+        private float wheelWobble;
+        private float forkDeformation;
     }
 }
