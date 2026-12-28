@@ -1,4 +1,10 @@
 {
   "key.category.gursky_bike": "GURSKY_BIKE",
-  "key.gursky_bike.trick_modifier": "Trick modifier"
+  "key.category.gursky_bike.riding": "Bike Riding",
+  "key.gursky_bike.trick_modifier": "Trick modifier",
+  "key.gursky_bike.throttle": "Throttle",
+  "key.gursky_bike.reverse": "Reverse",
+  "key.gursky_bike.steer_left": "Steer left",
+  "key.gursky_bike.steer_right": "Steer right",
+  "key.gursky_bike.brake": "Brake"
 }
