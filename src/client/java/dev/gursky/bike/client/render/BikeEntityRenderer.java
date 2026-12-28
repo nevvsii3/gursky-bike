@@ -88,6 +88,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         state.dirtJump = dirtJump;
         state.yaw = entity.getYRot();
         state.wheelbase = geometry.wheelbase();
+        state.wheelRadius = geometry.wheelRadius();
         state.frontWheelZ = geometry.frontWheel().center().z() - geometry.wheelbase() * 0.5F;
         state.rearWheelZ = geometry.rearWheel().center().z() - geometry.wheelbase() * 0.5F;
         state.frontWheelY = geometry.frontWheel().center().y();
@@ -141,7 +142,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
 
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.34F, -state.wheelbase * 0.5F);
+        poseStack.translate(0.0F, state.wheelRadius, -state.wheelbase * 0.5F);
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(-state.yaw)));
         poseStack.mulPose(new Matrix4f().rotation(Axis.ZP.rotation(state.leanAngle)));
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.pitchAngle)));
@@ -252,6 +253,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         private boolean dirtJump;
         private float yaw;
         private float wheelbase;
+        private float wheelRadius;
         private float frontWheelZ;
         private float rearWheelZ;
         private float frontWheelY;
