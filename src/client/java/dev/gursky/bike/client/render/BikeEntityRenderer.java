@@ -39,6 +39,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh BMX_FRONT_END = BikeMeshBuilder.buildFrontEnd(BMX);
     private static final BikeMeshBuilder.Mesh BMX_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(BMX);
     private static final BikeMeshBuilder.Mesh BMX_FRONT_WHEEL = BikeMeshBuilder.buildWheel(BMX.frontWheel());
+    private static final BikeMeshBuilder.Mesh BMX_FRONT_SPOKES = BikeMeshBuilder.buildWheelStructure(BMX.frontWheel());
+    private static final BikeMeshBuilder.Mesh BMX_REAR_SPOKES = BikeMeshBuilder.buildWheelStructure(BMX.rearWheel());
     private static final BikeMeshBuilder.Mesh BMX_REAR_WHEEL = BikeMeshBuilder.buildWheel(BMX.rearWheel());
     private static final BikeMeshBuilder.Mesh BMX_FRONT_RIM = BikeMeshBuilder.buildWheelRims(BMX.frontWheel());
     private static final BikeMeshBuilder.Mesh BMX_REAR_RIM = BikeMeshBuilder.buildWheelRims(BMX.rearWheel());
@@ -51,6 +53,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh DJ_FRONT_END = BikeMeshBuilder.buildFrontEnd(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_FRONT_WHEEL = BikeMeshBuilder.buildWheel(DIRT_JUMP.frontWheel());
+    private static final BikeMeshBuilder.Mesh DJ_FRONT_SPOKES = BikeMeshBuilder.buildWheelStructure(DIRT_JUMP.frontWheel());
+    private static final BikeMeshBuilder.Mesh DJ_REAR_SPOKES = BikeMeshBuilder.buildWheelStructure(DIRT_JUMP.rearWheel());
     private static final BikeMeshBuilder.Mesh DJ_REAR_WHEEL = BikeMeshBuilder.buildWheel(DIRT_JUMP.rearWheel());
     private static final BikeMeshBuilder.Mesh DJ_FRONT_RIM = BikeMeshBuilder.buildWheelRims(DIRT_JUMP.frontWheel());
     private static final BikeMeshBuilder.Mesh DJ_REAR_RIM = BikeMeshBuilder.buildWheelRims(DIRT_JUMP.rearWheel());
@@ -125,6 +129,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         BikeMeshBuilder.Mesh drivetrain = state.dirtJump ? DJ_DRIVETRAIN : BMX_DRIVETRAIN;
         BikeMeshBuilder.Mesh frontWheel = state.dirtJump ? DJ_FRONT_WHEEL : BMX_FRONT_WHEEL;
         BikeMeshBuilder.Mesh rearWheel = state.dirtJump ? DJ_REAR_WHEEL : BMX_REAR_WHEEL;
+        BikeMeshBuilder.Mesh frontSpokes = state.dirtJump ? DJ_FRONT_SPOKES : BMX_FRONT_SPOKES;
+        BikeMeshBuilder.Mesh rearSpokes = state.dirtJump ? DJ_REAR_SPOKES : BMX_REAR_SPOKES;
         BikeMeshBuilder.Mesh frontRim = state.dirtJump ? DJ_FRONT_RIM : BMX_FRONT_RIM;
         BikeMeshBuilder.Mesh rearRim = state.dirtJump ? DJ_REAR_RIM : BMX_REAR_RIM;
         BikeMeshBuilder.Mesh frontRotor = state.dirtJump ? DJ_FRONT_ROTOR : BMX_FRONT_ROTOR;
@@ -164,6 +170,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.frontWheelRotation)));
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
         submitMesh(frontWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
+        submitMesh(frontSpokes, poseStack, collector, state.lightCoords, METAL_COLOR);
         submitMesh(frontRim, poseStack, collector, state.lightCoords, METAL_COLOR);
         submitMesh(frontRotor, poseStack, collector, state.lightCoords, ROTOR_COLOR);
         submitMesh(frontCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
@@ -174,6 +181,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.rearWheelRotation)));
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
         submitMesh(rearWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
+        submitMesh(rearSpokes, poseStack, collector, state.lightCoords, METAL_COLOR);
         submitMesh(rearRim, poseStack, collector, state.lightCoords, METAL_COLOR);
         submitMesh(rearRotor, poseStack, collector, state.lightCoords, ROTOR_COLOR);
         submitMesh(rearCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
