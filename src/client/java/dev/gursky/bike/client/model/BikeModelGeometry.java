@@ -104,7 +104,7 @@ public record BikeModelGeometry(
                 base.drivetrain(),
                 base.seat(),
                 new Wheel(new Vec3(0.0F, 0.0F, 1.30F), 0.36F, 0.105F, 16),
-                new Wheel(new Vec3(0.0F, 0.0F, 0.0F), 0.36F, 0.105F, 32)
+                new Wheel(new Vec3(0.0F, 0.0F, 0.0F), 0.36F, 0.105F, 16)
         );
     }
 
