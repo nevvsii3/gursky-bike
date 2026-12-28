@@ -4,7 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 
 import dev.gursky.bike.entity.BikeEntityTypes;
-import dev.gursky.bike.item.BikeItems;
+import dev.gursky.bike.item.BikeItems;\nimport dev.gursky.bike.network.BikeNetworking;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,7 +22,7 @@ public final class GurskyBike implements ModInitializer {
     public void onInitialize() {
         LOGGER.info("GURSKY_BIKE is initializing.");
         BikeEntityTypes.initialize();
-        BikeItems.initialize();
+        BikeItems.initialize();\n        BikeNetworking.initialize();
         // Feature modules will be registered here in later development stages.
     }
 
