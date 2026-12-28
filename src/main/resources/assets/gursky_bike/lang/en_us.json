@@ -9,5 +9,7 @@
   "key.gursky_bike.brake": "Brake",
   "key.gursky_bike.bunny_hop": "Bunny hop",
   "key.gursky_bike.manual": "Manual",
-  "key.gursky_bike.wheelie": "Wheelie"
+  "key.gursky_bike.wheelie": "Wheelie",
+  "key.gursky_bike.spin_180": "180 spin",
+  "key.gursky_bike.spin_360": "360 spin"
 }
