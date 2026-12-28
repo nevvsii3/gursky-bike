@@ -91,7 +91,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         BikeAnimationState animation = BikeAnimationState.REST;
         if (net.minecraft.client.Minecraft.getInstance().player != null
                 && net.minecraft.client.Minecraft.getInstance().player.getVehicle() == entity) {
-            animation = GurskyBikeClient.getAnimationState();
+            animation = GurskyBikeClient.getInterpolatedAnimationState(partialTicks);
         } else {
             double speed = Math.sqrt(entity.getDeltaMovement().x * entity.getDeltaMovement().x
                     + entity.getDeltaMovement().z * entity.getDeltaMovement().z);
