@@ -43,11 +43,12 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
     private static int sendCooldown;
     private static boolean wasRidingBike;
+    private static BikeAnimationState previousAnimationState = BikeAnimationState.REST;
     private static BikeAnimationState animationState = BikeAnimationState.REST;
 
-    /** Latest presentation state for the currently ridden bike renderer. */
-    public static BikeAnimationState getAnimationState() {
-        return animationState;
+    /** Returns the rider animation interpolated for the current render frame. */
+    public static BikeAnimationState getInterpolatedAnimationState(float partialTick) {
+        return BikeAnimationState.interpolate(previousAnimationState, animationState, partialTick);
     }
 
     @Override
@@ -102,12 +103,17 @@ public final class GurskyBikeClient implements ClientModInitializer {
         ));
     }
 
+    private static void resetAnimationState() {
+        previousAnimationState = BikeAnimationState.REST;
+        animationState = BikeAnimationState.REST;
+    }
+
     private static void tickControls(Minecraft client) {
         if (client.player == null || client.level == null || client.getConnection() == null) {
             wasRidingBike = false;
             sendCooldown = 0;
             BikeHud.reset();
-            animationState = BikeAnimationState.REST;
+            resetAnimationState();
             return;
         }
 
@@ -122,7 +128,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
             wasRidingBike = false;
             sendCooldown = 0;
             BikeHud.reset();
-            animationState = BikeAnimationState.REST;
+            resetAnimationState();
             return;
         }
 
@@ -133,6 +139,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
                         + bike.getDeltaMovement().z * bike.getDeltaMovement().z);
         float animationSteering = (steerRight.isDown() ? 1.0F : 0.0F)
                 - (steerLeft.isDown() ? 1.0F : 0.0F);
+        previousAnimationState = animationState;
         animationState = BikeAnimationState.advance(animationState, horizontalSpeed,
                 animationSteering, manual.isDown(), wheelie.isDown(), throttle.isDown(), bike.onGround());
         while (bunnyHop.consumeClick()) {
