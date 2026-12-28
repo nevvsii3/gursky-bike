@@ -100,8 +100,9 @@ public final class BikeLogicChecks {
         Vec3 beforeBrake = new Vec3(0.0D, 0.0D, profile.maximumSpeed() * 0.75D);
         Vec3 afterBrake = BikePhysics.applyRiderInput(beforeBrake, 0.0F,
                 new BikeControlInput(0.0F, 0.0F, true, false, false), true, profile);
-        require(afterBrake.horizontalDistanceSqr()
-                        < beforeBrake.horizontalDistanceSqr(),
+        double beforeBrakeSpeedSquared = beforeBrake.x * beforeBrake.x + beforeBrake.z * beforeBrake.z;
+        double afterBrakeSpeedSquared = afterBrake.x * afterBrake.x + afterBrake.z * afterBrake.z;
+        require(afterBrakeSpeedSquared < beforeBrakeSpeedSquared,
                 name + " braking does not reduce horizontal speed");
     }
 
