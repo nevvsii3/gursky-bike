@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class BikePhysics {
     private static final double VERTICAL_DAMPING = 0.98D;
-    private static final double GROUND_LATERAL_GRIP = 0.22D;
+    private static final double GROUND_LATERAL_GRIP = 0.55D;
     private static final double AIR_LATERAL_GRIP = 0.985D;
 
     private BikePhysics() {
