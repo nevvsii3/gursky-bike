@@ -29,6 +29,11 @@ public final class BikeEntity extends Entity {
     private static final long BUNNY_HOP_COOLDOWN_TICKS = 6L;
     private static final float MAX_TRICK_PITCH = 24.0F;
     private static final float TRICK_PITCH_STEP = 3.0F;
+    private static final long SPIN_COOLDOWN_TICKS = 12L;
+    private static final int SPIN_DURATION_TICKS = 8;
+    private long lastSpinGameTime = Long.MIN_VALUE;
+    private float remainingSpinDegrees;
+    private int spinTicksRemaining;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -80,6 +85,53 @@ public final class BikeEntity extends Entity {
         setDeltaMovement(velocity.x, Math.max(velocity.y, impulse), velocity.z);
         hasImpulse = true;
         return true;
+    }
+
+    /**
+     * Starts a server-owned airborne rotation. Only exact supported angles and
+     * directions are accepted; the rider cannot submit arbitrary transforms.
+     */
+    public boolean tryStartSpin(int degrees, int direction) {
+        if (level().isClientSide() || !isVehicle() || getPassengers().size() != 1
+                || (degrees != 180 && degrees != 360)
+                || (direction != -1 && direction != 1)
+                || onGround()) {
+            return false;
+        }
+
+        Vec3 velocity = getDeltaMovement();
+        double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+        if (horizontalSpeedSquared < 0.02D) {
+            return false;
+        }
+
+        long now = level().getGameTime();
+        if (lastSpinGameTime != Long.MIN_VALUE
+                && now - lastSpinGameTime < SPIN_COOLDOWN_TICKS) {
+            return false;
+        }
+
+        lastSpinGameTime = now;
+        remainingSpinDegrees = degrees * direction;
+        spinTicksRemaining = SPIN_DURATION_TICKS;
+        return true;
+    }
+
+    private void tickSpinRotation() {
+        if (spinTicksRemaining <= 0) {
+            return;
+        }
+        if (onGround() || getPassengers().size() != 1) {
+            spinTicksRemaining = 0;
+            remainingSpinDegrees = 0.0F;
+            return;
+        }
+
+        float step = remainingSpinDegrees / spinTicksRemaining;
+        setYRot(getYRot() + step);
+        remainingSpinDegrees -= step;
+        spinTicksRemaining--;
+        hasImpulse = true;
     }
 
     public BikeHandlingProfile getHandlingProfile() {
@@ -161,6 +213,7 @@ public final class BikeEntity extends Entity {
         }
 
         move(MoverType.SELF, velocity);
+        tickSpinRotation();
 
         // Manual and wheelie are server-driven balance poses, not client-side toggles.
         float targetPitch = 0.0F;
