@@ -83,6 +83,26 @@ public final class BikeLogicChecks {
             verifyVertex(triangle.a(), label);
             verifyVertex(triangle.b(), label);
             verifyVertex(triangle.c(), label);
+
+            double abX = triangle.b().x() - triangle.a().x();
+            double abY = triangle.b().y() - triangle.a().y();
+            double abZ = triangle.b().z() - triangle.a().z();
+            double acX = triangle.c().x() - triangle.a().x();
+            double acY = triangle.c().y() - triangle.a().y();
+            double acZ = triangle.c().z() - triangle.a().z();
+            double faceX = abY * acZ - abZ * acY;
+            double faceY = abZ * acX - abX * acZ;
+            double faceZ = abX * acY - abY * acX;
+            double faceLengthSquared = faceX * faceX + faceY * faceY + faceZ * faceZ;
+            require(faceLengthSquared > 1.0E-12D,
+                    label + " contains a degenerate triangle");
+
+            double expectedX = triangle.a().normalX() + triangle.b().normalX() + triangle.c().normalX();
+            double expectedY = triangle.a().normalY() + triangle.b().normalY() + triangle.c().normalY();
+            double expectedZ = triangle.a().normalZ() + triangle.b().normalZ() + triangle.c().normalZ();
+            double winding = faceX * expectedX + faceY * expectedY + faceZ * expectedZ;
+            require(winding > 0.0D,
+                    label + " contains a triangle with inward or inconsistent winding");
         }
     }
 
@@ -92,6 +112,10 @@ public final class BikeLogicChecks {
         require(Float.isFinite(vertex.normalX()) && Float.isFinite(vertex.normalY())
                         && Float.isFinite(vertex.normalZ()),
                 label + " contains a non-finite vertex normal");
+        double normalLengthSquared = vertex.normalX() * vertex.normalX()
+                + vertex.normalY() * vertex.normalY() + vertex.normalZ() * vertex.normalZ();
+        require(normalLengthSquared > 0.90D && normalLengthSquared < 1.10D,
+                label + " contains a zero-length or unnormalized vertex normal");
     }
 
     private static void verifyHandling(BikeHandlingProfile profile, String name) {
