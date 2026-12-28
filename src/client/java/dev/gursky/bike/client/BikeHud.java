@@ -144,23 +144,35 @@ public final class BikeHud {
                 ? 25.0F : 20.0F;
         boolean nearSpeedLimit = speedKmh >= speedLimitKmh * 0.90F;
 
+        Component speedText = Component.literal(String.format(java.util.Locale.ROOT,
+                "%s%.1f / %.0f km/h", reversing ? "R " : "", speedKmh, speedLimitKmh));
+        Component conditionText = Component.translatable("hud.gursky_bike.condition",
+                Math.round(bikeCondition));
+        Component partsText = Component.translatable("hud.gursky_bike.parts",
+                Math.round(partsCondition));
+        int contentWidth = Math.max(client.font.width(TITLE), client.font.width(speedText));
+        contentWidth = Math.max(contentWidth, client.font.width(scoreText));
+        contentWidth = Math.max(contentWidth, client.font.width(balanceText));
+        contentWidth = Math.max(contentWidth, client.font.width(conditionText));
+        contentWidth = Math.max(contentWidth, client.font.width(partsText));
+        if (lastScoreText != null) contentWidth = Math.max(contentWidth, client.font.width(lastScoreText));
+        if (comboText != null) contentWidth = Math.max(contentWidth, client.font.width(comboText));
+
         int screenWidth = client.getWindow().getGuiScaledWidth();
         int screenHeight = client.getWindow().getGuiScaledHeight();
         boolean right = (position & 1) != 0;
         boolean bottom = (position & 2) != 0;
-        int x = right ? Math.max(4, screenWidth - 150) : 8;
+        int panelWidth = contentWidth + 8;
+        int x = right ? Math.max(4, screenWidth - panelWidth - 8) : 8;
         // Keep the lower anchors above the vanilla hotbar and its status area.
         int y = bottom ? Math.max(4, screenHeight - 154) : 8;
         // A restrained translucent panel keeps the HUD readable over bright
         // terrain without covering the center of the screen.
-        graphics.fill(x - 4, y - 4, x + 146, y + 121, 0x990B1017);
-        graphics.fill(x - 4, y - 4, x + 146, y - 2, 0xFF42C9A5);
+        graphics.fill(x - 4, y - 4, x + contentWidth + 4, y + 121, 0x990B1017);
+        graphics.fill(x - 4, y - 4, x + contentWidth + 4, y - 2, 0xFF42C9A5);
         graphics.text(client.font, TITLE, x, y, 0xFFFFFFFF, true);
-        graphics.text(client.font,
-                Component.literal(String.format(java.util.Locale.ROOT, "%s%.1f / %.0f km/h",
-                        reversing ? "R " : "", speedKmh, speedLimitKmh)),
-                x, y + 12, reversing ? 0xFFFFA06B
-                        : (nearSpeedLimit ? 0xFFFFD66B : 0xFF8FE3FF), true);
+        graphics.text(client.font, speedText, x, y + 12, reversing ? 0xFFFFA06B
+                : (nearSpeedLimit ? 0xFFFFD66B : 0xFF8FE3FF), true);
         graphics.fill(x, y + 24, x + 102, y + 29, 0xAA202020);
         int speedWidth = Math.round(100.0F * Math.min(1.0F, speedKmh / speedLimitKmh));
         if (speedWidth > 0) {
@@ -184,11 +196,9 @@ public final class BikeHud {
             graphics.fill(x + 1, y + 85, x + 1 + fillWidth, y + 88,
                     balance > 0.25F ? 0xFF42C9A5 : 0xFFE45B5B);
         }
-        graphics.text(client.font, Component.translatable("hud.gursky_bike.condition",
-                Math.round(bikeCondition)), x, y + 96,
+        graphics.text(client.font, conditionText, x, y + 96,
                 bikeCondition > 30.0F ? 0xFFFFFFFF : 0xFFFF7777, true);
-        graphics.text(client.font, Component.translatable("hud.gursky_bike.parts",
-                Math.round(partsCondition)), x, y + 108,
+        graphics.text(client.font, partsText, x, y + 108,
                 partsCondition > 30.0F ? 0xFFFFFFFF : 0xFFFF7777, true);
     }
 }
