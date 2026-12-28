@@ -1,0 +1,241 @@
+package dev.gursky.bike.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import dev.gursky.bike.client.GurskyBikeClient;
+import dev.gursky.bike.client.model.BikeAnimationState;
+import dev.gursky.bike.client.model.BikeMeshBuilder;
+import dev.gursky.bike.client.model.BikeModelGeometry;
+import dev.gursky.bike.entity.BikeEntity;
+import dev.gursky.bike.entity.BikeEntityTypes;
+import dev.gursky.bike.physics.BikePart;
+import dev.gursky.bike.physics.BikeDamageVisualProfile;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix4f;
+
+/**
+ * First in-world renderer for the procedural bicycle meshes.
+ *
+ * Geometry is submitted through Minecraft's 26.4 render-state pipeline.
+ * The white texture lets per-vertex colors define the frame and component
+ * finishes while keeping the mesh independent from texture atlases.
+ */
+public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEntityRenderer.State> {
+    private static final Identifier WHITE_TEXTURE =
+            Identifier.fromNamespaceAndPath("minecraft", "textures/block/white_concrete.png");
+    private static final RenderType RENDER_TYPE = RenderTypes.entitySolid(WHITE_TEXTURE);
+
+    private static final BikeModelGeometry BMX = BikeModelGeometry.bmx();
+    private static final BikeModelGeometry DIRT_JUMP = BikeModelGeometry.dirtJump();
+
+    private static final BikeMeshBuilder.Mesh BMX_FRAME = BikeMeshBuilder.buildFrame(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_FRONT_END = BikeMeshBuilder.buildFrontEnd(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_FRONT_WHEEL = BikeMeshBuilder.buildWheel(BMX.frontWheel());
+    private static final BikeMeshBuilder.Mesh BMX_REAR_WHEEL = BikeMeshBuilder.buildWheel(BMX.rearWheel());
+    private static final BikeMeshBuilder.Mesh BMX_FRONT_RIM = BikeMeshBuilder.buildWheelRims(BMX.frontWheel());
+    private static final BikeMeshBuilder.Mesh BMX_REAR_RIM = BikeMeshBuilder.buildWheelRims(BMX.rearWheel());
+    private static final BikeMeshBuilder.Mesh BMX_FRONT_ROTOR = BikeMeshBuilder.buildBrakeRotor(BMX.frontWheel());
+    private static final BikeMeshBuilder.Mesh BMX_REAR_ROTOR = BikeMeshBuilder.buildBrakeRotor(BMX.rearWheel());
+    private static final BikeMeshBuilder.Mesh BMX_FRONT_CALIPER = BikeMeshBuilder.buildBrakeCaliper(BMX.frontWheel());
+    private static final BikeMeshBuilder.Mesh BMX_REAR_CALIPER = BikeMeshBuilder.buildBrakeCaliper(BMX.rearWheel());
+
+    private static final BikeMeshBuilder.Mesh DJ_FRAME = BikeMeshBuilder.buildFrame(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_FRONT_END = BikeMeshBuilder.buildFrontEnd(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_FRONT_WHEEL = BikeMeshBuilder.buildWheel(DIRT_JUMP.frontWheel());
+    private static final BikeMeshBuilder.Mesh DJ_REAR_WHEEL = BikeMeshBuilder.buildWheel(DIRT_JUMP.rearWheel());
+    private static final BikeMeshBuilder.Mesh DJ_FRONT_RIM = BikeMeshBuilder.buildWheelRims(DIRT_JUMP.frontWheel());
+    private static final BikeMeshBuilder.Mesh DJ_REAR_RIM = BikeMeshBuilder.buildWheelRims(DIRT_JUMP.rearWheel());
+    private static final BikeMeshBuilder.Mesh DJ_FRONT_ROTOR = BikeMeshBuilder.buildBrakeRotor(DIRT_JUMP.frontWheel());
+    private static final BikeMeshBuilder.Mesh DJ_REAR_ROTOR = BikeMeshBuilder.buildBrakeRotor(DIRT_JUMP.rearWheel());
+    private static final BikeMeshBuilder.Mesh DJ_FRONT_CALIPER = BikeMeshBuilder.buildBrakeCaliper(DIRT_JUMP.frontWheel());
+    private static final BikeMeshBuilder.Mesh DJ_REAR_CALIPER = BikeMeshBuilder.buildBrakeCaliper(DIRT_JUMP.rearWheel());
+
+    private static final int FRAME_COLOR = 0xFF2878C8;
+    private static final int METAL_COLOR = 0xFFB8C2CC;
+    private static final int ROTOR_COLOR = 0xFF69727B;
+    private static final int CALIPER_COLOR = 0xFF30343A;
+    private static final int TIRE_COLOR = 0xFF202329;
+
+    public BikeEntityRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.shadowRadius = 0.45F;
+    }
+
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(BikeEntity entity, State state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        boolean dirtJump = entity.getType() == BikeEntityTypes.DIRT_JUMP;
+        BikeModelGeometry geometry = dirtJump ? DIRT_JUMP : BMX;
+        state.dirtJump = dirtJump;
+        state.yaw = entity.getYRot();
+        state.wheelbase = geometry.wheelbase();
+        state.frontWheelZ = geometry.frontWheel().center().z() - geometry.wheelbase() * 0.5F;
+        state.rearWheelZ = geometry.rearWheel().center().z() - geometry.wheelbase() * 0.5F;
+        state.frontWheelY = geometry.frontWheel().center().y();
+        state.rearWheelY = geometry.rearWheel().center().y();
+
+        BikeAnimationState animation = BikeAnimationState.REST;
+        if (net.minecraft.client.Minecraft.getInstance().player != null
+                && net.minecraft.client.Minecraft.getInstance().player.getVehicle() == entity) {
+            animation = GurskyBikeClient.getAnimationState();
+        } else {
+            double speed = Math.sqrt(entity.getDeltaMovement().x * entity.getDeltaMovement().x
+                    + entity.getDeltaMovement().z * entity.getDeltaMovement().z);
+            float spin = (float) (entity.tickCount * speed / geometry.wheelRadius());
+            animation = new BikeAnimationState(spin, spin, spin * 1.72F, 0.0F, 0.0F, 0.0F);
+        }
+
+        state.frontWheelRotation = animation.frontWheelRotation();
+        state.rearWheelRotation = animation.rearWheelRotation();
+        state.crankRotation = animation.crankRotation();
+        state.steeringAngle = animation.steeringAngle();
+        state.leanAngle = animation.leanAngle();
+        state.pitchAngle = animation.pitchAngle();
+
+        BikeDamageVisualProfile frameDamage = entity.getPartDamageVisualProfile(BikePart.FRAME);
+        BikeDamageVisualProfile wheelDamage = entity.getPartDamageVisualProfile(BikePart.WHEELS);
+        BikeDamageVisualProfile forkDamage = entity.getPartDamageVisualProfile(BikePart.FORK);
+        state.frameWear = Math.max(frameDamage.surfaceWear(), frameDamage.grime());
+        state.wheelWear = wheelDamage.surfaceWear();
+        state.wheelWobble = wheelDamage.wheelWobble();
+        state.forkDeformation = forkDamage.deformation();
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
+                       net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+        super.submit(state, poseStack, collector, camera);
+
+        BikeMeshBuilder.Mesh frame = state.dirtJump ? DJ_FRAME : BMX_FRAME;
+        BikeMeshBuilder.Mesh frontEnd = state.dirtJump ? DJ_FRONT_END : BMX_FRONT_END;
+        BikeMeshBuilder.Mesh drivetrain = state.dirtJump ? DJ_DRIVETRAIN : BMX_DRIVETRAIN;
+        BikeMeshBuilder.Mesh frontWheel = state.dirtJump ? DJ_FRONT_WHEEL : BMX_FRONT_WHEEL;
+        BikeMeshBuilder.Mesh rearWheel = state.dirtJump ? DJ_REAR_WHEEL : BMX_REAR_WHEEL;
+        BikeMeshBuilder.Mesh frontRim = state.dirtJump ? DJ_FRONT_RIM : BMX_FRONT_RIM;
+        BikeMeshBuilder.Mesh rearRim = state.dirtJump ? DJ_REAR_RIM : BMX_REAR_RIM;
+        BikeMeshBuilder.Mesh frontRotor = state.dirtJump ? DJ_FRONT_ROTOR : BMX_FRONT_ROTOR;
+        BikeMeshBuilder.Mesh rearRotor = state.dirtJump ? DJ_REAR_ROTOR : BMX_REAR_ROTOR;
+        BikeMeshBuilder.Mesh frontCaliper = state.dirtJump ? DJ_FRONT_CALIPER : BMX_FRONT_CALIPER;
+        BikeMeshBuilder.Mesh rearCaliper = state.dirtJump ? DJ_REAR_CALIPER : BMX_REAR_CALIPER;
+
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.34F, -state.wheelbase * 0.5F);
+        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(-state.yaw)));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.ZP.rotation(state.leanAngle)));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.pitchAngle)));
+
+        submitMesh(frame, poseStack, collector, state.lightCoords, weatherColor(FRAME_COLOR, state.frameWear));
+
+        // The fork and cockpit pivot together around the steering axis.
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.60F, 0.90F);
+        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
+        poseStack.translate(0.0F, -0.60F, -0.90F);
+        poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
+        submitMesh(frontEnd, poseStack, collector, state.lightCoords, weatherColor(FRAME_COLOR, state.frameWear));
+        poseStack.popPose();
+
+        // Crank arms rotate around the bottom bracket (model-space pivot).
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.30F, 0.34F);
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.crankRotation)));
+        poseStack.translate(0.0F, -0.30F, -0.34F);
+        submitMesh(drivetrain, poseStack, collector, state.lightCoords, METAL_COLOR);
+        poseStack.popPose();
+
+        // Wheel meshes rotate around their X-axis hubs, independently of the frame.
+        poseStack.pushPose();
+        poseStack.translate(wheelWobbleOffset(state.frontWheelRotation, state.wheelWobble), state.frontWheelY, state.frontWheelZ);
+        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.frontWheelRotation)));
+        poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
+        submitMesh(frontWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
+        submitMesh(frontRim, poseStack, collector, state.lightCoords, METAL_COLOR);
+        submitMesh(frontRotor, poseStack, collector, state.lightCoords, ROTOR_COLOR);
+        submitMesh(frontCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
+        poseStack.popPose();
+
+        poseStack.pushPose();
+        poseStack.translate(wheelWobbleOffset(state.rearWheelRotation, state.wheelWobble), state.rearWheelY, state.rearWheelZ);
+        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.rearWheelRotation)));
+        poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
+        submitMesh(rearWheel, poseStack, collector, state.lightCoords, weatherColor(TIRE_COLOR, state.wheelWear));
+        submitMesh(rearRim, poseStack, collector, state.lightCoords, METAL_COLOR);
+        submitMesh(rearRotor, poseStack, collector, state.lightCoords, ROTOR_COLOR);
+        submitMesh(rearCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
+        poseStack.popPose();
+
+        poseStack.popPose();
+    }
+
+    private static float wheelWobbleOffset(float rotation, float intensity) {
+        return (float) Math.sin(rotation * 2.0F) * intensity * 0.018F;
+    }
+
+    private static int weatherColor(int color, float wear) {
+        float amount = Math.max(0.0F, Math.min(1.0F, wear)) * 0.38F;
+        int red = (color >> 16) & 0xFF;
+        int green = (color >> 8) & 0xFF;
+        int blue = color & 0xFF;
+        red = Math.round(red * (1.0F - amount));
+        green = Math.round(green * (1.0F - amount));
+        blue = Math.round(blue * (1.0F - amount));
+        return (color & 0xFF000000) | (red << 16) | (green << 8) | blue;
+    }
+
+    private static void submitMesh(BikeMeshBuilder.Mesh mesh, PoseStack poseStack,
+                                   SubmitNodeCollector collector, int light, int color) {
+        PoseStack.Pose pose = poseStack.last();
+        collector.submitCustomGeometry(poseStack, RENDER_TYPE, (ignoredPose, buffer) -> {
+            for (BikeMeshBuilder.Triangle triangle : mesh.triangles()) {
+                putVertex(buffer, ignoredPose, triangle.a(), light, color);
+                putVertex(buffer, ignoredPose, triangle.b(), light, color);
+                putVertex(buffer, ignoredPose, triangle.c(), light, color);
+            }
+        });
+    }
+
+    private static void putVertex(VertexConsumer buffer, PoseStack.Pose pose,
+                                  BikeMeshBuilder.Vertex vertex, int light, int color) {
+        buffer.addVertex(pose, vertex.x(), vertex.y(), vertex.z())
+                .setColor(color)
+                .setUv(0.0F, 0.0F)
+                .setOverlay(0)
+                .setLight(light)
+                .setNormal(pose, vertex.normalX(), vertex.normalY(), vertex.normalZ());
+    }
+
+    public static final class State extends EntityRenderState {
+        private boolean dirtJump;
+        private float yaw;
+        private float wheelbase;
+        private float frontWheelZ;
+        private float rearWheelZ;
+        private float frontWheelY;
+        private float rearWheelY;
+        private float frontWheelRotation;
+        private float rearWheelRotation;
+        private float crankRotation;
+        private float steeringAngle;
+        private float leanAngle;
+        private float pitchAngle;
+        private float frameWear;
+        private float wheelWear;
+        private float wheelWobble;
+        private float forkDeformation;
+    }
+}

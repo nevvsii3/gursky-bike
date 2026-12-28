@@ -1,0 +1,654 @@
+package dev.gursky.bike.entity;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+import dev.gursky.bike.physics.BikeControlInput;
+import dev.gursky.bike.physics.BikeHandlingProfile;
+import dev.gursky.bike.physics.BikePhysics;
+import dev.gursky.bike.physics.BikeTrickScoring;
+import dev.gursky.bike.physics.BikeBalanceModel;
+import dev.gursky.bike.physics.BikeConditionModel;
+import dev.gursky.bike.physics.BikePart;
+import dev.gursky.bike.physics.BikeDamageStage;
+import dev.gursky.bike.physics.BikeDamageVisualProfile;
+import dev.gursky.bike.physics.BikePartConditionModel;
+import dev.gursky.bike.physics.BikePartTier;
+import dev.gursky.bike.physics.BikeBuildModel;
+import java.util.EnumMap;
+import java.util.Map;
+import dev.gursky.bike.network.BikeNetworking;
+import dev.gursky.bike.item.BikeItems;
+
+/**
+ * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
+ */
+public final class BikeEntity extends Entity {
+    private static final long INPUT_TIMEOUT_TICKS = 10L;
+
+    private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
+    private long lastControlInputGameTime = Long.MIN_VALUE;
+    private long lastBunnyHopGameTime = Long.MIN_VALUE;
+    private boolean bunnyHopPending;
+    private int manualHoldTicks;
+    private int wheelieHoldTicks;
+    private boolean wasManualActive;
+    private boolean wasWheelieActive;
+    private static final long BUNNY_HOP_COOLDOWN_TICKS = 6L;
+    private static final float MAX_TRICK_PITCH = 24.0F;
+    private static final float TRICK_PITCH_STEP = 3.0F;
+    private static final long SPIN_COOLDOWN_TICKS = 12L;
+    private static final int SPIN_DURATION_TICKS = 8;
+    private static final long COMBO_WINDOW_TICKS = 100L;
+    private long lastSpinGameTime = Long.MIN_VALUE;
+    private float remainingSpinDegrees;
+    private int spinTicksRemaining;
+    private float airborneSpinDegrees;
+    private int lastTrickScore;
+    private long lastTrickScoreGameTime = Long.MIN_VALUE;
+    private int totalTrickScore;
+    private int trickComboCount;
+    private long lastComboEventGameTime = Long.MIN_VALUE;
+    private float trickBalance = 1.0F;
+    private static final int FALL_RECOVERY_TICKS = 40;
+    private static final double HARD_LANDING_IMPACT = 0.72D;
+    private static final double COLLISION_CRASH_SPEED = 0.24D;
+    private int fallRecoveryTicks;
+    private float condition = 100.0F;
+    private final Map<BikePart, Float> partConditions = new EnumMap<>(BikePart.class);
+    private final BikeBuildModel bikeBuild = new BikeBuildModel();
+
+    public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
+        super(type, level);
+        for (BikePart part : BikePart.values()) {
+            partConditions.put(part, part.maximumCondition());
+        }
+    }
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        // No custom synchronized fields in the first prototype.
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        // Rider input and active trick state are transient; physical bike condition survives reloads.
+        condition = BikeConditionModel.clampCondition(input.getFloatOr("Condition", 100.0F));
+        for (BikePart part : BikePart.values()) {
+            partConditions.put(part, BikePartConditionModel.clamp(
+                    input.getFloatOr("Part" + part.name(), part.maximumCondition())));
+            bikeBuild.install(part, BikePartTier.fromId(input.getIntOr("Tier" + part.name(), 0)));
+        }
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        // Persist only durable bike state, never a stale rider input or in-progress trick.
+        output.putFloat("Condition", BikeConditionModel.clampCondition(condition));
+        for (BikePart part : BikePart.values()) {
+            output.putFloat("Part" + part.name(), getPartCondition(part));
+            output.putInt("Tier" + part.name(), getPartTier(part).id());
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (!Float.isFinite(damage) || damage <= 0.0F || isBroken()) {
+            return false;
+        }
+        condition = BikeConditionModel.applyDamage(condition, damage);
+        return true;
+    }
+
+    /** Remaining bike condition, from 0 (broken) to 100 (pristine). */
+    public float getCondition() {
+        return condition;
+    }
+
+    /** A bike at zero condition cannot be mounted or controlled. */
+    public boolean isBroken() {
+        return condition <= 0.0F;
+    }
+
+    /** Discrete overall damage band, derived from the current bike condition. */
+    public BikeDamageStage getDamageStage() {
+        return BikeDamageStage.fromCondition(condition);
+    }
+
+    /** Discrete damage band for one replaceable component. */
+    public BikeDamageStage getPartDamageStage(BikePart part) {
+        return BikeDamageStage.fromCondition(getPartCondition(part));
+    }
+
+    /** Renderer-facing visual damage channels for one replaceable component. */
+    public BikeDamageVisualProfile getPartDamageVisualProfile(BikePart part) {
+        return BikeDamageVisualProfile.fromCondition(part, getPartCondition(part));
+    }
+
+    /** Repairs the bike by one kit, capped at 100 condition. */
+    public boolean repair() {
+        if (level().isClientSide() || condition >= 100.0F) {
+            return false;
+        }
+        condition = BikeConditionModel.repair(condition);
+        return true;
+    }
+
+    private void applyCrashDamage(double verticalImpact, double horizontalSpeed) {
+        float damage = BikeConditionModel.crashDamage(verticalImpact, horizontalSpeed);
+        if (damage <= 0.0F) return;
+        condition = BikeConditionModel.applyDamage(condition, damage);
+        for (BikePart part : BikePart.values()) {
+            float current = getPartCondition(part);
+            float wear = (float) (BikePartConditionModel.crashWear(damage, part)
+                    / bikeBuild.durabilityFactor(part));
+            partConditions.put(part, BikePartConditionModel.applyWear(current, wear));
+        }
+    }
+
+    /** Mean condition across all replaceable components, normalized to 0..100. */
+    public float getAveragePartCondition() {
+        float total = 0.0F;
+        for (BikePart part : BikePart.values()) total += getPartCondition(part);
+        return total / BikePart.values().length;
+    }
+
+    /** Returns the saved condition of one replaceable component. */
+    public float getPartCondition(BikePart part) {
+        if (part == null) return 0.0F;
+        return BikePartConditionModel.clamp(partConditions.getOrDefault(part, part.maximumCondition()));
+    }
+
+    /** Returns the currently installed component grade. */
+    public BikePartTier getPartTier(BikePart part) {
+        return bikeBuild.tier(part);
+    }
+
+    /** Installs a component grade on the server and persists it with the bike. */
+    public boolean installPartTier(BikePart part, BikePartTier tier) {
+        if (level().isClientSide() || part == null || tier == null || bikeBuild.tier(part) == tier) {
+            return false;
+        }
+        bikeBuild.install(part, tier);
+        return true;
+    }
+
+    /** Replaces one worn component with a pristine part on the server. */
+    public boolean replacePart(BikePart part) {
+        if (level().isClientSide() || part == null) {
+            return false;
+        }
+        float current = getPartCondition(part);
+        if (current >= part.maximumCondition()) {
+            return false;
+        }
+        partConditions.put(part, part.maximumCondition());
+        return true;
+    }
+
+    /** Repairs one component by the supplied amount without exceeding its maximum. */
+    public boolean repairPart(BikePart part, float amount) {
+        if (level().isClientSide() || part == null || !Float.isFinite(amount) || amount <= 0.0F) {
+            return false;
+        }
+        float current = getPartCondition(part);
+        float repaired = BikePartConditionModel.repair(current, amount);
+        if (repaired <= current) return false;
+        partConditions.put(part, repaired);
+        return true;
+    }
+
+    /**
+     * Supplies the latest validated server-side rider input.
+     * Network handlers must validate rider ownership before calling this.
+     */
+    public void updateControlInput(BikeControlInput input) {
+        this.controlInput = input == null ? BikeControlInput.NEUTRAL : input;
+        this.lastControlInputGameTime = level().getGameTime();
+    }
+
+    /** Applies a one-shot, server-validated bunny hop request. */
+    public boolean tryBunnyHop() {
+        if (level().isClientSide() || isPassenger() || getPassengers().size() != 1 || !onGround()) {
+            return false;
+        }
+        long now = level().getGameTime();
+        if (lastBunnyHopGameTime != Long.MIN_VALUE
+                && now - lastBunnyHopGameTime < BUNNY_HOP_COOLDOWN_TICKS) {
+            return false;
+        }
+        lastBunnyHopGameTime = now;
+        bunnyHopPending = true;
+        double impulse = getHandlingProfile() == BikeHandlingProfile.DIRT_JUMP ? 0.52D : 0.46D;
+        Vec3 velocity = getDeltaMovement();
+        setDeltaMovement(velocity.x, Math.max(velocity.y, impulse), velocity.z);
+        return true;
+    }
+
+    /**
+     * Starts a server-owned airborne rotation. Only exact supported angles and
+     * directions are accepted; the rider cannot submit arbitrary transforms.
+     */
+    public boolean tryStartSpin(int degrees, int direction) {
+        if (level().isClientSide() || !isVehicle() || getPassengers().size() != 1
+                || (degrees != 180 && degrees != 360)
+                || (direction != -1 && direction != 1)
+                || onGround()) {
+            return false;
+        }
+
+        Vec3 velocity = getDeltaMovement();
+        double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+        if (horizontalSpeedSquared < 0.02D) {
+            return false;
+        }
+
+        long now = level().getGameTime();
+        if (lastSpinGameTime != Long.MIN_VALUE
+                && now - lastSpinGameTime < SPIN_COOLDOWN_TICKS) {
+            return false;
+        }
+
+        lastSpinGameTime = now;
+        remainingSpinDegrees = degrees * direction;
+        spinTicksRemaining = SPIN_DURATION_TICKS;
+        return true;
+    }
+
+    private void tickSpinRotation() {
+        if (spinTicksRemaining <= 0) {
+            return;
+        }
+        if (onGround() || getPassengers().size() != 1) {
+            spinTicksRemaining = 0;
+            remainingSpinDegrees = 0.0F;
+            return;
+        }
+
+        float step = remainingSpinDegrees / spinTicksRemaining;
+        setYRot(getYRot() + step);
+        remainingSpinDegrees -= step;
+        airborneSpinDegrees += Math.abs(step);
+        spinTicksRemaining--;
+    }
+
+    /** Ejects the rider after a server-detected hard landing or fast collision. */
+    private void ejectRiderAfterCrash(Vec3 bikeVelocity, boolean hardLanding) {
+        if (level().isClientSide() || getPassengers().size() != 1) {
+            return;
+        }
+
+        Entity rider = getPassengers().get(0);
+        rider.stopRiding();
+
+        double yaw = Math.toRadians(getYRot());
+        double sideX = Math.cos(yaw);
+        double sideZ = Math.sin(yaw);
+        double sideDirection = rider.getId() % 2 == 0 ? 1.0D : -1.0D;
+        double horizontalKick = hardLanding ? 0.16D : 0.28D;
+        rider.setDeltaMovement(
+                bikeVelocity.x * 0.35D + sideX * horizontalKick * sideDirection,
+                hardLanding ? 0.24D : 0.30D,
+                bikeVelocity.z * 0.35D + sideZ * horizontalKick * sideDirection
+        );
+
+        controlInput = BikeControlInput.NEUTRAL;
+        lastControlInputGameTime = Long.MIN_VALUE;
+        fallRecoveryTicks = FALL_RECOVERY_TICKS;
+        spinTicksRemaining = 0;
+        remainingSpinDegrees = 0.0F;
+        airborneSpinDegrees = 0.0F;
+        bunnyHopPending = false;
+        manualHoldTicks = 0;
+        wheelieHoldTicks = 0;
+        wasManualActive = false;
+        wasWheelieActive = false;
+        resetTrickCombo();
+        lastTrickScore = 0;
+    }
+
+    private void awardTrickScore(int baseScore, long gameTime) {
+        if (baseScore <= 0) {
+            return;
+        }
+        if (lastComboEventGameTime != Long.MIN_VALUE
+                && gameTime - lastComboEventGameTime <= COMBO_WINDOW_TICKS) {
+            trickComboCount = Math.min(9, trickComboCount + 1);
+        } else {
+            trickComboCount = 1;
+        }
+        lastComboEventGameTime = gameTime;
+        lastTrickScore = BikeTrickScoring.applyComboMultiplier(baseScore, trickComboCount);
+        lastTrickScoreGameTime = gameTime;
+        totalTrickScore += lastTrickScore;
+    }
+
+    private void resetTrickCombo() {
+        trickComboCount = 0;
+        lastComboEventGameTime = Long.MIN_VALUE;
+    }
+
+    /** Current manual/wheelie balance reserve, normalized to 0..1. */
+    public float getTrickBalance() {
+        return trickBalance;
+    }
+
+    /** Points awarded for the most recent completed trick. */
+    public int getLastTrickScore() {
+        return lastTrickScore;
+    }
+
+    /** Session score accumulated from all scored tricks, including combo bonuses. */
+    public int getTotalTrickScore() {
+        return totalTrickScore;
+    }
+
+    /** Number of consecutive scored tricks in the active combo chain. */
+    public int getTrickComboCount() {
+        return trickComboCount;
+    }
+
+    /** Current score multiplier for the trick combo chain. */
+    public double getTrickComboMultiplier() {
+        return BikeTrickScoring.comboMultiplier(trickComboCount);
+    }
+
+    public BikeHandlingProfile getHandlingProfile() {
+        BikeHandlingProfile base = getType() == BikeEntityTypes.DIRT_JUMP
+                ? BikeHandlingProfile.DIRT_JUMP
+                : BikeHandlingProfile.BMX;
+        double drivetrain = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.DRIVETRAIN))
+                * bikeBuild.accelerationFactor();
+        double wheels = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.WHEELS));
+        double brakes = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.BRAKES))
+                * bikeBuild.brakingFactor();
+        double fork = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.FORK));
+        double frame = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.FRAME));
+        double buildSpeed = bikeBuild.speedFactor();
+        double buildSteering = bikeBuild.steeringFactor();
+        double buildAirControl = bikeBuild.airControlFactor();
+        return new BikeHandlingProfile(
+                base.gravity(), base.airDrag(), base.groundDrag(),
+                base.maximumSpeed() * BikePartConditionModel.handlingFactor(getPartCondition(BikePart.DRIVETRAIN))
+                        * BikePartConditionModel.handlingFactor(getPartCondition(BikePart.WHEELS)) * buildSpeed,
+                base.acceleration() * drivetrain,
+                base.braking() * brakes,
+                base.steeringRate() * wheels * frame * buildSteering,
+                base.airControl() * fork * frame * buildAirControl
+        );
+    }
+
+    /**
+     * Right-click to mount an empty bike; right-click again to dismount.
+     * Only one rider is allowed, and spectator players cannot take control.
+     */
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (player.isSpectator()) {
+            return InteractionResult.PASS;
+        }
+
+        if (player.getItemInHand(hand).getItem() instanceof dev.gursky.bike.item.BikeUpgradeItem upgrade) {
+            BikePart part = upgrade.part();
+            BikePartTier currentTier = getPartTier(part);
+            if (upgrade.tier().id() <= currentTier.id()) {
+                return InteractionResult.FAIL;
+            }
+            if (level().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!installPartTier(part, upgrade.tier())) {
+                return InteractionResult.FAIL;
+            }
+            if (!player.getAbilities().instabuild) {
+                player.getItemInHand(hand).shrink(1);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        BikePart replacementPart = BikeItems.replacementPartFor(player.getItemInHand(hand).getItem());
+        if (replacementPart != null) {
+            if (getPartCondition(replacementPart) >= replacementPart.maximumCondition()) {
+                return InteractionResult.FAIL;
+            }
+            if (level().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!replacePart(replacementPart)) {
+                return InteractionResult.FAIL;
+            }
+            if (!player.getAbilities().instabuild) {
+                player.getItemInHand(hand).shrink(1);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        BikePart repairPart = BikeItems.repairPartFor(player.getItemInHand(hand).getItem());
+        if (repairPart != null) {
+            if (getPartCondition(repairPart) >= repairPart.maximumCondition()) {
+                return InteractionResult.FAIL;
+            }
+            if (level().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!repairPart(repairPart, 40.0F)) {
+                return InteractionResult.FAIL;
+            }
+            if (!player.getAbilities().instabuild) {
+                player.getItemInHand(hand).shrink(1);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        if (player.getItemInHand(hand).is(BikeItems.REPAIR_KIT)) {
+            if (condition >= 100.0F) {
+                return InteractionResult.FAIL;
+            }
+            if (level().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!repair()) {
+                return InteractionResult.FAIL;
+            }
+            if (!player.getAbilities().instabuild) {
+                player.getItemInHand(hand).shrink(1);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        if (isVehicle()) {
+            if (getPassengers().contains(player)) {
+                if (!level().isClientSide()) {
+                    player.stopRiding();
+                    controlInput = BikeControlInput.NEUTRAL;
+                    lastControlInputGameTime = Long.MIN_VALUE;
+                }
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.FAIL;
+        }
+
+        if (player.isPassenger() || fallRecoveryTicks > 0 || isBroken()) {
+            return InteractionResult.FAIL;
+        }
+
+        if (level().isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        return player.startRiding(this) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        // The server owns physics. Clients render the tracked authoritative transform
+        // and must not run a second, unsynchronized simulation.
+        if (level().isClientSide() || isNoGravity() || isPassenger()) {
+            return;
+        }
+
+        if (fallRecoveryTicks > 0) {
+            fallRecoveryTicks--;
+        }
+
+        BikeHandlingProfile profile = getHandlingProfile();
+        Vec3 velocity = getDeltaMovement();
+
+        if (!getPassengers().isEmpty()) {
+            long gameTime = level().getGameTime();
+            if (lastControlInputGameTime == Long.MIN_VALUE
+                    || gameTime - lastControlInputGameTime > INPUT_TIMEOUT_TICKS) {
+                controlInput = BikeControlInput.NEUTRAL;
+            }
+            double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+            if (isBroken()) {
+                controlInput = BikeControlInput.NEUTRAL;
+            }
+            if (horizontalSpeedSquared > 0.000225D && controlInput.steering() != 0.0F) {
+                double steeringAuthority = onGround() ? 1.0D : profile.airControl();
+                // Positive steering input is right; Minecraft yaw increases to the left.
+                setYRot(getYRot() - (float) (controlInput.steering()
+                        * profile.steeringRate() * steeringAuthority));
+            }
+
+            velocity = BikePhysics.applyRiderInput(
+                    velocity,
+                    getYRot(),
+                    controlInput,
+                    onGround(),
+                    profile
+            );
+        } else {
+            controlInput = BikeControlInput.NEUTRAL;
+            lastControlInputGameTime = Long.MIN_VALUE;
+        }
+
+        boolean wasGrounded = onGround();
+        double landingImpact = Math.max(0.0D, -velocity.y);
+        double approachSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+        move(MoverType.SELF, velocity);
+        tickSpinRotation();
+
+        boolean hardLanding = !wasGrounded && onGround() && landingImpact >= HARD_LANDING_IMPACT;
+        boolean hardCollision = horizontalCollision
+                && approachSpeedSquared >= COLLISION_CRASH_SPEED * COLLISION_CRASH_SPEED;
+        if (isVehicle() && (hardLanding || hardCollision)) {
+            applyCrashDamage(landingImpact, Math.sqrt(approachSpeedSquared));
+            ejectRiderAfterCrash(velocity, hardLanding);
+        }
+
+        long gameTime = level().getGameTime();
+        if (lastComboEventGameTime != Long.MIN_VALUE
+                && gameTime - lastComboEventGameTime > COMBO_WINDOW_TICKS) {
+            trickComboCount = 0;
+            lastComboEventGameTime = Long.MIN_VALUE;
+        }
+
+        if (!wasGrounded && onGround()) {
+            int baseScore = BikeTrickScoring.scoreSpinLanding(airborneSpinDegrees, landingImpact);
+            if (bunnyHopPending) {
+                baseScore += BikeTrickScoring.scoreBunnyHopLanding(landingImpact);
+            }
+            if (baseScore > 0) {
+                awardTrickScore(baseScore, gameTime);
+            } else {
+                resetTrickCombo();
+                lastTrickScore = 0;
+            }
+            airborneSpinDegrees = 0.0F;
+            bunnyHopPending = false;
+        } else if (wasGrounded) {
+            airborneSpinDegrees = 0.0F;
+        }
+
+        if (lastTrickScoreGameTime != Long.MIN_VALUE
+                && gameTime - lastTrickScoreGameTime > 40L) {
+            lastTrickScore = 0;
+            lastTrickScoreGameTime = Long.MIN_VALUE;
+        }
+
+        // Manuals and wheelies consume a server-owned balance reserve.
+        // Steering acts as counter-steer; releasing the trick lets balance recover.
+        double speedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+        boolean movingOnGround = speedSquared > 0.0025D && onGround();
+        boolean holdingBalanceTrick = movingOnGround
+                && (controlInput.manual() || controlInput.wheelie());
+        boolean balanceWasStable = BikeBalanceModel.canHoldTrick(trickBalance);
+        trickBalance = BikeBalanceModel.tick(
+                trickBalance,
+                holdingBalanceTrick,
+                controlInput.steering(),
+                Math.sqrt(speedSquared)
+        );
+
+        boolean riderPresent = !getPassengers().isEmpty();
+        boolean balanceStable = BikeBalanceModel.canHoldTrick(trickBalance);
+        boolean manualActive = riderPresent && movingOnGround && controlInput.manual();
+        boolean wheelieActive = riderPresent && movingOnGround && controlInput.wheelie();
+
+        if (manualActive) {
+            manualHoldTicks = Math.min(120, manualHoldTicks + 1);
+        } else if (wasManualActive) {
+            if (riderPresent && balanceWasStable && balanceStable) {
+                awardTrickScore(BikeTrickScoring.scoreBalanceHold(manualHoldTicks), gameTime);
+            }
+            manualHoldTicks = 0;
+        }
+
+        if (wheelieActive) {
+            wheelieHoldTicks = Math.min(120, wheelieHoldTicks + 1);
+        } else if (wasWheelieActive) {
+            if (riderPresent && balanceWasStable && balanceStable) {
+                awardTrickScore(BikeTrickScoring.scoreBalanceHold(wheelieHoldTicks), gameTime);
+            }
+            wheelieHoldTicks = 0;
+        }
+
+        wasManualActive = manualActive;
+        wasWheelieActive = wheelieActive;
+        if (!riderPresent) {
+            manualHoldTicks = 0;
+            wheelieHoldTicks = 0;
+            bunnyHopPending = false;
+        }
+        float targetPitch = 0.0F;
+        if (movingOnGround && balanceStable) {
+            if (controlInput.manual()) targetPitch = -MAX_TRICK_PITCH * 0.55F;
+            else if (controlInput.wheelie()) targetPitch = MAX_TRICK_PITCH;
+        }
+        float pitchDelta = targetPitch - getXRot();
+        setXRot(getXRot() + Math.max(-TRICK_PITCH_STEP, Math.min(TRICK_PITCH_STEP, pitchDelta)));
+
+        // Stop velocity into solid geometry instead of repeatedly pushing into it.
+        Vec3 postMoveVelocity = getDeltaMovement();
+        if (horizontalCollision) {
+            postMoveVelocity = new Vec3(0.0D, postMoveVelocity.y, 0.0D);
+        }
+        if (verticalCollision) {
+            postMoveVelocity = new Vec3(postMoveVelocity.x, 0.0D, postMoveVelocity.z);
+        }
+
+        setDeltaMovement(BikePhysics.applyEnvironmentalForces(
+                postMoveVelocity,
+                onGround(),
+                profile
+        ));
+
+        // Keep the rider HUD current without flooding the connection every tick.
+        if (!getPassengers().isEmpty() && level().getGameTime() % 5L == 0L) {
+            BikeNetworking.sendStatus(this);
+        }
+    }
+}

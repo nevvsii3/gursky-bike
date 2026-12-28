@@ -1,0 +1,367 @@
+package dev.gursky.bike.client.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Builds triangle meshes from the renderer-independent bike layout.
+ *
+ * The returned triangles are deliberately independent from Minecraft's
+ * VertexConsumer API. A client renderer can stream these vertices into the
+ * active render pipeline without putting rendering classes in common code.
+ */
+public final class BikeMeshBuilder {
+    private static final int TUBE_SIDES = 8;
+    private static final int TIRE_SEGMENTS = 32;
+    private static final int TIRE_CROSS_SECTION = 8;
+
+    private BikeMeshBuilder() {
+    }
+
+    public static Mesh build(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.frame());
+        addTubes(triangles, geometry.fork());
+        addTubes(triangles, geometry.cockpit());
+        addTubes(triangles, geometry.drivetrain());
+        addTubes(triangles, geometry.seat());
+        addWheel(triangles, geometry.frontWheel());
+        addWheel(triangles, geometry.rearWheel());
+        return new Mesh(triangles);
+    }
+
+    /** Static chassis geometry, excluding independently animated wheels. */
+    public static Mesh buildFrame(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.frame());
+        addTubes(triangles, geometry.seat());
+        return new Mesh(triangles);
+    }
+
+    /** Steering assembly: fork, stem, and handlebar. */
+    public static Mesh buildFrontEnd(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.fork());
+        addTubes(triangles, geometry.cockpit());
+        return new Mesh(triangles);
+    }
+
+    /** Independently animated crank arms and spindle. */
+    public static Mesh buildDrivetrain(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.drivetrain());
+        // A pair of chain runs links the rear hub to the bottom bracket.
+        for (float side : new float[]{-0.065F, 0.065F}) {
+            addCylinder(triangles,
+                    new BikeModelGeometry.Vec3(side, 0.035F, 0.035F),
+                    new BikeModelGeometry.Vec3(side, 0.30F, 0.34F),
+                    0.006F, 6);
+        }
+        // A compact chainring and its six radial web arms rotate with the crank.
+        addSprocket(triangles, new Vector(0.0F, 0.30F, 0.34F), 0.115F, 0.12F);
+        // Rear driver sprockets sit at the hub on both sides of the cassette.
+        addSprocket(triangles, new Vector(0.0F, 0.0F, 0.0F), 0.072F, -0.060F);
+        addSprocket(triangles, new Vector(0.0F, 0.0F, 0.0F), 0.072F, 0.060F);
+        return new Mesh(triangles);
+    }
+
+    /** A wheel mesh in model coordinates; rotate it around its axle at center. */
+    public static Mesh buildWheel(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        addWheel(triangles, wheel);
+        return new Mesh(triangles);
+    }
+
+    /** Brake rotor detail, kept separate so it can use a darker metal finish. */
+    public static Mesh buildBrakeRotor(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        Vector center = vector(wheel.center());
+        float halfWidth = wheel.width() * 0.5F;
+        float rotorRadius = wheel.radius() * 0.47F;
+        for (float side : new float[]{-1.0F, 1.0F}) {
+            float x = side * (halfWidth * 0.82F);
+            addRim(triangles, center, rotorRadius, x, 0.0045F);
+            for (int i = 0; i < 6; i++) {
+                float angle = (float) (Math.PI * 2.0 * i / 6.0);
+                float y = (float) Math.cos(angle);
+                float z = (float) Math.sin(angle);
+                addCylinder(triangles,
+                        new BikeModelGeometry.Vec3(center.x() + x, center.y() + y * 0.035F,
+                                center.z() + z * 0.035F),
+                        new BikeModelGeometry.Vec3(center.x() + x, center.y() + y * rotorRadius,
+                                center.z() + z * rotorRadius),
+                        0.0035F, 5);
+            }
+        }
+        return new Mesh(triangles);
+    }
+
+    private static void addSprocket(List<Triangle> output, Vector center, float radius, float xOffset) {
+        addRim(output, center, radius, xOffset, 0.008F);
+        for (int i = 0; i < 6; i++) {
+            float angle = (float) (Math.PI * 2.0 * i / 6.0);
+            float y = (float) Math.cos(angle);
+            float z = (float) Math.sin(angle);
+            addCylinder(output,
+                    new BikeModelGeometry.Vec3(center.x() + xOffset, center.y() + y * 0.025F,
+                            center.z() + z * 0.025F),
+                    new BikeModelGeometry.Vec3(center.x() + xOffset, center.y() + y * radius,
+                            center.z() + z * radius),
+                    0.006F, 5);
+        }
+    }
+
+    /** Brake caliper bodies mounted beside each rotor. */
+    public static Mesh buildBrakeCaliper(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        Vector center = vector(wheel.center());
+        float halfWidth = wheel.width() * 0.5F;
+        float radialOffset = wheel.radius() * 0.42F;
+        for (float side : new float[]{-1.0F, 1.0F}) {
+            float x = side * (halfWidth * 0.88F);
+            BikeModelGeometry.Vec3 mount = new BikeModelGeometry.Vec3(
+                    center.x() + x, center.y() + radialOffset, center.z() + radialOffset * 0.35F);
+            BikeModelGeometry.Vec3 outer = new BikeModelGeometry.Vec3(
+                    center.x() + x * 1.12F, center.y() + radialOffset * 1.18F,
+                    center.z() + radialOffset * 0.35F);
+            addCylinder(triangles, mount, outer, 0.018F, 7);
+            addCylinder(triangles,
+                    new BikeModelGeometry.Vec3(center.x() + x * 0.88F,
+                            center.y() + radialOffset * 0.78F, center.z() + radialOffset * 0.35F),
+                    new BikeModelGeometry.Vec3(center.x() + x * 1.12F,
+                            center.y() + radialOffset * 0.78F, center.z() + radialOffset * 0.35F),
+                    0.014F, 7);
+        }
+        return new Mesh(triangles);
+    }
+
+    /** Metallic sidewall rim rings, rendered separately from the tire. */
+    public static Mesh buildWheelRims(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        Vector center = vector(wheel.center());
+        float majorRadius = wheel.radius() * 0.88F;
+        float halfWidth = wheel.width() * 0.5F;
+        addRim(triangles, center, majorRadius, halfWidth * 0.72F, 0.012F);
+        addRim(triangles, center, majorRadius, -halfWidth * 0.72F, 0.012F);
+        return new Mesh(triangles);
+    }
+
+    private static void addTubes(List<Triangle> output, List<BikeModelGeometry.Tube> tubes) {
+        for (BikeModelGeometry.Tube tube : tubes) {
+            addCylinder(output, tube.start(), tube.end(), tube.radius(), TUBE_SIDES);
+        }
+    }
+
+    private static void addCylinder(
+            List<Triangle> output,
+            BikeModelGeometry.Vec3 start,
+            BikeModelGeometry.Vec3 end,
+            float radius,
+            int sides
+    ) {
+        Vector axis = vector(end).subtract(vector(start));
+        if (axis.lengthSquared() < 1.0E-8F) {
+            return;
+        }
+
+        Vector direction = axis.normalized();
+        Vector reference = Math.abs(direction.y()) < 0.9F
+                ? new Vector(0.0F, 1.0F, 0.0F)
+                : new Vector(1.0F, 0.0F, 0.0F);
+        Vector tangent = direction.cross(reference).normalized();
+        Vector bitangent = direction.cross(tangent).normalized();
+
+        for (int i = 0; i < sides; i++) {
+            float a0 = (float) (Math.PI * 2.0 * i / sides);
+            float a1 = (float) (Math.PI * 2.0 * (i + 1) / sides);
+            Vector n0 = tangent.scale((float) Math.cos(a0))
+                    .add(bitangent.scale((float) Math.sin(a0)));
+            Vector n1 = tangent.scale((float) Math.cos(a1))
+                    .add(bitangent.scale((float) Math.sin(a1)));
+            Vertex s0 = vertex(vector(start).add(n0.scale(radius)), n0);
+            Vertex s1 = vertex(vector(start).add(n1.scale(radius)), n1);
+            Vertex e0 = vertex(vector(end).add(n0.scale(radius)), n0);
+            Vertex e1 = vertex(vector(end).add(n1.scale(radius)), n1);
+            quad(output, s0, s1, e1, e0);
+        }
+    }
+
+    private static void addWheel(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
+        Vector center = vector(wheel.center());
+        float majorRadius = wheel.radius() * 0.88F;
+        float minorRadius = Math.max(wheel.radius() * 0.12F, wheel.width() * 0.42F);
+        float halfWidth = wheel.width() * 0.5F;
+
+        // A rounded tire cross-section around the wheel's axle (the X axis).
+        for (int i = 0; i < TIRE_SEGMENTS; i++) {
+            float a0 = (float) (Math.PI * 2.0 * i / TIRE_SEGMENTS);
+            float a1 = (float) (Math.PI * 2.0 * (i + 1) / TIRE_SEGMENTS);
+            for (int j = 0; j < TIRE_CROSS_SECTION; j++) {
+                float b0 = (float) (Math.PI * 2.0 * j / TIRE_CROSS_SECTION);
+                float b1 = (float) (Math.PI * 2.0 * (j + 1) / TIRE_CROSS_SECTION);
+                Vertex v00 = tireVertex(center, majorRadius, minorRadius, halfWidth, a0, b0);
+                Vertex v10 = tireVertex(center, majorRadius, minorRadius, halfWidth, a1, b0);
+                Vertex v11 = tireVertex(center, majorRadius, minorRadius, halfWidth, a1, b1);
+                Vertex v01 = tireVertex(center, majorRadius, minorRadius, halfWidth, a0, b1);
+                quad(output, v00, v10, v11, v01);
+            }
+        }
+
+        // Hub and spokes are represented as slim cylinders; alternating sides
+        // keeps the wheel readable from either side of the bike.
+        addCylinder(output,
+                new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
+                new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
+                Math.max(wheel.width() * 0.18F, 0.012F), 10);
+
+        for (int i = 0; i < wheel.spokes(); i++) {
+            float angle = (float) (Math.PI * 2.0 * i / wheel.spokes());
+            float y = (float) Math.cos(angle) * majorRadius;
+            float z = (float) Math.sin(angle) * majorRadius;
+            float side = (i & 1) == 0 ? -halfWidth * 0.78F : halfWidth * 0.78F;
+            BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(
+                    center.x() + side, center.y(), center.z());
+            BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(
+                    center.x() + side, center.y() + y, center.z() + z);
+            addCylinder(output, hub, rim, 0.0045F, 5);
+        }
+    }
+
+    private static void addRim(
+            List<Triangle> output,
+            Vector center,
+            float radius,
+            float xOffset,
+            float tubeRadius
+    ) {
+        for (int i = 0; i < TIRE_SEGMENTS; i++) {
+            float a0 = (float) (Math.PI * 2.0 * i / TIRE_SEGMENTS);
+            float a1 = (float) (Math.PI * 2.0 * (i + 1) / TIRE_SEGMENTS);
+            for (int j = 0; j < TIRE_CROSS_SECTION; j++) {
+                float b0 = (float) (Math.PI * 2.0 * j / TIRE_CROSS_SECTION);
+                float b1 = (float) (Math.PI * 2.0 * (j + 1) / TIRE_CROSS_SECTION);
+                Vertex v00 = rimVertex(center, radius, xOffset, tubeRadius, a0, b0);
+                Vertex v10 = rimVertex(center, radius, xOffset, tubeRadius, a1, b0);
+                Vertex v11 = rimVertex(center, radius, xOffset, tubeRadius, a1, b1);
+                Vertex v01 = rimVertex(center, radius, xOffset, tubeRadius, a0, b1);
+                quad(output, v00, v10, v11, v01);
+            }
+        }
+    }
+
+    private static Vertex rimVertex(
+            Vector center,
+            float radius,
+            float xOffset,
+            float tubeRadius,
+            float wheelAngle,
+            float crossAngle
+    ) {
+        float radial = radius + tubeRadius * (float) Math.cos(crossAngle);
+        float x = xOffset + tubeRadius * (float) Math.sin(crossAngle);
+        Vector normal = new Vector(
+                (float) Math.sin(crossAngle),
+                (float) Math.cos(crossAngle) * (float) Math.cos(wheelAngle),
+                (float) Math.cos(crossAngle) * (float) Math.sin(wheelAngle)
+        ).normalized();
+        Vector position = center.add(new Vector(
+                x,
+                radial * (float) Math.cos(wheelAngle),
+                radial * (float) Math.sin(wheelAngle)
+        ));
+        return vertex(position, normal);
+    }
+
+    private static Vertex tireVertex(
+            Vector center,
+            float majorRadius,
+            float minorRadius,
+            float halfWidth,
+            float wheelAngle,
+            float crossAngle
+    ) {
+        float radial = majorRadius + minorRadius * (float) Math.cos(crossAngle);
+        float x = halfWidth * (float) Math.sin(crossAngle);
+        Vector normal = new Vector(
+                (float) Math.sin(crossAngle),
+                (float) Math.cos(crossAngle) * (float) Math.cos(wheelAngle),
+                (float) Math.cos(crossAngle) * (float) Math.sin(wheelAngle)
+        ).normalized();
+        Vector position = center.add(new Vector(
+                x,
+                radial * (float) Math.cos(wheelAngle),
+                radial * (float) Math.sin(wheelAngle)
+        ));
+        return vertex(position, normal);
+    }
+
+    private static void quad(
+            List<Triangle> output,
+            Vertex a,
+            Vertex b,
+            Vertex c,
+            Vertex d
+    ) {
+        output.add(new Triangle(a, b, c));
+        output.add(new Triangle(a, c, d));
+    }
+
+    private static Vertex vertex(Vector position, Vector normal) {
+        return new Vertex(position.x(), position.y(), position.z(),
+                normal.x(), normal.y(), normal.z());
+    }
+
+    private static Vector vector(BikeModelGeometry.Vec3 value) {
+        return new Vector(value.x(), value.y(), value.z());
+    }
+
+    public record Vertex(
+            float x, float y, float z,
+            float normalX, float normalY, float normalZ
+    ) {
+    }
+
+    public record Triangle(Vertex a, Vertex b, Vertex c) {
+    }
+
+    public record Mesh(List<Triangle> triangles) {
+        public Mesh {
+            triangles = List.copyOf(triangles);
+        }
+
+        public int vertexCount() {
+            return triangles.size() * 3;
+        }
+    }
+
+    private record Vector(float x, float y, float z) {
+        private Vector add(Vector other) {
+            return new Vector(x + other.x, y + other.y, z + other.z);
+        }
+
+        private Vector subtract(Vector other) {
+            return new Vector(x - other.x, y - other.y, z - other.z);
+        }
+
+        private Vector scale(float amount) {
+            return new Vector(x * amount, y * amount, z * amount);
+        }
+
+        private float lengthSquared() {
+            return x * x + y * y + z * z;
+        }
+
+        private Vector normalized() {
+            float length = (float) Math.sqrt(lengthSquared());
+            return length < 1.0E-8F ? new Vector(0.0F, 0.0F, 0.0F) : scale(1.0F / length);
+        }
+
+        private Vector cross(Vector other) {
+            return new Vector(
+                    y * other.z - z * other.y,
+                    z * other.x - x * other.z,
+                    x * other.y - y * other.x
+            );
+        }
+    }
+}

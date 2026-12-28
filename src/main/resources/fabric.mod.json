@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "gursky_bike",
+  "version": "${version}",
+  "name": "GURSKY_BIKE",
+  "description": "A BMX and dirt-jump riding experience for Minecraft.",
+  "authors": ["GURSKY_BIKE contributors"],
+  "contact": {
+    "sources": "https://github.com/nevvsii3/gursky-bike"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.gursky.bike.GurskyBike"
+    ],
+    "client": [
+      "dev.gursky.bike.client.GurskyBikeClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-key-mapping-api-v1": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-networking-api-v1": "*",
+    "fabric-rendering-v1": "*"
+  }
+}

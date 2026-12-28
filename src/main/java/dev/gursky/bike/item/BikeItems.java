@@ -1,0 +1,124 @@
+package dev.gursky.bike.item;
+
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+
+import dev.gursky.bike.GurskyBike;
+import dev.gursky.bike.entity.BikeEntityTypes;
+import dev.gursky.bike.physics.BikePart;
+import dev.gursky.bike.physics.BikePartTier;
+
+/**
+ * Player-facing items used to spawn the two bike variants.
+ */
+public final class BikeItems {
+    public static final Item BMX_SPAWN = register("bmx", BikeEntityTypes.BMX);
+    public static final Item DIRT_JUMP_SPAWN = register("dirt_jump", BikeEntityTypes.DIRT_JUMP);
+    public static final Item REPAIR_KIT = registerSimple("repair_kit");
+    public static final Item FRAME_REPAIR_KIT = registerSimple("frame_repair_kit");
+    public static final Item FORK_REPAIR_KIT = registerSimple("fork_repair_kit");
+    public static final Item WHEELS_REPAIR_KIT = registerSimple("wheels_repair_kit");
+    public static final Item BRAKES_REPAIR_KIT = registerSimple("brakes_repair_kit");
+    public static final Item DRIVETRAIN_REPAIR_KIT = registerSimple("drivetrain_repair_kit");
+
+    public static final Item FRAME_REPLACEMENT = registerReplacement("frame_replacement", BikePart.FRAME);
+    public static final Item FORK_REPLACEMENT = registerReplacement("fork_replacement", BikePart.FORK);
+    public static final Item WHEELS_REPLACEMENT = registerReplacement("wheels_replacement", BikePart.WHEELS);
+    public static final Item BRAKES_REPLACEMENT = registerReplacement("brakes_replacement", BikePart.BRAKES);
+    public static final Item DRIVETRAIN_REPLACEMENT = registerReplacement("drivetrain_replacement", BikePart.DRIVETRAIN);
+
+    public static final Item FRAME_SPORT_UPGRADE = registerUpgrade("frame_sport_upgrade", BikePart.FRAME, BikePartTier.SPORT);
+    public static final Item FRAME_PRO_UPGRADE = registerUpgrade("frame_pro_upgrade", BikePart.FRAME, BikePartTier.PRO);
+    public static final Item FORK_SPORT_UPGRADE = registerUpgrade("fork_sport_upgrade", BikePart.FORK, BikePartTier.SPORT);
+    public static final Item FORK_PRO_UPGRADE = registerUpgrade("fork_pro_upgrade", BikePart.FORK, BikePartTier.PRO);
+    public static final Item WHEELS_SPORT_UPGRADE = registerUpgrade("wheels_sport_upgrade", BikePart.WHEELS, BikePartTier.SPORT);
+    public static final Item WHEELS_PRO_UPGRADE = registerUpgrade("wheels_pro_upgrade", BikePart.WHEELS, BikePartTier.PRO);
+    public static final Item BRAKES_SPORT_UPGRADE = registerUpgrade("brakes_sport_upgrade", BikePart.BRAKES, BikePartTier.SPORT);
+    public static final Item BRAKES_PRO_UPGRADE = registerUpgrade("brakes_pro_upgrade", BikePart.BRAKES, BikePartTier.PRO);
+    public static final Item DRIVETRAIN_SPORT_UPGRADE = registerUpgrade("drivetrain_sport_upgrade", BikePart.DRIVETRAIN, BikePartTier.SPORT);
+    public static final Item DRIVETRAIN_PRO_UPGRADE = registerUpgrade("drivetrain_pro_upgrade", BikePart.DRIVETRAIN, BikePartTier.PRO);
+
+    private BikeItems() {
+    }
+
+    private static Item register(
+            String path,
+            net.minecraft.world.entity.EntityType<dev.gursky.bike.entity.BikeEntity> entityType
+    ) {
+        var id = GurskyBike.id(path + "_bike");
+        var key = ResourceKey.create(Registries.ITEM, id);
+        Item item = new BikeSpawnItem(new Item.Properties().setId(key).stacksTo(1), entityType);
+        return Registry.register(BuiltInRegistries.ITEM, key, item);
+    }
+
+    private static Item registerReplacement(String path, BikePart part) {
+        var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(path));
+        return Registry.register(BuiltInRegistries.ITEM, key,
+                new BikePartReplacementItem(new Item.Properties().setId(key).stacksTo(16), part));
+    }
+
+    private static Item registerUpgrade(String path, BikePart part, BikePartTier tier) {
+        var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(path));
+        return Registry.register(BuiltInRegistries.ITEM, key,
+                new BikeUpgradeItem(new Item.Properties().setId(key).stacksTo(16), part, tier));
+    }
+
+    private static Item registerSimple(String path) {
+        var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(path));
+        return Registry.register(BuiltInRegistries.ITEM, key,
+                new Item(new Item.Properties().setId(key).stacksTo(16)));
+    }
+
+    /** Returns the component serviced by an item, or null for non-component tools. */
+    public static BikePart repairPartFor(Item item) {
+        if (item == FRAME_REPAIR_KIT) return BikePart.FRAME;
+        if (item == FORK_REPAIR_KIT) return BikePart.FORK;
+        if (item == WHEELS_REPAIR_KIT) return BikePart.WHEELS;
+        if (item == BRAKES_REPAIR_KIT) return BikePart.BRAKES;
+        if (item == DRIVETRAIN_REPAIR_KIT) return BikePart.DRIVETRAIN;
+        return null;
+    }
+
+    public static BikePart replacementPartFor(Item item) {
+        if (item == FRAME_REPLACEMENT) return BikePart.FRAME;
+        if (item == FORK_REPLACEMENT) return BikePart.FORK;
+        if (item == WHEELS_REPLACEMENT) return BikePart.WHEELS;
+        if (item == BRAKES_REPLACEMENT) return BikePart.BRAKES;
+        if (item == DRIVETRAIN_REPLACEMENT) return BikePart.DRIVETRAIN;
+        return null;
+    }
+
+    public static void initialize() {
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
+            output.accept(new ItemStack(BMX_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            output.accept(new ItemStack(DIRT_JUMP_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            output.accept(new ItemStack(REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            output.accept(new ItemStack(FRAME_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            output.accept(new ItemStack(FORK_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            output.accept(new ItemStack(WHEELS_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            output.accept(new ItemStack(BRAKES_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            output.accept(new ItemStack(DRIVETRAIN_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            for (Item replacement : new Item[] {
+                    FRAME_REPLACEMENT, FORK_REPLACEMENT, WHEELS_REPLACEMENT,
+                    BRAKES_REPLACEMENT, DRIVETRAIN_REPLACEMENT
+            }) {
+                output.accept(new ItemStack(replacement), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            }
+            for (Item upgrade : new Item[] {
+                    FRAME_SPORT_UPGRADE, FRAME_PRO_UPGRADE, FORK_SPORT_UPGRADE, FORK_PRO_UPGRADE,
+                    WHEELS_SPORT_UPGRADE, WHEELS_PRO_UPGRADE, BRAKES_SPORT_UPGRADE, BRAKES_PRO_UPGRADE,
+                    DRIVETRAIN_SPORT_UPGRADE, DRIVETRAIN_PRO_UPGRADE
+            }) {
+                output.accept(new ItemStack(upgrade), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            }
+        });
+        GurskyBike.LOGGER.info("Registered BMX and Dirt Jump spawn items.");
+    }
+}
