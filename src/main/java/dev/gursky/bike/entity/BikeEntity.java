@@ -735,7 +735,7 @@ public final class BikeEntity extends Entity {
         float targetPitch = 0.0F;
         if (movingOnGround && balanceStable) {
             if (controlInput.manual()) targetPitch = -MAX_TRICK_PITCH * 0.55F;
-            else if (controlInput.wheelie()) targetPitch = MAX_TRICK_PITCH;
+            else if (controlInput.wheelie()) targetPitch = -MAX_TRICK_PITCH;
         }
         float pitchDelta = targetPitch - getXRot();
         setXRot(getXRot() + Math.max(-TRICK_PITCH_STEP, Math.min(TRICK_PITCH_STEP, pitchDelta)));
