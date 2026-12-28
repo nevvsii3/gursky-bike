@@ -17,5 +17,7 @@
   "hud.gursky_bike.score": "SCORE  %s",
   "hud.gursky_bike.landed": "TRICK  +%s",
   "hud.gursky_bike.combo": "COMBO x%s  (%s)",
-  "hud.gursky_bike.balance": "BALANCE  %s%%"
+  "hud.gursky_bike.balance": "BALANCE  %s%%",
+  "hud.gursky_bike.condition": "BIKE CONDITION  %s%%",
+  "hud.gursky_bike.parts": "PARTS CONDITION  %s%%"
 }
