@@ -37,7 +37,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Basic server-side balance reserve for sustained manuals and wheelies, with steering recovery.
 - [x] Server-side consecutive spin landing combo with a timed window and capped score multiplier.
 - [x] Initial rider HUD for server-synchronized score, spin combo, and balance reserve.
-- [ ] Include manuals, wheelies, and bunny hops in a unified combo system; expand HUD customization and presentation.
+- [x] Include bunny hops, Manual, Wheelie, and 180/360 spins in one server-authoritative combo scoring chain.
+- [ ] Expand HUD customization and presentation; add trick state machine and advanced landing quality.
 - [ ] Trick state machine, landing quality, and score calculation.
 - [ ] Fall and recovery loop.
 
