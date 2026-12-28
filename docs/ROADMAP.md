@@ -61,9 +61,10 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Add renderer-ready per-component visual damage channels for deformation, wheel wobble, surface wear, and grime.
 - [x] Define immutable, renderer-independent BMX and Dirt Jump geometry layouts for frame tubes, fork, cockpit, drivetrain, seat, and wheel dimensions.
 - [x] Generate renderer-independent triangle meshes for frame tubes, rounded tires, hubs, and wheel spokes from the bike geometry layouts.
-- [ ] Stream generated meshes through Minecraft's render pipeline and register entity renderers using the Minecraft 26.4 client registry API.
-- [x] Add renderer-independent client animation state for wheel/crank rotation, steering, lean, and Manual/Wheelie pitch; feed it from the ridden bike's client tick.
-- [ ] Connect the animation state to the in-game bike renderer and add partial-tick interpolation.
+- [x] Register BMX and Dirt Jump entity renderers in Minecraft 26.4's built-in client renderer registry.
+- [x] Submit procedural chassis, fork/cockpit, drivetrain, tire, hub, and spoke meshes through the 26.4 custom-geometry render pipeline.
+- [x] Connect wheel, crank, steering, lean, and Manual/Wheelie pitch animation channels to the entity renderer.
+- [ ] Verify renderer compilation and in-game orientation, lighting, and animation; add partial-tick interpolation.
 - [ ] Render visible damage stages on bike models.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
