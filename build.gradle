@@ -166,8 +166,49 @@ tasks.register("verifyBikeAssets") {
             }
         }
 
-        println("Verified ${checked} item definitions, separate bike icons, and decodable entity texture.")
+        // Every registered item must have a readable name in both supported
+        // locales. A missing translation silently falls back to a raw registry ID.
+        def ruLocale = new File(assetsRoot, "lang/ru_ru.json")
+        def enLocale = new File(assetsRoot, "lang/en_us.json")
+        if (!ruLocale.isFile() || !enLocale.isFile()) {
+            throw new GradleException("Both ru_ru.json and en_us.json translations are required.")
+        }
+        def ruTranslations = new groovy.json.JsonSlurper().parse(ruLocale)
+        def enTranslations = new groovy.json.JsonSlurper().parse(enLocale)
+        itemDefinitions.eachFileMatch(~/.*\\.json/) { definition ->
+            def itemId = definition.name.substring(0, definition.name.length() - 5)
+            def translationKey = "item.gursky_bike." + itemId
+            if (!(ruTranslations[translationKey] instanceof String) || !ruTranslations[translationKey].trim()) {
+                throw new GradleException("Missing Russian item translation: ${translationKey}")
+            }
+            if (!(enTranslations[translationKey] instanceof String) || !enTranslations[translationKey].trim()) {
+                throw new GradleException("Missing English item translation: ${translationKey}")
+            }
+        }
+
+        // Sound event declarations, registry IDs, and generated OGG files must
+        // agree. The generation task separately decodes every OGG with FFmpeg.
+        def soundDefinitions = new groovy.json.JsonSlurper().parse(
+                new File(assetsRoot, "sounds.json"))
+        def generatedSounds = generatedBikeSoundsDir.get().dir("assets/gursky_bike/sounds").asFile
+        ["chain", "freehub", "tire_roll"].each { soundId ->
+            def event = soundDefinitions[soundId]
+            if (!(event?.sounds instanceof List) || event.sounds.isEmpty()
+                    || event.sounds[0].name != "gursky_bike:" + soundId) {
+                throw new GradleException("Missing or mismatched sound event: ${soundId}")
+            }
+            def ogg = new File(generatedSounds, soundId + ".ogg")
+            if (!ogg.isFile() || ogg.length() < 512L) {
+                throw new GradleException("Missing generated bicycle sound: ${ogg}")
+            }
+        }
+
+        println("Verified ${checked} item definitions, localized names, separate bike icons, entity texture, and three decoded OGG sound events.")
     }
+}
+
+tasks.named("verifyBikeAssets") {
+    dependsOn("generateBikeSounds")
 }
 
 tasks.named("check") {
