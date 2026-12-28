@@ -28,6 +28,12 @@ public final class BikeItems {
     public static final Item BRAKES_REPAIR_KIT = registerSimple("brakes_repair_kit");
     public static final Item DRIVETRAIN_REPAIR_KIT = registerSimple("drivetrain_repair_kit");
 
+    public static final Item FRAME_REPLACEMENT = registerReplacement("frame_replacement", BikePart.FRAME);
+    public static final Item FORK_REPLACEMENT = registerReplacement("fork_replacement", BikePart.FORK);
+    public static final Item WHEELS_REPLACEMENT = registerReplacement("wheels_replacement", BikePart.WHEELS);
+    public static final Item BRAKES_REPLACEMENT = registerReplacement("brakes_replacement", BikePart.BRAKES);
+    public static final Item DRIVETRAIN_REPLACEMENT = registerReplacement("drivetrain_replacement", BikePart.DRIVETRAIN);
+
     public static final Item FRAME_SPORT_UPGRADE = registerUpgrade("frame_sport_upgrade", BikePart.FRAME, BikePartTier.SPORT);
     public static final Item FRAME_PRO_UPGRADE = registerUpgrade("frame_pro_upgrade", BikePart.FRAME, BikePartTier.PRO);
     public static final Item FORK_SPORT_UPGRADE = registerUpgrade("fork_sport_upgrade", BikePart.FORK, BikePartTier.SPORT);
@@ -52,6 +58,12 @@ public final class BikeItems {
         return Registry.register(BuiltInRegistries.ITEM, key, item);
     }
 
+    private static Item registerReplacement(String path, BikePart part) {
+        var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(path));
+        return Registry.register(BuiltInRegistries.ITEM, key,
+                new BikePartReplacementItem(new Item.Properties().setId(key).stacksTo(16), part));
+    }
+
     private static Item registerUpgrade(String path, BikePart part, BikePartTier tier) {
         var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(path));
         return Registry.register(BuiltInRegistries.ITEM, key,
@@ -74,7 +86,7 @@ public final class BikeItems {
         return null;
     }
 
-    public static void initialize() {
+    public static BikePart replacementPartFor(Item item) {\n        if (item == FRAME_REPLACEMENT) return BikePart.FRAME;\n        if (item == FORK_REPLACEMENT) return BikePart.FORK;\n        if (item == WHEELS_REPLACEMENT) return BikePart.WHEELS;\n        if (item == BRAKES_REPLACEMENT) return BikePart.BRAKES;\n        if (item == DRIVETRAIN_REPLACEMENT) return BikePart.DRIVETRAIN;\n        return null;\n    }\n\n    public static void initialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
             output.accept(new ItemStack(BMX_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept(new ItemStack(DIRT_JUMP_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
@@ -84,7 +96,7 @@ public final class BikeItems {
             output.accept(new ItemStack(WHEELS_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept(new ItemStack(BRAKES_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept(new ItemStack(DRIVETRAIN_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            for (Item upgrade : new Item[] {
+            for (Item replacement : new Item[] {\n                    FRAME_REPLACEMENT, FORK_REPLACEMENT, WHEELS_REPLACEMENT,\n                    BRAKES_REPLACEMENT, DRIVETRAIN_REPLACEMENT\n            }) {\n                output.accept(new ItemStack(replacement), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);\n            }\n            for (Item upgrade : new Item[] {
                     FRAME_SPORT_UPGRADE, FRAME_PRO_UPGRADE, FORK_SPORT_UPGRADE, FORK_PRO_UPGRADE,
                     WHEELS_SPORT_UPGRADE, WHEELS_PRO_UPGRADE, BRAKES_SPORT_UPGRADE, BRAKES_PRO_UPGRADE,
                     DRIVETRAIN_SPORT_UPGRADE, DRIVETRAIN_PRO_UPGRADE
