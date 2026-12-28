@@ -21,7 +21,7 @@ import dev.gursky.bike.physics.BikePhysics;
  * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
  */
 public final class BikeEntity extends Entity {
-    private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
+    private static final long INPUT_TIMEOUT_TICKS = 10L;\n\n    private BikeControlInput controlInput = BikeControlInput.NEUTRAL;\n    private long lastControlInputGameTime = Long.MIN_VALUE;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -76,7 +76,7 @@ public final class BikeEntity extends Entity {
             if (getPassengers().contains(player)) {
                 if (!level().isClientSide()) {
                     player.stopRiding();
-                    controlInput = BikeControlInput.NEUTRAL;
+                    controlInput = BikeControlInput.NEUTRAL;\n                    lastControlInputGameTime = Long.MIN_VALUE;
                 }
                 return InteractionResult.SUCCESS;
             }
