@@ -130,7 +130,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         float animationSteering = (steerRight.isDown() ? 1.0F : 0.0F)
                 - (steerLeft.isDown() ? 1.0F : 0.0F);
         animationState = BikeAnimationState.advance(animationState, horizontalSpeed,
-                animationSteering, manual.isDown(), wheelie.isDown(), bike.onGround());
+                animationSteering, manual.isDown(), wheelie.isDown(), throttle.isDown(), bike.onGround());
         while (bunnyHop.consumeClick()) {
             ClientPlayNetworking.send(new BikeJumpPayload());
         }
