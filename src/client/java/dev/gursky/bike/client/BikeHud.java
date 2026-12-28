@@ -84,30 +84,46 @@ public final class BikeHud {
             return;
         }
 
+        BikeEntity bike = (BikeEntity) client.player.getVehicle();
+        double horizontalSpeed = Math.sqrt(
+                bike.getDeltaMovement().x * bike.getDeltaMovement().x
+                        + bike.getDeltaMovement().z * bike.getDeltaMovement().z);
+        float speedKmh = (float) (horizontalSpeed * 72.0D);
+
         int x = 8;
         int y = 8;
         graphics.text(client.font, TITLE, x, y, 0xFFFFFFFF, true);
-        graphics.text(client.font, scoreText, x, y + 12, 0xFFFFFFFF, true);
+        graphics.text(client.font,
+                Component.literal(String.format(java.util.Locale.ROOT, "%.1f km/h", speedKmh)),
+                x, y + 12, speedKmh >= 40.0F ? 0xFFFFD66B : 0xFF8FE3FF, true);
+        graphics.fill(x, y + 24, x + 102, y + 29, 0xAA202020);
+        int speedWidth = Math.round(100.0F * Math.min(1.0F, speedKmh / 60.0F));
+        if (speedWidth > 0) {
+            graphics.fill(x + 1, y + 25, x + 1 + speedWidth, y + 28,
+                    speedKmh >= 40.0F ? 0xFFFFB347 : 0xFF42C9A5);
+        }
+
+        graphics.text(client.font, scoreText, x, y + 36, 0xFFFFFFFF, true);
         if (lastScoreText != null) {
-            graphics.text(client.font, lastScoreText, x, y + 24, 0xFF80FF80, true);
+            graphics.text(client.font, lastScoreText, x, y + 48, 0xFF80FF80, true);
         }
         if (comboText != null) {
-            graphics.text(client.font, comboText, x, y + 36, 0xFFFFD66B, true);
+            graphics.text(client.font, comboText, x, y + 60, 0xFFFFD66B, true);
         }
         int percent = Math.round(balance * 100.0F);
-        graphics.text(client.font, balanceText, x, y + 48,
+        graphics.text(client.font, balanceText, x, y + 72,
                 percent > 25 ? 0xFF8FE3FF : 0xFFFF7777, true);
-        graphics.fill(x, y + 60, x + 102, y + 65, 0xAA202020);
+        graphics.fill(x, y + 84, x + 102, y + 89, 0xAA202020);
         int fillWidth = Math.round(100.0F * balance);
         if (fillWidth > 0) {
-            graphics.fill(x + 1, y + 61, x + 1 + fillWidth, y + 64,
+            graphics.fill(x + 1, y + 85, x + 1 + fillWidth, y + 88,
                     balance > 0.25F ? 0xFF42C9A5 : 0xFFE45B5B);
         }
         graphics.text(client.font, Component.translatable("hud.gursky_bike.condition",
-                Math.round(bikeCondition)), x, y + 72,
+                Math.round(bikeCondition)), x, y + 96,
                 bikeCondition > 30.0F ? 0xFFFFFFFF : 0xFFFF7777, true);
         graphics.text(client.font, Component.translatable("hud.gursky_bike.parts",
-                Math.round(partsCondition)), x, y + 84,
+                Math.round(partsCondition)), x, y + 108,
                 partsCondition > 30.0F ? 0xFFFFFFFF : 0xFFFF7777, true);
     }
 }
