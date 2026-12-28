@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 
 import dev.gursky.bike.physics.BikeControlInput;
 import dev.gursky.bike.physics.BikeHandlingProfile;
@@ -75,6 +76,29 @@ public final class BikeEntity extends Entity {
         for (BikePart part : BikePart.values()) {
             partConditions.put(part, part.maximumCondition());
         }
+    }
+
+    /**
+     * Use a narrow, yaw-aware collision box instead of a 1.65-block square.
+     * The old square box was far wider than the actual bicycle and pushed the
+     * rider away from walls before the visible frame reached them.
+     */
+    @Override
+    protected AABB makeBoundingBox(Vec3 position) {
+        boolean dirtJump = getType() == BikeEntityTypes.DIRT_JUMP;
+        double wheelbase = dirtJump ? 1.34D : 1.18D;
+        double wheelRadius = dirtJump ? 0.37D : 0.34D;
+        double halfLength = wheelbase * 0.5D + wheelRadius + 0.06D;
+        double halfWidth = dirtJump ? 0.16D : 0.15D;
+        double yaw = Math.toRadians(getYRot());
+        double halfX = Math.abs(Math.sin(yaw)) * halfLength
+                + Math.abs(Math.cos(yaw)) * halfWidth;
+        double halfZ = Math.abs(Math.cos(yaw)) * halfLength
+                + Math.abs(Math.sin(yaw)) * halfWidth;
+        return new AABB(
+                position.x - halfX, position.y, position.z - halfZ,
+                position.x + halfX, position.y + 1.15D, position.z + halfZ
+        );
     }
 
     /** Place the rider above the frame, aligned with the saddle instead of inside the bike. */
