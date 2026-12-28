@@ -6,6 +6,7 @@ import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.network.BikeControlPayload;
 import dev.gursky.bike.network.BikeJumpPayload;
 import dev.gursky.bike.network.BikeSpinPayload;
+import dev.gursky.bike.network.BikeStatusPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -49,6 +50,17 @@ public final class GurskyBikeClient implements ClientModInitializer {
         spin180 = register("key.gursky_bike.spin_180", InputConstants.KEY_R);
         spin360 = register("key.gursky_bike.spin_360", InputConstants.KEY_T);
 
+        BikeHud.register();
+        ClientPlayNetworking.registerGlobalReceiver(BikeStatusPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> BikeHud.update(
+                        payload.totalScore(),
+                        payload.lastScore(),
+                        payload.comboCount(),
+                        payload.comboMultiplier(),
+                        payload.balance()
+                ))
+        );
+
         ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickControls);
         GurskyBike.LOGGER.info("GURSKY_BIKE rider key mappings registered.");
     }
@@ -66,6 +78,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         if (client.player == null || client.level == null || client.getConnection() == null) {
             wasRidingBike = false;
             sendCooldown = 0;
+            BikeHud.reset();
             return;
         }
 
@@ -79,6 +92,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
             }
             wasRidingBike = false;
             sendCooldown = 0;
+            BikeHud.reset();
             return;
         }
 
