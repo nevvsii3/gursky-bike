@@ -75,6 +75,25 @@ public final class BikeEntity extends Entity {
         }
     }
 
+    /**
+     * A plain Entity does not accept passengers by default. Explicitly enable
+     * passenger support so the bike can be mounted like a vehicle.
+     */
+    @Override
+    protected boolean couldAcceptPassenger() {
+        return true;
+    }
+
+    /** Bikes carry exactly one player and reject all other passengers. */
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return passenger instanceof Player
+                && getPassengers().isEmpty()
+                && !isRemoved()
+                && !isBroken()
+                && super.canAddPassenger(passenger);
+    }
+
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         // No custom synchronized fields in the first prototype.
