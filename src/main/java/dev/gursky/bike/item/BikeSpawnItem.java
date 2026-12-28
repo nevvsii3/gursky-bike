@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -36,12 +37,13 @@ public final class BikeSpawnItem extends Item {
                 ? feet.getY()
                 : feet.above().getY();
 
-        BikeEntity bike = bikeType.create(level);
+        BikeEntity bike = bikeType.create(level, EntitySpawnReason.SPAWN_ITEM);
         if (bike == null) {
             return InteractionResult.FAIL;
         }
 
-        bike.moveTo(spawnX, spawnY, spawnZ, player.getYRot(), 0.0F);
+        bike.setPos(spawnX, spawnY, spawnZ);
+        bike.setYRot(player.getYRot());
         if (!level.noCollision(bike) || !level.addFreshEntity(bike)) {
             return InteractionResult.FAIL;
         }
