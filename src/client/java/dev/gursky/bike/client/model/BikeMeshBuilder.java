@@ -197,8 +197,8 @@ public final class BikeMeshBuilder {
 
     private static void addTire(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
         Vector center = vector(wheel.center());
-        float majorRadius = wheel.radius() * 0.88F;
-        float minorRadius = Math.max(wheel.radius() * 0.16F, wheel.width() * 0.58F);
+        float minorRadius = Math.max(wheel.radius() * 0.16F, wheel.width() * 0.50F);
+        float majorRadius = wheel.radius() - minorRadius;
         float halfWidth = wheel.width() * 0.5F;
 
         // A rounded tire cross-section around the wheel's axle (the X axis).
