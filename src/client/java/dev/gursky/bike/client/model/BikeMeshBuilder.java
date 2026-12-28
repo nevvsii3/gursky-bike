@@ -25,8 +25,10 @@ public final class BikeMeshBuilder {
         addTubes(triangles, geometry.cockpit());
         addTubes(triangles, geometry.drivetrain());
         addTubes(triangles, geometry.seat());
-        addWheel(triangles, geometry.frontWheel());
-        addWheel(triangles, geometry.rearWheel());
+        addTire(triangles, geometry.frontWheel());
+        addTire(triangles, geometry.rearWheel());
+        addWheelStructure(triangles, geometry.frontWheel());
+        addWheelStructure(triangles, geometry.rearWheel());
         return new Mesh(triangles);
     }
 
@@ -65,10 +67,17 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
-    /** A wheel mesh in model coordinates; rotate it around its axle at center. */
+    /** Tire-only mesh; spokes and hub use a separate metallic material. */
     public static Mesh buildWheel(BikeModelGeometry.Wheel wheel) {
         List<Triangle> triangles = new ArrayList<>();
-        addWheel(triangles, wheel);
+        addTire(triangles, wheel);
+        return new Mesh(triangles);
+    }
+
+    /** Metallic hub and spokes, separated from the rubber tire material. */
+    public static Mesh buildWheelStructure(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        addWheelStructure(triangles, wheel);
         return new Mesh(triangles);
     }
 
@@ -186,7 +195,7 @@ public final class BikeMeshBuilder {
         }
     }
 
-    private static void addWheel(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
+    private static void addTire(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
         Vector center = vector(wheel.center());
         float majorRadius = wheel.radius() * 0.88F;
         float minorRadius = Math.max(wheel.radius() * 0.12F, wheel.width() * 0.42F);
@@ -226,6 +235,26 @@ public final class BikeMeshBuilder {
             addCylinder(output, hub, rim, 0.0055F, 4);
         }
     }
+    private static void addWheelStructure(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
+        Vector center = vector(wheel.center());
+        float halfWidth = wheel.width() * 0.5F;
+        float majorRadius = wheel.radius() * 0.88F;
+        // Hub and spokes use metal, never the rubber tire material.
+        addCylinder(output,
+                new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
+                new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
+                Math.max(wheel.width() * 0.18F, 0.012F), 10);
+        for (int i = 0; i < wheel.spokes(); i++) {
+            float angle = (float) (Math.PI * 2.0 * i / wheel.spokes());
+            float y = (float) Math.cos(angle) * majorRadius;
+            float z = (float) Math.sin(angle) * majorRadius;
+            float side = (i & 1) == 0 ? -halfWidth * 0.78F : halfWidth * 0.78F;
+            BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(center.x() + side, center.y(), center.z());
+            BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(center.x() + side, center.y() + y, center.z() + z);
+            addCylinder(output, hub, rim, 0.0032F, 4);
+        }
+    }
+
 
     private static void addRim(
             List<Triangle> output,
