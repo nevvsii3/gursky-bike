@@ -1,6 +1,7 @@
 package dev.gursky.bike;
 
 import dev.gursky.bike.entity.BikeEntityTypes;
+import dev.gursky.bike.sound.BikeSounds;
 import dev.gursky.bike.item.BikeItems;
 import dev.gursky.bike.network.BikeNetworking;
 import net.fabricmc.api.ModInitializer;
@@ -20,6 +21,7 @@ public final class GurskyBike implements ModInitializer {
     public void onInitialize() {
         LOGGER.info("GURSKY_BIKE is initializing.");
         BikeEntityTypes.initialize();
+        BikeSounds.initialize();
         BikeItems.initialize();
         BikeNetworking.initialize();
     }
