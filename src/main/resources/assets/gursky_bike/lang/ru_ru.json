@@ -15,5 +15,7 @@
   "hud.gursky_bike.score": "ОЧКИ  %s",
   "hud.gursky_bike.landed": "ТРЮК  +%s",
   "hud.gursky_bike.combo": "КОМБО x%s  (%s)",
-  "hud.gursky_bike.balance": "БАЛАНС  %s%%"
+  "hud.gursky_bike.balance": "БАЛАНС  %s%%",
+  "hud.gursky_bike.condition": "СОСТОЯНИЕ ВЕЛОСИПЕДА  %s%%",
+  "hud.gursky_bike.parts": "СОСТОЯНИЕ ДЕТАЛЕЙ  %s%%"
 }
