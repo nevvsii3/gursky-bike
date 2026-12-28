@@ -113,13 +113,22 @@ public final class BikeLogicChecks {
                 -0.20D, 1.0F, false, false, true, true, 0.34F);
         require(forward.steeringAngle() > 0.0F, "Forward left steering has the wrong sign");
         require(reverse.steeringAngle() < 0.0F, "Reverse left steering is not mirrored");
-        require(forward.frontWheelRotation() > 0.0F && reverse.frontWheelRotation() < 0.0F,
+        require(signedAngleDelta(0.0F, forward.frontWheelRotation()) > 0.0F
+                        && signedAngleDelta(0.0F, reverse.frontWheelRotation()) < 0.0F,
                 "Wheel rotation does not follow signed travel speed");
         BikeAnimationState interpolated = BikeAnimationState.interpolate(
                 BikeAnimationState.REST, forward, 0.5F);
         require(interpolated.steeringAngle() > 0.0F
                         && interpolated.steeringAngle() < forward.steeringAngle(),
                 "Steering interpolation is not smooth");
+    }
+
+    private static float signedAngleDelta(float from, float to) {
+        float fullTurn = (float) (Math.PI * 2.0D);
+        float delta = (to - from) % fullTurn;
+        if (delta > Math.PI) delta -= fullTurn;
+        if (delta < -Math.PI) delta += fullTurn;
+        return delta;
     }
 
     private static void require(boolean condition, String message) {
