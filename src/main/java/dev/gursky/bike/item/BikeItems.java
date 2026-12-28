@@ -1,11 +1,10 @@
 package dev.gursky.bike.item;
 
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
@@ -96,29 +95,38 @@ public final class BikeItems {
     }
 
     public static void initialize() {
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
-            output.accept(new ItemStack(BMX_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(new ItemStack(DIRT_JUMP_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(new ItemStack(REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(new ItemStack(FRAME_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(new ItemStack(FORK_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(new ItemStack(WHEELS_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(new ItemStack(BRAKES_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(new ItemStack(DRIVETRAIN_REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            for (Item replacement : new Item[] {
-                    FRAME_REPLACEMENT, FORK_REPLACEMENT, WHEELS_REPLACEMENT,
-                    BRAKES_REPLACEMENT, DRIVETRAIN_REPLACEMENT
-            }) {
-                output.accept(new ItemStack(replacement), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            }
-            for (Item upgrade : new Item[] {
-                    FRAME_SPORT_UPGRADE, FRAME_PRO_UPGRADE, FORK_SPORT_UPGRADE, FORK_PRO_UPGRADE,
-                    WHEELS_SPORT_UPGRADE, WHEELS_PRO_UPGRADE, BRAKES_SPORT_UPGRADE, BRAKES_PRO_UPGRADE,
-                    DRIVETRAIN_SPORT_UPGRADE, DRIVETRAIN_PRO_UPGRADE
-            }) {
-                output.accept(new ItemStack(upgrade), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            }
-        });
-        GurskyBike.LOGGER.info("Registered BMX and Dirt Jump spawn items.");
+        ResourceKey<CreativeModeTab> tabKey =
+                ResourceKey.create(Registries.CREATIVE_MODE_TAB, GurskyBike.id("main"));
+        CreativeModeTab tab = CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.gursky_bike"))
+                .icon(() -> new ItemStack(BMX_SPAWN))
+                .displayItems((parameters, output) -> {
+                    output.accept(BMX_SPAWN);
+                    output.accept(DIRT_JUMP_SPAWN);
+                    output.accept(REPAIR_KIT);
+                    output.accept(FRAME_REPAIR_KIT);
+                    output.accept(FORK_REPAIR_KIT);
+                    output.accept(WHEELS_REPAIR_KIT);
+                    output.accept(BRAKES_REPAIR_KIT);
+                    output.accept(DRIVETRAIN_REPAIR_KIT);
+                    output.accept(FRAME_REPLACEMENT);
+                    output.accept(FORK_REPLACEMENT);
+                    output.accept(WHEELS_REPLACEMENT);
+                    output.accept(BRAKES_REPLACEMENT);
+                    output.accept(DRIVETRAIN_REPLACEMENT);
+                    output.accept(FRAME_SPORT_UPGRADE);
+                    output.accept(FRAME_PRO_UPGRADE);
+                    output.accept(FORK_SPORT_UPGRADE);
+                    output.accept(FORK_PRO_UPGRADE);
+                    output.accept(WHEELS_SPORT_UPGRADE);
+                    output.accept(WHEELS_PRO_UPGRADE);
+                    output.accept(BRAKES_SPORT_UPGRADE);
+                    output.accept(BRAKES_PRO_UPGRADE);
+                    output.accept(DRIVETRAIN_SPORT_UPGRADE);
+                    output.accept(DRIVETRAIN_PRO_UPGRADE);
+                })
+                .build();
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tabKey, tab);
+        GurskyBike.LOGGER.info("Registered GURSKY_BIKE creative tab and 23 items.");
     }
 }
