@@ -684,8 +684,11 @@ public final class BikeEntity extends Entity {
             if (isBroken()) {
                 controlInput = BikeControlInput.NEUTRAL;
             }
-            setYRot(BikePhysics.applySteeringYaw(
-                    getYRot(), velocity, controlInput, onGround(), profile));
+            float steeredYaw = BikePhysics.applySteeringYaw(
+                    getYRot(), velocity, controlInput, onGround(), profile);
+            if (steeredYaw != getYRot()) {
+                setYRot(steeredYaw);
+            }
 
             velocity = BikePhysics.applyRiderInput(
                     velocity,
