@@ -95,14 +95,24 @@ public final class BikeItems {
     }
 
     public static void initialize() {
-        ResourceKey<CreativeModeTab> tabKey =
+        ResourceKey<CreativeModeTab> bikesTabKey =
                 ResourceKey.create(Registries.CREATIVE_MODE_TAB, GurskyBike.id("main"));
-        CreativeModeTab tab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-                .title(Component.translatable("itemGroup.gursky_bike"))
+        CreativeModeTab bikesTab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+                .title(Component.translatable("itemGroup.gursky_bike.bikes"))
                 .icon(() -> new ItemStack(BMX_SPAWN))
                 .displayItems((parameters, output) -> {
                     output.accept(BMX_SPAWN);
                     output.accept(DIRT_JUMP_SPAWN);
+                })
+                .build();
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, bikesTabKey, bikesTab);
+
+        ResourceKey<CreativeModeTab> workshopTabKey =
+                ResourceKey.create(Registries.CREATIVE_MODE_TAB, GurskyBike.id("workshop"));
+        CreativeModeTab workshopTab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 1)
+                .title(Component.translatable("itemGroup.gursky_bike.workshop"))
+                .icon(() -> new ItemStack(REPAIR_KIT))
+                .displayItems((parameters, output) -> {
                     output.accept(REPAIR_KIT);
                     output.accept(FRAME_REPAIR_KIT);
                     output.accept(FORK_REPAIR_KIT);
@@ -126,7 +136,8 @@ public final class BikeItems {
                     output.accept(DRIVETRAIN_PRO_UPGRADE);
                 })
                 .build();
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tabKey, tab);
-        GurskyBike.LOGGER.info("Registered GURSKY_BIKE creative tab and 23 items.");
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, workshopTabKey, workshopTab);
+
+        GurskyBike.LOGGER.info("Registered GURSKY_BIKE bikes and workshop creative tabs (23 items).");
     }
 }
