@@ -65,6 +65,25 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh DJ_FRONT_CALIPER = BikeMeshBuilder.buildBrakeCaliper(DIRT_JUMP.frontWheel());
     private static final BikeMeshBuilder.Mesh DJ_REAR_CALIPER = BikeMeshBuilder.buildBrakeCaliper(DIRT_JUMP.rearWheel());
 
+    // Reuse immutable mesh groups instead of allocating mesh arrays for every
+    // bike on every render frame. This also reduces custom-geometry submissions.
+    private static final BikeMeshBuilder.Mesh[] BMX_STATIC_FRAME_GROUP =
+            {BMX_FRAME, BMX_CHAIN, BMX_REAR_CALIPER};
+    private static final BikeMeshBuilder.Mesh[] DJ_STATIC_FRAME_GROUP =
+            {DJ_FRAME, DJ_CHAIN, DJ_REAR_CALIPER};
+    private static final BikeMeshBuilder.Mesh[] BMX_STEERING_GROUP =
+            {BMX_FRONT_END, BMX_FRONT_CALIPER};
+    private static final BikeMeshBuilder.Mesh[] DJ_STEERING_GROUP =
+            {DJ_FRONT_END, DJ_FRONT_CALIPER};
+    private static final BikeMeshBuilder.Mesh[] BMX_FRONT_WHEEL_GROUP =
+            {BMX_FRONT_WHEEL, BMX_FRONT_SPOKES, BMX_FRONT_RIM, BMX_FRONT_ROTOR};
+    private static final BikeMeshBuilder.Mesh[] DJ_FRONT_WHEEL_GROUP =
+            {DJ_FRONT_WHEEL, DJ_FRONT_SPOKES, DJ_FRONT_RIM, DJ_FRONT_ROTOR};
+    private static final BikeMeshBuilder.Mesh[] BMX_REAR_WHEEL_GROUP =
+            {BMX_REAR_WHEEL, BMX_REAR_SPOKES, BMX_REAR_RIM, BMX_REAR_ROTOR};
+    private static final BikeMeshBuilder.Mesh[] DJ_REAR_WHEEL_GROUP =
+            {DJ_REAR_WHEEL, DJ_REAR_SPOKES, DJ_REAR_RIM, DJ_REAR_ROTOR};
+
     private static final int BMX_FRAME_COLOR = 0xFF30363D;
     private static final int DIRT_JUMP_FRAME_COLOR = 0xFFFF7A32;
     private static final int METAL_COLOR = 0xFFD8E0E8;
@@ -211,11 +230,10 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(new Matrix4f().rotation(Axis.ZP.rotation(state.leanAngle)));
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.pitchAngle)));
 
-        submitMesh(frame, poseStack, collector, state.lightCoords, weatherColor(frameColor, state.frameWear));
-        // The chain and rear driver stay fixed to the frame/hub while the crank turns.
-        submitMesh(chain, poseStack, collector, state.lightCoords, 0xFF858D96);
-        // Rear brake calipers are frame-mounted and must not spin with the wheel.
-        submitMesh(rearCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
+        // Static chassis, chain, and rear caliper share one geometry submission.
+        submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
+                new int[]{weatherColor(frameColor, state.frameWear), 0xFF858D96, CALIPER_COLOR},
+                poseStack, collector, state.lightCoords);
 
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
@@ -223,9 +241,10 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
         poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
-        submitMesh(frontEnd, poseStack, collector, state.lightCoords, weatherColor(frameColor, state.frameWear));
-        // The front caliper follows the steering fork but remains stationary relative to it.
-        submitMesh(frontCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
+        // Fork, cockpit, and front caliper move together as one assembly.
+        submitMeshes(state.dirtJump ? DJ_STEERING_GROUP : BMX_STEERING_GROUP,
+                new int[]{weatherColor(frameColor, state.frameWear), CALIPER_COLOR},
+                poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
         // Crank arms rotate around the bottom bracket (model-space pivot).
@@ -249,9 +268,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 state.frontWheelY, state.frontWheelZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.frontWheelRotation)));
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
-        submitMeshes(new BikeMeshBuilder.Mesh[]{
-                        frontWheel, frontSpokes, frontRim, frontRotor
-                },
+        submitMeshes(state.dirtJump ? DJ_FRONT_WHEEL_GROUP : BMX_FRONT_WHEEL_GROUP,
                 new int[]{
                         weatherColor(TIRE_COLOR, state.wheelWear),
                         METAL_COLOR, METAL_COLOR, ROTOR_COLOR
@@ -262,9 +279,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(wheelWobbleOffset(state.rearWheelRotation, state.wheelWobble), state.rearWheelY, state.rearWheelZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.rearWheelRotation)));
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
-        submitMeshes(new BikeMeshBuilder.Mesh[]{
-                        rearWheel, rearSpokes, rearRim, rearRotor
-                },
+        submitMeshes(state.dirtJump ? DJ_REAR_WHEEL_GROUP : BMX_REAR_WHEEL_GROUP,
                 new int[]{
                         weatherColor(TIRE_COLOR, state.wheelWear),
                         METAL_COLOR, METAL_COLOR, ROTOR_COLOR
@@ -313,8 +328,13 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
     private static void submitMesh(BikeMeshBuilder.Mesh mesh, PoseStack poseStack,
                                    SubmitNodeCollector collector, int light, int color) {
-        submitMeshes(new BikeMeshBuilder.Mesh[]{mesh}, new int[]{color},
-                poseStack, collector, light);
+        collector.submitCustomGeometry(poseStack, RENDER_TYPE, (ignoredPose, buffer) -> {
+            for (BikeMeshBuilder.Triangle triangle : mesh.triangles()) {
+                putVertex(buffer, ignoredPose, triangle.a(), light, color);
+                putVertex(buffer, ignoredPose, triangle.b(), light, color);
+                putVertex(buffer, ignoredPose, triangle.c(), light, color);
+            }
+        });
     }
 
     /**
