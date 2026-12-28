@@ -96,7 +96,7 @@ public final class BikeEntity extends Entity {
         double wheelbase = dirtJump ? 1.34D : 1.18D;
         double wheelRadius = dirtJump ? 0.37D : 0.34D;
         double halfLength = wheelbase * 0.5D + wheelRadius + 0.06D;
-        double halfWidth = dirtJump ? 0.16D : 0.15D;
+        double halfWidth = dirtJump ? 0.40D : 0.36D;
         double yaw = Math.toRadians(getYRot());
         double halfX = Math.abs(Math.sin(yaw)) * halfLength
                 + Math.abs(Math.cos(yaw)) * halfWidth;
