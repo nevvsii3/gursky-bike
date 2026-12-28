@@ -49,6 +49,12 @@ public final class BikePhysics {
         // lateral component much harder on the ground while preserving roll.
         double forwardVelocity = adjusted.x * forwardX + adjusted.z * forwardZ;
         double lateralVelocity = adjusted.x * forwardZ - adjusted.z * forwardX;
+
+        // Reverse riding is deliberately much slower than forward riding.
+        // A BMX cannot realistically sustain the same speed backwards.
+        double reverseLimit = profile.maximumSpeed() * 0.30D;
+        forwardVelocity = Math.max(-reverseLimit, Math.min(profile.maximumSpeed(), forwardVelocity));
+
         double lateralGrip = onGround ? GROUND_LATERAL_GRIP : AIR_LATERAL_GRIP;
         Vec3 gripped = new Vec3(
                 forwardX * forwardVelocity + forwardZ * lateralVelocity * lateralGrip,
