@@ -34,7 +34,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Server-driven manual and wheelie balance poses with speed/ground gating and smoothed pitch.
 - [x] Server-authoritative airborne 180/360 rotations with rider validation and cooldown.
 - [x] Basic server-side spin landing score with impact-based landing quality.
-- [ ] Balance skill model, visible score HUD, and combo/multiplier system.
+- [x] Basic server-side balance reserve for sustained manuals and wheelies, with steering recovery.
+- [ ] Visible balance/score HUD and combo/multiplier system.
 - [ ] Trick state machine, landing quality, and score calculation.
 - [ ] Fall and recovery loop.
 
