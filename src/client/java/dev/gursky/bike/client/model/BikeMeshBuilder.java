@@ -53,22 +53,32 @@ public final class BikeMeshBuilder {
     public static Mesh buildDrivetrain(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.drivetrain());
+        // Derive the chainring from this bike's crank spindle. BMX and Dirt
+        // Jump have different bottom-bracket positions, so fixed coordinates
+        // make the Dirt Jump chainring visibly miss the crank.
+        BikeModelGeometry.Tube spindle = findTube(geometry, "crank_spindle");
+        Vector crankCenter = midpoint(spindle);
         // The chainring rotates with the crank; the chain and rear driver do not.
-        addSprocket(triangles, new Vector(0.0F, 0.30F, 0.34F), 0.115F, 0.12F);
+        addSprocket(triangles, crankCenter, 0.115F, 0.12F);
         return new Mesh(triangles);
     }
 
     /** Static chain runs and rear driver sprockets, attached to the frame/hub. */
     public static Mesh buildChain(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
-        for (float side : new float[]{-0.065F, 0.065F}) {
+        BikeModelGeometry.Tube spindle = findTube(geometry, "crank_spindle");
+        Vector crankCenter = midpoint(spindle);
+        Vector rearCenter = vector(geometry.rearWheel().center());
+        float chainSideOffset = geometry.wheelWidth() * 0.76F;
+        for (float side : new float[]{-chainSideOffset, chainSideOffset}) {
             addCylinder(triangles,
-                    new BikeModelGeometry.Vec3(side, 0.035F, 0.035F),
-                    new BikeModelGeometry.Vec3(side, 0.30F, 0.34F),
+                    new BikeModelGeometry.Vec3(
+                            side, rearCenter.y() + 0.035F, rearCenter.z() + 0.035F),
+                    new BikeModelGeometry.Vec3(
+                            side, crankCenter.y(), crankCenter.z()),
                     0.006F, 6);
+            addSprocket(triangles, rearCenter, 0.072F, side);
         }
-        addSprocket(triangles, new Vector(0.0F, 0.0F, 0.0F), 0.072F, -0.060F);
-        addSprocket(triangles, new Vector(0.0F, 0.0F, 0.0F), 0.072F, 0.060F);
         return new Mesh(triangles);
     }
 
@@ -108,6 +118,17 @@ public final class BikeMeshBuilder {
             }
         }
         return new Mesh(triangles);
+    }
+
+    private static BikeModelGeometry.Tube findTube(BikeModelGeometry geometry, String partId) {
+        for (BikeModelGeometry.Tube tube : geometry.drivetrain()) {
+            if (tube.partId().equals(partId)) return tube;
+        }
+        throw new IllegalArgumentException("Bike geometry is missing drivetrain part: " + partId);
+    }
+
+    private static Vector midpoint(BikeModelGeometry.Tube tube) {
+        return vector(tube.start()).add(vector(tube.end())).scale(0.5F);
     }
 
     private static void addSprocket(List<Triangle> output, Vector center, float radius, float xOffset) {
