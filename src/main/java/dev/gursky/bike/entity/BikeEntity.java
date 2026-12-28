@@ -681,33 +681,11 @@ public final class BikeEntity extends Entity {
                     || gameTime - lastControlInputGameTime > INPUT_TIMEOUT_TICKS) {
                 controlInput = BikeControlInput.NEUTRAL;
             }
-            double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
             if (isBroken()) {
                 controlInput = BikeControlInput.NEUTRAL;
             }
-            if (horizontalSpeedSquared > 0.000225D && controlInput.steering() != 0.0F) {
-                double steeringAuthority = onGround() ? 1.0D : profile.airControl();
-                // Steering follows the direction of travel, not merely the bike's facing.
-                // When reversing, the same handlebar input must rotate the bike the
-                // opposite way so A/left does not make the rear of the bike drift right.
-                double yawRadians = Math.toRadians(getYRot());
-                double forwardSpeed = velocity.x * -Math.sin(yawRadians)
-                        + velocity.z * Math.cos(yawRadians);
-                double travelDirection = Math.abs(forwardSpeed) > 0.03D
-                        ? Math.signum(forwardSpeed)
-                        : Math.signum(controlInput.throttle());
-                if (travelDirection != 0.0D) {
-                    // Minecraft yaw decreases toward +X (the rider's left) when facing +Z.
-                    // Negate the input so A/left turns the front toward +X;
-                    // reverse travel flips the response through travelDirection.
-                    // Ramp steering authority with speed to avoid an abrupt snap
-                    // from standstill and reduce the high-speed "shopping cart" feel.
-                    double speedFactor = Math.min(1.0D, Math.sqrt(horizontalSpeedSquared) / 0.24D);
-                    double turnRate = profile.steeringRate() * (0.22D + 0.78D * speedFactor);
-                    setYRot(getYRot() - (float) (controlInput.steering()
-                            * turnRate * steeringAuthority * travelDirection));
-                }
-            }
+            setYRot(BikePhysics.applySteeringYaw(
+                    getYRot(), velocity, controlInput, onGround(), profile));
 
             velocity = BikePhysics.applyRiderInput(
                     velocity,
