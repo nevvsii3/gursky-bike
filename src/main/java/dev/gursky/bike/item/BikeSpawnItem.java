@@ -34,9 +34,12 @@ public final class BikeSpawnItem extends Item {
         double spawnX = player.getX() + look.x * 1.6D;
         double spawnZ = player.getZ() + look.z * 1.6D;
         BlockPos feet = BlockPos.containing(spawnX, player.getY(), spawnZ);
-        double spawnY = level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                ? feet.getY()
-                : feet.above().getY();
+        var supportShape = level.getBlockState(feet).getCollisionShape(level, feet);
+        // Use the actual top of the support shape. Full-block-only placement
+        // made bikes float half a block above slabs and other partial blocks.
+        double spawnY = feet.getY() + (supportShape.isEmpty()
+                ? 0.0D
+                : supportShape.max(net.minecraft.core.Direction.Axis.Y));
 
         BikeEntity bike = bikeType.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (bike == null) {
