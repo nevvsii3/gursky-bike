@@ -97,7 +97,7 @@ public final class BikeItems {
     public static void initialize() {
         ResourceKey<CreativeModeTab> tabKey =
                 ResourceKey.create(Registries.CREATIVE_MODE_TAB, GurskyBike.id("main"));
-        CreativeModeTab tab = CreativeModeTab.builder()
+        CreativeModeTab tab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                 .title(Component.translatable("itemGroup.gursky_bike"))
                 .icon(() -> new ItemStack(BMX_SPAWN))
                 .displayItems((parameters, output) -> {
