@@ -25,6 +25,8 @@ public final class BikeEntity extends Entity {
 
     private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
     private long lastControlInputGameTime = Long.MIN_VALUE;
+    private long lastBunnyHopGameTime = Long.MIN_VALUE;
+    private static final long BUNNY_HOP_COOLDOWN_TICKS = 6L;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -58,6 +60,24 @@ public final class BikeEntity extends Entity {
     public void updateControlInput(BikeControlInput input) {
         this.controlInput = input == null ? BikeControlInput.NEUTRAL : input;
         this.lastControlInputGameTime = level().getGameTime();
+    }
+
+    /** Applies a one-shot, server-validated bunny hop request. */
+    public boolean tryBunnyHop() {
+        if (level().isClientSide() || isPassenger() || getPassengers().size() != 1 || !onGround()) {
+            return false;
+        }
+        long now = level().getGameTime();
+        if (lastBunnyHopGameTime != Long.MIN_VALUE
+                && now - lastBunnyHopGameTime < BUNNY_HOP_COOLDOWN_TICKS) {
+            return false;
+        }
+        lastBunnyHopGameTime = now;
+        double impulse = getHandlingProfile() == BikeHandlingProfile.DIRT_JUMP ? 0.52D : 0.46D;
+        Vec3 velocity = getDeltaMovement();
+        setDeltaMovement(velocity.x, Math.max(velocity.y, impulse), velocity.z);
+        hasImpulse = true;
+        return true;
     }
 
     public BikeHandlingProfile getHandlingProfile() {
