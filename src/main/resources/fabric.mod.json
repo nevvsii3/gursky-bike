@@ -8,7 +8,6 @@
   "contact": {
     "sources": "https://github.com/nevvsii3/gursky-bike"
   },
-  "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -22,6 +21,6 @@
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.4.1",
     "java": ">=25",
-    "fabric-api": ">=0.170.1"
+    "fabric-api": "*"
   }
 }
