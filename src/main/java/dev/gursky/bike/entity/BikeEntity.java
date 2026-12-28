@@ -113,17 +113,30 @@ public final class BikeEntity extends Entity {
     public Vec3 getPassengerRidingPosition(Entity passenger) {
         // The saddle sits behind the entity origin in model space. Rotate that
         // local offset with the bike so the rider stays centered over the seat.
-        float yawRadians = (float) Math.toRadians(-getYRot());
         // Match the exact saddle coordinates in BikeModelGeometry after the
         // renderer's wheel-radius lift and wheelbase centering transform.
         boolean dirtJump = getType() == dev.gursky.bike.entity.BikeEntityTypes.DIRT_JUMP;
         Vec3 saddleOffset = dirtJump
                 ? new Vec3(0.0D, 1.365D, -0.495D)
                 : new Vec3(0.0D, 1.275D, -0.43D);
+
+        // The rendered frame pitches around its origin during manuals, wheelies,
+        // and landings. Rotate the passenger anchor by the same pitch before yaw;
+        // otherwise the bike tilts under the rider while the rider stays at the
+        // old world-space seat height and visibly slides away from the saddle.
+        double pitch = Math.toRadians(getXRot());
+        double pitchCos = Math.cos(pitch);
+        double pitchSin = Math.sin(pitch);
+        double pitchedY = saddleOffset.y * pitchCos - saddleOffset.z * pitchSin;
+        double pitchedZ = saddleOffset.y * pitchSin + saddleOffset.z * pitchCos;
+
+        double yawRadians = Math.toRadians(-getYRot());
+        double yawCos = Math.cos(yawRadians);
+        double yawSin = Math.sin(yawRadians);
         return position().add(
-                saddleOffset.x * Math.cos(yawRadians) + saddleOffset.z * Math.sin(yawRadians),
-                saddleOffset.y,
-                -saddleOffset.x * Math.sin(yawRadians) + saddleOffset.z * Math.cos(yawRadians)
+                saddleOffset.x * yawCos + pitchedZ * yawSin,
+                pitchedY,
+                -saddleOffset.x * yawSin + pitchedZ * yawCos
         );
     }
 
