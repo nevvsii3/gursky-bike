@@ -64,7 +64,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Register BMX and Dirt Jump entity renderers in Minecraft 26.4's built-in client renderer registry.
 - [x] Submit procedural chassis, fork/cockpit, drivetrain, tire, hub, and spoke meshes through the 26.4 custom-geometry render pipeline.
 - [x] Connect wheel, crank, steering, lean, and Manual/Wheelie pitch animation channels to the entity renderer.
-- [ ] Verify renderer compilation and in-game orientation, lighting, and animation; add partial-tick interpolation.
+- [x] Verify renderer compilation in GitHub Actions (Build #338).
+- [ ] Verify in-game orientation, lighting, and animation; add partial-tick interpolation.
 - [x] Feed component damage profiles into the bike renderer for frame/fork wear tint, fork deformation offset, and wheel wobble.
 - [x] Add separately shaded alloy rim rings and procedural chain runs to the wheel/drivetrain meshes.
 - [x] Add procedural chainring webbing and separate brake rotor meshes to the wheel assemblies.
