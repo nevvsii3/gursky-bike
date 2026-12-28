@@ -39,5 +39,7 @@
   "item.gursky_bike.fork_replacement": "Replacement Fork",
   "item.gursky_bike.wheels_replacement": "Replacement Wheels",
   "item.gursky_bike.brakes_replacement": "Replacement Brakes",
-  "item.gursky_bike.drivetrain_replacement": "Replacement Drivetrain"
+  "item.gursky_bike.drivetrain_replacement": "Replacement Drivetrain",
+  "item.gursky_bike.bmx_bike": "BMX Bike",
+  "item.gursky_bike.dirt_jump_bike": "Dirt Jump Bike"
 }
