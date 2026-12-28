@@ -1,6 +1,13 @@
 package dev.gursky.bike.client;
 
 import dev.gursky.bike.GurskyBike;
+import net.fabricmc.loader.api.FabricLoader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 import dev.gursky.bike.entity.BikeEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -12,6 +19,10 @@ import net.minecraft.resources.Identifier;
 /** Compact rider HUD driven by server-authoritative bike status snapshots. */
 public final class BikeHud {
     private static final Component TITLE = Component.translatable("hud.gursky_bike.title");
+    private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir()
+            .resolve("gursky_bike_hud.properties");
+    // 0=top-left, 1=top-right, 2=bottom-left, 3=bottom-right.
+    private static int position;
     private static int totalScore;
     private static int lastScore;
     private static int comboCount;
@@ -28,11 +39,45 @@ public final class BikeHud {
     }
 
     public static void register() {
+        loadPosition();
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath(GurskyBike.MOD_ID, "bike_hud"),
                 BikeHud::render
         );
+    }
+
+    /** Cycles the HUD through all four screen corners and persists the choice. */
+    public static void cyclePosition() {
+        position = (position + 1) & 3;
+        savePosition();
+    }
+
+    private static void loadPosition() {
+        if (!Files.isRegularFile(CONFIG_FILE)) {
+            return;
+        }
+        Properties properties = new Properties();
+        try (InputStream input = Files.newInputStream(CONFIG_FILE)) {
+            properties.load(input);
+            position = Math.floorMod(Integer.parseInt(properties.getProperty("position", "0")), 4);
+        } catch (IOException | NumberFormatException exception) {
+            position = 0;
+            GurskyBike.LOGGER.warn("Could not load GURSKY_BIKE HUD position; using top-left.", exception);
+        }
+    }
+
+    private static void savePosition() {
+        Properties properties = new Properties();
+        properties.setProperty("position", Integer.toString(position));
+        try {
+            Files.createDirectories(CONFIG_FILE.getParent());
+            try (OutputStream output = Files.newOutputStream(CONFIG_FILE)) {
+                properties.store(output, "GURSKY_BIKE HUD settings");
+            }
+        } catch (IOException exception) {
+            GurskyBike.LOGGER.warn("Could not save GURSKY_BIKE HUD position.", exception);
+        }
     }
 
     public static void update(int newTotalScore, int newLastScore, int newComboCount,
@@ -99,8 +144,12 @@ public final class BikeHud {
                 ? 25.0F : 20.0F;
         boolean nearSpeedLimit = speedKmh >= speedLimitKmh * 0.90F;
 
-        int x = 8;
-        int y = 8;
+        int screenWidth = client.getWindow().getGuiScaledWidth();
+        int screenHeight = client.getWindow().getGuiScaledHeight();
+        boolean right = (position & 1) != 0;
+        boolean bottom = (position & 2) != 0;
+        int x = right ? Math.max(4, screenWidth - 150) : 8;
+        int y = bottom ? Math.max(4, screenHeight - 126) : 8;
         graphics.text(client.font, TITLE, x, y, 0xFFFFFFFF, true);
         graphics.text(client.font,
                 Component.literal(String.format(java.util.Locale.ROOT, "%s%.1f / %.0f km/h",
