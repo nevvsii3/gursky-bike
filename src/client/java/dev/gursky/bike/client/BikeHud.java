@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 
 /** Compact rider HUD driven by server-authoritative bike status snapshots. */
 public final class BikeHud {
+    private static final Component TITLE = Component.translatable("hud.gursky_bike.title");
     private static int totalScore;
     private static int lastScore;
     private static int comboCount;
@@ -72,7 +73,7 @@ public final class BikeHud {
 
         int x = 8;
         int y = 8;
-        graphics.text(client.font, Component.translatable("hud.gursky_bike.title"), x, y, 0xFFFFFFFF, true);
+        graphics.text(client.font, TITLE, x, y, 0xFFFFFFFF, true);
         graphics.text(client.font, scoreText, x, y + 12, 0xFFFFFFFF, true);
         if (lastScoreText != null) {
             graphics.text(client.font, lastScoreText, x, y + 24, 0xFF80FF80, true);
