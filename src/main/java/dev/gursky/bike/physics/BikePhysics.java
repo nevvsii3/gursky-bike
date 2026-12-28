@@ -48,8 +48,6 @@ public final class BikePhysics {
         // A bike must not retain sideways velocity like a frictionless sled.
         // Resolve velocity into the bike's forward/lateral axes and damp the
         // lateral component much harder on the ground while preserving roll.
-        double forwardX = -Math.sin(yaw);
-        double forwardZ = Math.cos(yaw);
         double forwardVelocity = adjusted.x * forwardX + adjusted.z * forwardZ;
         double lateralVelocity = adjusted.x * forwardZ - adjusted.z * forwardX;
         double lateralGrip = onGround ? GROUND_LATERAL_GRIP : AIR_LATERAL_GRIP;
