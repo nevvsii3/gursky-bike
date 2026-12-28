@@ -25,6 +25,7 @@ public final class BikeLogicChecks {
         verifyHandling(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
         verifySteering(BikeHandlingProfile.BMX, "BMX");
         verifySteering(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
+        verifyCollisionResponse();
         verifyAnimation();
         System.out.println("GURSKY_BIKE logic verification passed: geometry, meshes, speed limits, braking, reverse, and animation.");
     }
@@ -175,6 +176,32 @@ public final class BikeLogicChecks {
                 new Vec3(0.0D, 0.0D, 0.20D), left, false, profile);
         require(Math.abs(airborneYaw) < Math.abs(forwardYaw),
                 name + " airborne steering must respect reduced air control");
+    }
+
+    private static void verifyCollisionResponse() {
+        Vec3 attempted = new Vec3(0.12D, 0.0D, 0.08D);
+        Vec3 glancingDisplacement = new Vec3(0.0D, 0.0D, 0.08D);
+        Vec3 glancing = BikePhysics.resolveCollisionVelocity(
+                attempted, attempted, glancingDisplacement, true, false);
+        require(Math.abs(glancing.x) <= EPSILON && glancing.z > 0.0D,
+                "A side collision must stop only the blocked axis and preserve wall sliding");
+
+        Vec3 corner = BikePhysics.resolveCollisionVelocity(
+                attempted, attempted, Vec3.ZERO, true, false);
+        require(Math.abs(corner.x) <= EPSILON && Math.abs(corner.z) <= EPSILON,
+                "A corner collision must stop both blocked horizontal axes");
+
+        Vec3 falling = new Vec3(0.0D, -0.42D, 0.0D);
+        Vec3 landing = BikePhysics.resolveCollisionVelocity(
+                falling, falling, Vec3.ZERO, false, true);
+        require(Math.abs(landing.y) <= EPSILON,
+                "A vertical collision must remove the clipped vertical velocity");
+
+        Vec3 unobstructed = BikePhysics.resolveCollisionVelocity(
+                attempted, attempted, attempted, false, false);
+        require(Math.abs(unobstructed.x - attempted.x) <= EPSILON
+                        && Math.abs(unobstructed.z - attempted.z) <= EPSILON,
+                "Collision resolution must preserve velocity when no collision occurs");
     }
 
     private static void verifyAnimation() {
