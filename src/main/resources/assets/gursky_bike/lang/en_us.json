@@ -41,5 +41,6 @@
   "item.gursky_bike.brakes_replacement": "Replacement Brakes",
   "item.gursky_bike.drivetrain_replacement": "Replacement Drivetrain",
   "item.gursky_bike.bmx_bike": "BMX Bike",
-  "item.gursky_bike.dirt_jump_bike": "Dirt Jump Bike"
+  "item.gursky_bike.dirt_jump_bike": "Dirt Jump Bike",
+  "itemGroup.gursky_bike": "GURSKY_BIKE"
 }
