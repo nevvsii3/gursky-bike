@@ -34,9 +34,15 @@ public final class BikeMeshBuilder {
     public static Mesh buildFrame(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.frame());
+        addTubes(triangles, geometry.seat());
+        return new Mesh(triangles);
+    }
+
+    /** Steering assembly: fork, stem, and handlebar. */
+    public static Mesh buildFrontEnd(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.fork());
         addTubes(triangles, geometry.cockpit());
-        addTubes(triangles, geometry.seat());
         return new Mesh(triangles);
     }
 
