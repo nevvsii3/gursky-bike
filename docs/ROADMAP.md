@@ -52,6 +52,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Initial impact-based bike condition and crash damage; broken bikes cannot be mounted.
 - [x] Persist bike condition through entity save data; rider input and in-progress tricks remain transient.
 - [x] Add a repair kit item that restores 40 condition points (capped at 100) and is consumed outside creative mode.
+- [x] Add dedicated repair kits for frame, fork, wheels, brakes, and drivetrain; each restores 40 condition points and is consumed outside creative mode.
 - [ ] Part replacement and visual damage stages.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
