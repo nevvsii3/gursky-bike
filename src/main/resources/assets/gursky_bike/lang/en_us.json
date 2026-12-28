@@ -34,5 +34,10 @@
   "item.gursky_bike.brakes_sport_upgrade": "Sport Brakes Upgrade",
   "item.gursky_bike.brakes_pro_upgrade": "Pro Brakes Upgrade",
   "item.gursky_bike.drivetrain_sport_upgrade": "Sport Drivetrain Upgrade",
-  "item.gursky_bike.drivetrain_pro_upgrade": "Pro Drivetrain Upgrade"
+  "item.gursky_bike.drivetrain_pro_upgrade": "Pro Drivetrain Upgrade",
+  "item.gursky_bike.frame_replacement": "Replacement Frame",
+  "item.gursky_bike.fork_replacement": "Replacement Fork",
+  "item.gursky_bike.wheels_replacement": "Replacement Wheels",
+  "item.gursky_bike.brakes_replacement": "Replacement Brakes",
+  "item.gursky_bike.drivetrain_replacement": "Replacement Drivetrain"
 }
