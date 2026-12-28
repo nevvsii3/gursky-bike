@@ -27,6 +27,8 @@ public final class BikeEntity extends Entity {
     private long lastControlInputGameTime = Long.MIN_VALUE;
     private long lastBunnyHopGameTime = Long.MIN_VALUE;
     private static final long BUNNY_HOP_COOLDOWN_TICKS = 6L;
+    private static final float MAX_TRICK_PITCH = 24.0F;
+    private static final float TRICK_PITCH_STEP = 3.0F;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -159,6 +161,16 @@ public final class BikeEntity extends Entity {
         }
 
         move(MoverType.SELF, velocity);
+
+        // Manual and wheelie are server-driven balance poses, not client-side toggles.
+        float targetPitch = 0.0F;
+        double speedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+        if (speedSquared > 0.0025D && onGround()) {
+            if (controlInput.manual()) targetPitch = -MAX_TRICK_PITCH * 0.55F;
+            else if (controlInput.wheelie()) targetPitch = MAX_TRICK_PITCH;
+        }
+        float pitchDelta = targetPitch - getXRot();
+        setXRot(getXRot() + Math.max(-TRICK_PITCH_STEP, Math.min(TRICK_PITCH_STEP, pitchDelta)));
 
         // Stop velocity into solid geometry instead of repeatedly pushing into it.
         Vec3 postMoveVelocity = getDeltaMovement();
