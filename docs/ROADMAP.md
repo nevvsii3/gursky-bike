@@ -65,7 +65,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Submit procedural chassis, fork/cockpit, drivetrain, tire, hub, and spoke meshes through the 26.4 custom-geometry render pipeline.
 - [x] Connect wheel, crank, steering, lean, and Manual/Wheelie pitch animation channels to the entity renderer.
 - [ ] Verify renderer compilation and in-game orientation, lighting, and animation; add partial-tick interpolation.
-- [ ] Render visible damage stages on bike models.
+- [x] Feed component damage profiles into the bike renderer for frame/fork wear tint, fork deformation offset, and wheel wobble.
+- [ ] Expand damage rendering with per-part scratches, dents, brake/drivetrain detail, and more convincing geometry deformation.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
 ## Stage 4 — multiplayer and activities
