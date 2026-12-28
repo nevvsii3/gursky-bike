@@ -6,6 +6,7 @@
 - [x] Add common and client entrypoints.
 - [x] Establish source-set boundaries and project principles.
 - [x] Register the first server-safe BMX entity prototype.
+- [x] Add shared BMX and Dirt Jump handling profiles and environmental-force helpers.
 - [ ] Verify a clean build in CI and a local development environment.
 
 ## Stage 1 — playable bike prototype
