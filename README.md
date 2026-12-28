@@ -60,3 +60,8 @@ The client-side front fork and front wheel steering animation uses the same left
 ### Steering convention correction
 
 The server-side yaw update and client-side fork animation use the same coordinate convention: with the bike facing +Z, A steers the front wheel toward +X; reverse travel reverses the yaw response. This prevents the chassis and fork from visually disagreeing about steering direction.
+
+
+### Trick animation and asset checks
+
+Manual and wheelie pitch now use the same nose-up sign in both the client presentation and server entity state. Gradle verification also decodes the dedicated BMX, Dirt Jump, and in-world bike textures so corrupt image files fail the build instead of silently shipping.
