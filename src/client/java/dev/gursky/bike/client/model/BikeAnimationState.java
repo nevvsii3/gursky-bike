@@ -65,11 +65,30 @@ public record BikeAnimationState(
             boolean pedaling,
             boolean grounded
     ) {
+        return advance(previous, horizontalSpeed, steeringInput, manual, wheelie,
+                pedaling, grounded, BMX_WHEEL_RADIUS);
+    }
+
+    /**
+     * Advances visual angles using the actual wheel radius of the selected bike.
+     * This keeps wheel rotation visually synchronized between BMX and Dirt Jump.
+     */
+    public static BikeAnimationState advance(
+            BikeAnimationState previous,
+            double horizontalSpeed,
+            float steeringInput,
+            boolean manual,
+            boolean wheelie,
+            boolean pedaling,
+            boolean grounded,
+            float wheelRadius
+    ) {
         BikeAnimationState current = previous == null ? REST : previous;
         float speed = finiteClamp((float) horizontalSpeed, -2.0F, 2.0F);
         float steering = finiteClamp(steeringInput, -1.0F, 1.0F);
+        float safeWheelRadius = finiteClamp(wheelRadius, 0.20F, 0.60F);
 
-        float wheelStep = speed / BMX_WHEEL_RADIUS;
+        float wheelStep = speed / safeWheelRadius;
         float frontWheel = wrapAngle(current.frontWheelRotation + wheelStep);
         float rearWheel = wrapAngle(current.rearWheelRotation + wheelStep);
         float crank = pedaling
