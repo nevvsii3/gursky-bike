@@ -49,7 +49,7 @@ public record BikeModelGeometry(
         Vec3 seatTip = new Vec3(0.0F, 0.91F, 0.20F);
 
         return new BikeModelGeometry(
-                1.18F, 0.34F, 0.095F, 16,
+                1.18F, 0.34F, 0.095F, 32,
                 List.of(
                         new Tube("top_tube", seatCluster, headTop, 0.035F),
                         new Tube("down_tube", bottomBracket, headBottom, 0.040F),
@@ -88,23 +88,64 @@ public record BikeModelGeometry(
                         new Tube("saddle", seatTip.offset(-0.13F, 0.025F, -0.04F),
                                 seatTip.offset(0.13F, 0.025F, -0.04F), 0.055F)
                 ),
-                new Wheel(frontAxle, 0.34F, 0.095F, 16),
-                new Wheel(rearAxle, 0.34F, 0.095F, 16)
+                new Wheel(frontAxle, 0.34F, 0.095F, 32),
+                new Wheel(rearAxle, 0.34F, 0.095F, 32)
         );
     }
 
     /** Dirt-jump proportions: longer wheelbase and a taller, more stable front end. */
     public static BikeModelGeometry dirtJump() {
-        BikeModelGeometry base = bmx();
+        Vec3 rearAxle = new Vec3(0.0F, 0.0F, 0.0F);
+        Vec3 frontAxle = new Vec3(0.0F, 0.0F, 1.34F);
+        Vec3 bottomBracket = new Vec3(0.0F, 0.30F, 0.40F);
+        Vec3 seatCluster = new Vec3(0.0F, 0.84F, 0.30F);
+        Vec3 headTop = new Vec3(0.0F, 0.83F, 1.05F);
+        Vec3 headBottom = new Vec3(0.0F, 0.55F, 1.01F);
+        Vec3 handlebar = new Vec3(0.0F, 1.05F, 1.14F);
+        Vec3 seatTip = new Vec3(0.0F, 0.97F, 0.22F);
+
         return new BikeModelGeometry(
-                1.30F, 0.36F, 0.105F, 16,
-                base.frame().stream().map(tube -> tube.shiftLongitudinal(0.0F, 0.05F)).toList(),
-                base.fork().stream().map(tube -> tube.shiftLongitudinal(0.0F, 0.12F)).toList(),
-                base.cockpit().stream().map(tube -> tube.shiftLongitudinal(0.0F, 0.12F)).toList(),
-                base.drivetrain(),
-                base.seat(),
-                new Wheel(new Vec3(0.0F, 0.0F, 1.30F), 0.36F, 0.105F, 16),
-                new Wheel(new Vec3(0.0F, 0.0F, 0.0F), 0.36F, 0.105F, 16)
+                1.34F, 0.37F, 0.11F, 32,
+                List.of(
+                        new Tube("top_tube", seatCluster, headTop, 0.039F),
+                        new Tube("down_tube", bottomBracket, headBottom, 0.046F),
+                        new Tube("seat_tube", bottomBracket, seatCluster, 0.038F),
+                        new Tube("chainstay_left", rearAxle.offset(-0.078F, 0.12F, 0.0F),
+                                bottomBracket.offset(-0.078F, 0.0F, 0.0F), 0.020F),
+                        new Tube("chainstay_right", rearAxle.offset(0.078F, 0.12F, 0.0F),
+                                bottomBracket.offset(0.078F, 0.0F, 0.0F), 0.020F),
+                        new Tube("seatstay_left", rearAxle.offset(-0.078F, 0.12F, 0.0F),
+                                seatCluster.offset(-0.078F, 0.0F, 0.0F), 0.018F),
+                        new Tube("seatstay_right", rearAxle.offset(0.078F, 0.12F, 0.0F),
+                                seatCluster.offset(0.078F, 0.0F, 0.0F), 0.018F),
+                        new Tube("head_tube", headBottom, headTop, 0.057F)
+                ),
+                List.of(
+                        new Tube("fork_left", headBottom.offset(-0.078F, 0.0F, 0.0F),
+                                frontAxle.offset(-0.078F, 0.12F, 0.0F), 0.024F),
+                        new Tube("fork_right", headBottom.offset(0.078F, 0.0F, 0.0F),
+                                frontAxle.offset(0.078F, 0.12F, 0.0F), 0.024F)
+                ),
+                List.of(
+                        new Tube("handlebar", handlebar.offset(-0.38F, 0.0F, 0.0F),
+                                handlebar.offset(0.38F, 0.0F, 0.0F), 0.025F),
+                        new Tube("stem", headTop, handlebar, 0.039F)
+                ),
+                List.of(
+                        new Tube("crank_spindle", bottomBracket.offset(-0.11F, 0.0F, 0.0F),
+                                bottomBracket.offset(0.11F, 0.0F, 0.0F), 0.048F),
+                        new Tube("crank_left", bottomBracket.offset(-0.12F, 0.0F, 0.0F),
+                                bottomBracket.offset(-0.12F, -0.19F, 0.0F), 0.020F),
+                        new Tube("crank_right", bottomBracket.offset(0.12F, 0.0F, 0.0F),
+                                bottomBracket.offset(0.12F, 0.19F, 0.0F), 0.020F)
+                ),
+                List.of(
+                        new Tube("seat_post", seatCluster, seatTip, 0.028F),
+                        new Tube("saddle", seatTip.offset(-0.15F, 0.025F, -0.045F),
+                                seatTip.offset(0.15F, 0.025F, -0.045F), 0.060F)
+                ),
+                new Wheel(frontAxle, 0.37F, 0.11F, 32),
+                new Wheel(rearAxle, 0.37F, 0.11F, 32)
         );
     }
 
