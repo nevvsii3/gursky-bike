@@ -5,6 +5,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -57,6 +60,38 @@ public final class BikeEntity extends Entity {
         return getType() == BikeEntityTypes.DIRT_JUMP
                 ? BikeHandlingProfile.DIRT_JUMP
                 : BikeHandlingProfile.BMX;
+    }
+
+    /**
+     * Right-click to mount an empty bike; right-click again to dismount.
+     * Only one rider is allowed, and spectator players cannot take control.
+     */
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (player.isSpectator()) {
+            return InteractionResult.PASS;
+        }
+
+        if (isVehicle()) {
+            if (getPassengers().contains(player)) {
+                if (!level().isClientSide()) {
+                    player.stopRiding();
+                    controlInput = BikeControlInput.NEUTRAL;
+                }
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.FAIL;
+        }
+
+        if (player.isPassenger()) {
+            return InteractionResult.FAIL;
+        }
+
+        if (level().isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        return player.startRiding(this) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 
     @Override
