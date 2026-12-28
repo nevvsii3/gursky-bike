@@ -85,7 +85,9 @@ public record BikeAnimationState(
         float leanTarget = grounded ? -steering * MAX_LEAN_ANGLE * speedFactor : 0.0F;
         float nextLean = approach(current.leanAngle, leanTarget, 0.16F);
 
-        float pitchTarget = wheelie ? WHEELIE_PITCH : (manual ? MANUAL_PITCH : 0.0F);
+        // Positive X rotation tips the +Z front wheel downward; lift the nose
+        // for manuals and wheelies by rotating the frame around negative X.
+        float pitchTarget = wheelie ? -WHEELIE_PITCH : (manual ? -MANUAL_PITCH : 0.0F);
         float nextPitch = approach(current.pitchAngle, pitchTarget, 0.20F);
 
         return new BikeAnimationState(frontWheel, rearWheel, crank,
