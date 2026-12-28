@@ -44,5 +44,7 @@
   "item.gursky_bike.dirt_jump_bike": "Велосипед Dirt Jump",
   "itemGroup.gursky_bike": "GURSKY_BIKE",
   "itemGroup.gursky_bike.bikes": "Велосипеды",
-  "itemGroup.gursky_bike.workshop": "Мастерская"
+  "itemGroup.gursky_bike.workshop": "Мастерская",
+  "item.gursky_bike.bmx": "Велосипед BMX",
+  "item.gursky_bike.dirt_jump": "Велосипед Dirt Jump"
 }
