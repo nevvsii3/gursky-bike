@@ -154,7 +154,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
         poseStack.translate(0.0F, -0.60F, -0.90F);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
-        submitMesh(frontEnd, poseStack, collector, state.lightCoords, weatherColor(FRAME_COLOR, state.frameWear));
+        submitMesh(frontEnd, poseStack, collector, state.lightCoords, weatherColor(frameColor, state.frameWear));
         poseStack.popPose();
 
         // Crank arms rotate around the bottom bracket (model-space pivot).
