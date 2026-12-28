@@ -35,7 +35,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Server-authoritative airborne 180/360 rotations with rider validation and cooldown.
 - [x] Basic server-side spin landing score with impact-based landing quality.
 - [x] Basic server-side balance reserve for sustained manuals and wheelies, with steering recovery.
-- [ ] Visible balance/score HUD and combo/multiplier system.
+- [x] Server-side consecutive spin landing combo with a timed window and capped score multiplier.
+- [ ] Visible balance/score HUD; include manuals, wheelies, and bunny hops in a unified combo system.
 - [ ] Trick state machine, landing quality, and score calculation.
 - [ ] Fall and recovery loop.
 
