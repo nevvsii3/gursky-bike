@@ -3,6 +3,7 @@ package dev.gursky.bike.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.entity.BikeEntity;
+import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.network.BikeControlPayload;
 import dev.gursky.bike.network.BikeJumpPayload;
 import dev.gursky.bike.network.BikeSpinPayload;
@@ -36,6 +37,12 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
     private static int sendCooldown;
     private static boolean wasRidingBike;
+    private static BikeAnimationState animationState = BikeAnimationState.REST;
+
+    /** Latest presentation state for the currently ridden bike renderer. */
+    public static BikeAnimationState getAnimationState() {
+        return animationState;
+    }
 
     @Override
     public void onInitializeClient() {
@@ -81,6 +88,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
             wasRidingBike = false;
             sendCooldown = 0;
             BikeHud.reset();
+            animationState = BikeAnimationState.REST;
             return;
         }
 
@@ -95,10 +103,19 @@ public final class GurskyBikeClient implements ClientModInitializer {
             wasRidingBike = false;
             sendCooldown = 0;
             BikeHud.reset();
+            animationState = BikeAnimationState.REST;
             return;
         }
 
         wasRidingBike = true;
+        BikeEntity bike = (BikeEntity) client.player.getVehicle();
+        double horizontalSpeed = Math.sqrt(
+                bike.getDeltaMovement().x * bike.getDeltaMovement().x
+                        + bike.getDeltaMovement().z * bike.getDeltaMovement().z);
+        float animationSteering = (steerRight.isDown() ? 1.0F : 0.0F)
+                - (steerLeft.isDown() ? 1.0F : 0.0F);
+        animationState = BikeAnimationState.advance(animationState, horizontalSpeed,
+                animationSteering, manual.isDown(), wheelie.isDown(), bike.onGround());
         while (bunnyHop.consumeClick()) {
             ClientPlayNetworking.send(new BikeJumpPayload());
         }
