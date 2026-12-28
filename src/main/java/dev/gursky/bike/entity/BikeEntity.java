@@ -170,7 +170,7 @@ public final class BikeEntity extends Entity {
 
         double targetLean = 0.0D;
         if (onGround() && turnRate > 1.0E-4D && Math.abs(yawDelta) <= turnRate * 1.75D) {
-            double travelSteering = -yawDelta / turnRate;
+            double travelSteering = Math.max(-1.0D, Math.min(1.0D, -yawDelta / turnRate));
             double leanSpeedFactor = Math.min(1.0D, Math.abs(forwardSpeed) / 0.42D);
             targetLean = -travelSteering * 0.32D * leanSpeedFactor;
         }
