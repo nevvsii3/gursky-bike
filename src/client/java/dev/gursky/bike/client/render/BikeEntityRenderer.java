@@ -226,7 +226,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 },
                 new int[]{
                         weatherColor(TIRE_COLOR, state.wheelWear),
-                        METAL_COLOR, METAL_COLOR, ROTOR_COLOR, CALIPER_COLOR
+                        METAL_COLOR, METAL_COLOR, ROTOR_COLOR
                 }, poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
