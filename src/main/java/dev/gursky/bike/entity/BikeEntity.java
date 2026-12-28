@@ -61,8 +61,8 @@ public final class BikeEntity extends Entity {
     private long lastComboEventGameTime = Long.MIN_VALUE;
     private float trickBalance = 1.0F;
     private static final int FALL_RECOVERY_TICKS = 40;
-    private static final double HARD_LANDING_IMPACT = 0.72D;
-    private static final double COLLISION_CRASH_SPEED = 0.24D;
+    private static final double HARD_LANDING_IMPACT = 1.15D;
+    private static final double COLLISION_CRASH_SPEED = 0.75D;
     private int fallRecoveryTicks;
     private float condition = 100.0F;
     private final Map<BikePart, Float> partConditions = new EnumMap<>(BikePart.class);
@@ -78,7 +78,15 @@ public final class BikeEntity extends Entity {
     /** Place the rider above the frame, aligned with the saddle instead of inside the bike. */
     @Override
     public Vec3 getPassengerRidingPosition(Entity passenger) {
-        return position().add(0.0D, 1.24D, 0.0D);
+        // The saddle sits behind the entity origin in model space. Rotate that
+        // local offset with the bike so the rider stays centered over the seat.
+        float yawRadians = (float) Math.toRadians(-getYRot());
+        Vec3 saddleOffset = new Vec3(0.0D, 1.24D, -0.39D);
+        return position().add(
+                saddleOffset.x * Math.cos(yawRadians) + saddleOffset.z * Math.sin(yawRadians),
+                saddleOffset.y,
+                -saddleOffset.x * Math.sin(yawRadians) + saddleOffset.z * Math.cos(yawRadians)
+        );
     }
 
     /** Make the bike targetable by the player's crosshair so Entity.interact is called. */
@@ -554,8 +562,8 @@ public final class BikeEntity extends Entity {
             }
             if (horizontalSpeedSquared > 0.000225D && controlInput.steering() != 0.0F) {
                 double steeringAuthority = onGround() ? 1.0D : profile.airControl();
-                // Positive steering input is right; Minecraft yaw increases to the left.
-                setYRot(getYRot() - (float) (controlInput.steering()
+                // Positive steering input is left; Minecraft yaw increases to the left.
+                setYRot(getYRot() + (float) (controlInput.steering()
                         * profile.steeringRate() * steeringAuthority));
             }
 
