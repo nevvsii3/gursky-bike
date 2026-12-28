@@ -1,14 +1,10 @@
 package dev.gursky.bike.physics;
 
-/**
- * Normalized rider controls supplied by the authoritative server input handler.
- *
- * @param throttle forward/backward input in the range [-1, 1]
- * @param steering left/right input in the range [-1, 1]
- * @param braking whether the rider is holding the brake
- */
-public record BikeControlInput(float throttle, float steering, boolean braking) {
-    public static final BikeControlInput NEUTRAL = new BikeControlInput(0.0F, 0.0F, false);
+/** Normalized rider controls supplied by the authoritative server input handler. */
+public record BikeControlInput(float throttle, float steering, boolean braking,
+                               boolean manual, boolean wheelie) {
+    public static final BikeControlInput NEUTRAL =
+            new BikeControlInput(0.0F, 0.0F, false, false, false);
 
     public BikeControlInput {
         if (!Float.isFinite(throttle) || !Float.isFinite(steering)) {
@@ -16,6 +12,9 @@ public record BikeControlInput(float throttle, float steering, boolean braking) 
         }
         throttle = clamp(throttle);
         steering = clamp(steering);
+        if (manual && wheelie) {
+            manual = false;
+        }
     }
 
     private static float clamp(float value) {
