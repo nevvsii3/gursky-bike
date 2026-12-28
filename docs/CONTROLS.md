@@ -2,7 +2,7 @@
 
 ## Default key mappings
 
-All six mappings can be changed in Options → Controls → GURSKY_BIKE.
+All eight mappings can be changed in Options → Controls → GURSKY_BIKE.
 
 | Action | Default |
 |---|---|
@@ -12,8 +12,10 @@ All six mappings can be changed in Options → Controls → GURSKY_BIKE.
 | Steer right | D |
 | Brake | Left Shift |
 | Bunny hop | Space |
+| Manual | C (hold) |
+| Wheelie | V (hold) |
 
-The client samples these mappings while riding a BMX or Dirt Jump bike and sends a control snapshot to the server every two client ticks. On dismount, it sends one neutral snapshot. Space sends a separate one-shot bunny-hop request; the server accepts it only from the bike's sole rider while grounded and applies a six-tick cooldown. BMX and Dirt Jump use different initial hop impulses.
+The client samples these mappings while riding a BMX or Dirt Jump bike and sends a control snapshot to the server every two client ticks. On dismount, it sends one neutral snapshot. Space sends a separate one-shot bunny-hop request; the server accepts it only from the bike's sole rider while grounded and applies a six-tick cooldown. BMX and Dirt Jump use different initial hop impulses. Hold C for a manual or V for a wheelie while moving on the ground; the server smooths the bike pitch and ignores both poses at very low speed or in the air.
 
 ## Server authority
 
