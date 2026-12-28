@@ -49,7 +49,7 @@ public record BikeModelGeometry(
         Vec3 seatTip = new Vec3(0.0F, 0.91F, 0.20F);
 
         return new BikeModelGeometry(
-                1.18F, 0.34F, 0.095F, 36,
+                1.18F, 0.34F, 0.095F, 16,
                 List.of(
                         new Tube("top_tube", seatCluster, headTop, 0.035F),
                         new Tube("down_tube", bottomBracket, headBottom, 0.040F),
@@ -88,8 +88,8 @@ public record BikeModelGeometry(
                         new Tube("saddle", seatTip.offset(-0.13F, 0.025F, -0.04F),
                                 seatTip.offset(0.13F, 0.025F, -0.04F), 0.055F)
                 ),
-                new Wheel(frontAxle, 0.34F, 0.095F, 36),
-                new Wheel(rearAxle, 0.34F, 0.095F, 36)
+                new Wheel(frontAxle, 0.34F, 0.095F, 16),
+                new Wheel(rearAxle, 0.34F, 0.095F, 16)
         );
     }
 
@@ -97,13 +97,13 @@ public record BikeModelGeometry(
     public static BikeModelGeometry dirtJump() {
         BikeModelGeometry base = bmx();
         return new BikeModelGeometry(
-                1.30F, 0.36F, 0.105F, 32,
+                1.30F, 0.36F, 0.105F, 16,
                 base.frame().stream().map(tube -> tube.shiftLongitudinal(0.0F, 0.05F)).toList(),
                 base.fork().stream().map(tube -> tube.shiftLongitudinal(0.0F, 0.12F)).toList(),
                 base.cockpit().stream().map(tube -> tube.shiftLongitudinal(0.0F, 0.12F)).toList(),
                 base.drivetrain(),
                 base.seat(),
-                new Wheel(new Vec3(0.0F, 0.0F, 1.30F), 0.36F, 0.105F, 32),
+                new Wheel(new Vec3(0.0F, 0.0F, 1.30F), 0.36F, 0.105F, 16),
                 new Wheel(new Vec3(0.0F, 0.0F, 0.0F), 0.36F, 0.105F, 32)
         );
     }
