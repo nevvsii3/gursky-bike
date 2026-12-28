@@ -18,6 +18,7 @@ import dev.gursky.bike.physics.BikeHandlingProfile;
 import dev.gursky.bike.physics.BikePhysics;
 import dev.gursky.bike.physics.BikeTrickScoring;
 import dev.gursky.bike.physics.BikeBalanceModel;
+import dev.gursky.bike.physics.BikeConditionModel;
 import dev.gursky.bike.network.BikeNetworking;
 
 /**
@@ -54,6 +55,7 @@ public final class BikeEntity extends Entity {
     private static final double HARD_LANDING_IMPACT = 0.72D;
     private static final double COLLISION_CRASH_SPEED = 0.24D;
     private int fallRecoveryTicks;
+    private float condition = 100.0F;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -76,8 +78,28 @@ public final class BikeEntity extends Entity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        // Damage and durability will be handled by the bike condition system.
-        return false;
+        if (!Float.isFinite(damage) || damage <= 0.0F || isBroken()) {
+            return false;
+        }
+        condition = BikeConditionModel.applyDamage(condition, damage);
+        return true;
+    }
+
+    /** Remaining bike condition, from 0 (broken) to 100 (pristine). */
+    public float getCondition() {
+        return condition;
+    }
+
+    /** A bike at zero condition cannot be mounted or controlled. */
+    public boolean isBroken() {
+        return condition <= 0.0F;
+    }
+
+    private void applyCrashDamage(double verticalImpact, double horizontalSpeed) {
+        float damage = BikeConditionModel.crashDamage(verticalImpact, horizontalSpeed);
+        if (damage > 0.0F) {
+            condition = BikeConditionModel.applyDamage(condition, damage);
+        }
     }
 
     /**
@@ -265,7 +287,7 @@ public final class BikeEntity extends Entity {
             return InteractionResult.FAIL;
         }
 
-        if (player.isPassenger() || fallRecoveryTicks > 0) {
+        if (player.isPassenger() || fallRecoveryTicks > 0 || isBroken()) {
             return InteractionResult.FAIL;
         }
 
@@ -300,6 +322,9 @@ public final class BikeEntity extends Entity {
                 controlInput = BikeControlInput.NEUTRAL;
             }
             double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+            if (isBroken()) {
+                controlInput = BikeControlInput.NEUTRAL;
+            }
             if (horizontalSpeedSquared > 0.000225D && controlInput.steering() != 0.0F) {
                 double steeringAuthority = onGround() ? 1.0D : profile.airControl();
                 // Positive steering input is right; Minecraft yaw increases to the left.
@@ -329,6 +354,7 @@ public final class BikeEntity extends Entity {
         boolean hardCollision = horizontalCollision
                 && approachSpeedSquared >= COLLISION_CRASH_SPEED * COLLISION_CRASH_SPEED;
         if (isVehicle() && (hardLanding || hardCollision)) {
+            applyCrashDamage(landingImpact, Math.sqrt(approachSpeedSquared));
             ejectRiderAfterCrash(velocity, hardLanding);
         }
 
