@@ -32,5 +32,10 @@
   "item.gursky_bike.brakes_sport_upgrade": "Апгрейд тормозов SPORT",
   "item.gursky_bike.brakes_pro_upgrade": "Апгрейд тормозов PRO",
   "item.gursky_bike.drivetrain_sport_upgrade": "Апгрейд трансмиссии SPORT",
-  "item.gursky_bike.drivetrain_pro_upgrade": "Апгрейд трансмиссии PRO"
+  "item.gursky_bike.drivetrain_pro_upgrade": "Апгрейд трансмиссии PRO",
+  "item.gursky_bike.frame_replacement": "Запасная рама",
+  "item.gursky_bike.fork_replacement": "Запасная вилка",
+  "item.gursky_bike.wheels_replacement": "Запасные колёса",
+  "item.gursky_bike.brakes_replacement": "Запасные тормоза",
+  "item.gursky_bike.drivetrain_replacement": "Запасная трансмиссия"
 }
