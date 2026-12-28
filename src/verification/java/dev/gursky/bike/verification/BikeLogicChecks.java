@@ -35,6 +35,7 @@ public final class BikeLogicChecks {
                 name + " must have 48 spokes per wheel");
         require(hasTube(geometry, "head_tube"), name + " has no steering pivot tube");
         require(hasTube(geometry, "crank_spindle"), name + " has no crank pivot tube");
+        verifyWheelClearance(geometry, name);
 
         verifyMesh(BikeMeshBuilder.buildFrame(geometry), name + " frame");
         verifyMesh(BikeMeshBuilder.buildFrontEnd(geometry), name + " fork/cockpit");
@@ -50,6 +51,23 @@ public final class BikeLogicChecks {
         verifyMesh(BikeMeshBuilder.buildBrakeRotor(geometry.rearWheel()), name + " rear rotor");
         verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.frontWheel()), name + " front caliper");
         verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.rearWheel()), name + " rear caliper");
+    }
+
+    private static void verifyWheelClearance(BikeModelGeometry geometry, String name) {
+        float rearHalfWidth = geometry.rearWheel().width() * 0.5F;
+        float frontHalfWidth = geometry.frontWheel().width() * 0.5F;
+        for (BikeModelGeometry.Tube tube : geometry.frame()) {
+            if (tube.partId().startsWith("chainstay_")) {
+                float clearance = Math.abs(tube.start().x()) - rearHalfWidth - tube.radius() * 1.25F;
+                require(clearance > 0.001F, name + " chainstay intersects rear tire sidewall");
+            }
+        }
+        for (BikeModelGeometry.Tube tube : geometry.fork()) {
+            if (tube.partId().startsWith("fork_")) {
+                float clearance = Math.abs(tube.start().x()) - frontHalfWidth - tube.radius() * 1.25F;
+                require(clearance > 0.001F, name + " fork leg intersects front tire sidewall");
+            }
+        }
     }
 
     private static boolean hasTube(BikeModelGeometry geometry, String id) {
