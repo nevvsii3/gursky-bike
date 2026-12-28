@@ -23,6 +23,8 @@ public final class BikeLogicChecks {
         verifyGeometry(BikeModelGeometry.dirtJump(), "Dirt Jump");
         verifyHandling(BikeHandlingProfile.BMX, "BMX");
         verifyHandling(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
+        verifySteering(BikeHandlingProfile.BMX, "BMX");
+        verifySteering(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
         verifyAnimation();
         System.out.println("GURSKY_BIKE logic verification passed: geometry, meshes, speed limits, braking, reverse, and animation.");
     }
@@ -122,6 +124,33 @@ public final class BikeLogicChecks {
         double afterBrakeSpeedSquared = afterBrake.x * afterBrake.x + afterBrake.z * afterBrake.z;
         require(afterBrakeSpeedSquared < beforeBrakeSpeedSquared,
                 name + " braking does not reduce horizontal speed");
+    }
+
+    private static void verifySteering(BikeHandlingProfile profile, String name) {
+        BikeControlInput left = new BikeControlInput(1.0F, 1.0F, false, false, false);
+        float forwardYaw = BikePhysics.applySteeringYaw(0.0F,
+                new Vec3(0.0D, 0.0D, 0.20D), left, true, profile);
+        float reverseYaw = BikePhysics.applySteeringYaw(0.0F,
+                new Vec3(0.0D, 0.0D, -0.20D), left, true, profile);
+        require(forwardYaw < 0.0F,
+                name + " left steering must rotate toward +X while moving forward");
+        require(reverseYaw > 0.0F,
+                name + " left steering must reverse yaw response while moving backward");
+
+        float stoppedYaw = BikePhysics.applySteeringYaw(12.0F, Vec3.ZERO,
+                left, true, profile);
+        require(Math.abs(stoppedYaw - 12.0F) <= EPSILON,
+                name + " steering must not rotate a stationary bike");
+
+        float slowYaw = BikePhysics.applySteeringYaw(0.0F,
+                new Vec3(0.0D, 0.0D, 0.05D), left, true, profile);
+        require(Math.abs(slowYaw) < Math.abs(forwardYaw),
+                name + " steering must ramp smoothly with speed");
+
+        float airborneYaw = BikePhysics.applySteeringYaw(0.0F,
+                new Vec3(0.0D, 0.0D, 0.20D), left, false, profile);
+        require(Math.abs(airborneYaw) < Math.abs(forwardYaw),
+                name + " airborne steering must respect reduced air control");
     }
 
     private static void verifyAnimation() {
