@@ -90,7 +90,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         ClientPlayNetworking.send(new BikeControlPayload(
                 throttleAxis,
                 steeringAxis,
-                brake.isDown()
+                brake.isDown(),
+                manual.isDown(),
+                wheelie.isDown()
         ));
     }
 }
