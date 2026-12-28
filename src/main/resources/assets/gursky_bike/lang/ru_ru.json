@@ -12,7 +12,7 @@
   "key.gursky_bike.spin_360": "Вращение 360°",
   "hud.gursky_bike.title": "GURSKY BIKE",
   "hud.gursky_bike.score": "ОЧКИ  %s",
-  "hud.gursky_bike.landed": "+%s  ПРИЗЕМЛЕНИЕ",
+  "hud.gursky_bike.landed": "ТРЮК  +%s",
   "hud.gursky_bike.combo": "КОМБО x%s  (%s)",
   "hud.gursky_bike.balance": "БАЛАНС  %s%%"
 }
