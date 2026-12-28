@@ -13,21 +13,23 @@ The project does not require CharonMod or any other content mod.
 ## Target platform
 
 - Minecraft Java Edition 26.4.1
-- Fabric Loader 0.20.1+
+- Fabric Loader 0.20.1
 - Fabric API 0.170.1+26.4.1
 - Java 25
-- Fabric Loom 1.19
-- Gradle 9.8.0
+- Fabric Loom 1.20-SNAPSHOT
+- Gradle 9.9.4
+
+The toolchain above follows the current FabricMC example project for Minecraft 26.4.1. The earlier proposed Loom 1.19 / Gradle 9.8.0 pairing was not used because the matching upstream template specifies Loom 1.20-SNAPSHOT and Gradle 9.9.4.
 
 ## Build
 
-Install JDK 25 and Gradle 9.8.0, then run:
+Install JDK 25 and Gradle 9.9.4, then run:
 
 ```sh
 gradle build
 ```
 
-The Gradle wrapper will be added with the build-tooling setup.
+The Gradle wrapper is not included in this initial scaffold yet.
 
 ## Documentation
 
@@ -41,5 +43,6 @@ The Gradle wrapper will be added with the build-tooling setup.
 - Gameplay simulation must not depend on graphics quality.
 - Optional integrations must never be hard dependencies.
 - Keep gameplay systems modular and testable.
+- Keep common code safe for dedicated servers; client rendering and input stay client-side.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
