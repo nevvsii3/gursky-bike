@@ -130,13 +130,43 @@ public final class BikeEntity extends Entity {
         double pitchedY = saddleOffset.y * pitchCos - saddleOffset.z * pitchSin;
         double pitchedZ = saddleOffset.y * pitchSin + saddleOffset.z * pitchCos;
 
-        double yawRadians = Math.toRadians(-getYRot());
+        // Match the frame's ground lean using the synchronized yaw change.
+        // The rider's key state is intentionally not trusted or required here:
+        // the authoritative turn rate and actual chassis rotation are enough.
+        double bikeYaw = Math.toRadians(getYRot());
+        double forwardX = -Math.sin(bikeYaw);
+        double forwardZ = Math.cos(bikeYaw);
+        Vec3 velocity = getDeltaMovement();
+        double forwardSpeed = velocity.x * forwardX + velocity.z * forwardZ;
+        double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        BikeHandlingProfile handling = getHandlingProfile();
+        double speedFactorForTurn = Math.min(1.0D, horizontalSpeed / 0.24D);
+        double turnRate = handling.steeringRate() * (0.22D + 0.78D * speedFactorForTurn)
+                * (onGround() ? 1.0D : handling.airControl());
+        float yawDelta = getYRot() - yRotO;
+        yawDelta %= 360.0F;
+        if (yawDelta > 180.0F) yawDelta -= 360.0F;
+        if (yawDelta < -180.0F) yawDelta += 360.0F;
+        double lean = 0.0D;
+        if (onGround() && turnRate > 1.0E-4D && Math.abs(yawDelta) <= turnRate * 1.75D) {
+            double travelSteering = -yawDelta / turnRate;
+            double leanSpeedFactor = Math.min(1.0D, Math.abs(forwardSpeed) / 0.42D);
+            lean = -travelSteering * 0.32D * leanSpeedFactor;
+        }
+
+        // Renderer order is pitch, then lean, then yaw. Apply the same transform
+        // to the saddle anchor so the passenger stays centered over the seat.
+        double leanCos = Math.cos(lean);
+        double leanSin = Math.sin(lean);
+        double leanedX = -pitchedY * leanSin;
+        double leanedY = pitchedY * leanCos;
+        double yawRadians = -bikeYaw;
         double yawCos = Math.cos(yawRadians);
         double yawSin = Math.sin(yawRadians);
         return position().add(
-                saddleOffset.x * yawCos + pitchedZ * yawSin,
-                pitchedY,
-                -saddleOffset.x * yawSin + pitchedZ * yawCos
+                leanedX * yawCos + pitchedZ * yawSin,
+                leanedY,
+                -leanedX * yawSin + pitchedZ * yawCos
         );
     }
 
