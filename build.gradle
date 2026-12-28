@@ -75,8 +75,19 @@ tasks.register("generateBikeSounds") {
             if (exitCode != 0) {
                 throw new GradleException("FFmpeg failed for ${cue[0]} (exit ${exitCode}): ${processOutput}")
             }
+
+            // Decode every generated OGG immediately so corrupt audio never reaches the JAR.
+            def soundFile = new File(outputDir, cue[0] + ".ogg")
+            def verifier = new ProcessBuilder(["ffmpeg", "-hide_banner", "-loglevel", "error",
+                    "-i", soundFile.absolutePath, "-f", "null", "-"])
+                    .redirectErrorStream(true).start()
+            def verificationOutput = verifier.inputStream.getText("UTF-8")
+            int verificationCode = verifier.waitFor()
+            if (verificationCode != 0 || !soundFile.isFile() || soundFile.length() < 512L) {
+                throw new GradleException("Generated sound failed validation: ${cue[0]} (${verificationCode}): ${verificationOutput}")
+            }
         }
-        println("Generated original chain, freehub, and tire-roll OGG sounds.")
+        println("Generated and decoded original chain, freehub, and tire-roll OGG sounds.")
     }
 }
 
