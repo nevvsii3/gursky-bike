@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.client.model.BikeAnimationState;
+import dev.gursky.bike.client.render.BikeEntityRenderer;
 import dev.gursky.bike.network.BikeControlPayload;
 import dev.gursky.bike.network.BikeJumpPayload;
 import dev.gursky.bike.network.BikeSpinPayload;
@@ -13,6 +14,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
@@ -57,6 +63,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         spin180 = register("key.gursky_bike.spin_180", InputConstants.KEY_R);
         spin360 = register("key.gursky_bike.spin_360", InputConstants.KEY_T);
 
+        registerBikeRenderers();
         BikeHud.register();
         ClientPlayNetworking.registerGlobalReceiver(BikeStatusPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> BikeHud.update(
@@ -72,6 +79,14 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickControls);
         GurskyBike.LOGGER.info("GURSKY_BIKE rider key mappings registered.");
+    }
+
+    private static void registerBikeRenderers() {
+        EntityRendererProvider<?> renderer = BikeEntityRenderer::new;
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
+                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("bmx")), renderer);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
+                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, GurskyBike.id("dirt_jump")), renderer);
     }
 
     private static KeyMapping register(String translationKey, int defaultKey) {
