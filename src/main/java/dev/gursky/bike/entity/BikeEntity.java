@@ -81,7 +81,12 @@ public final class BikeEntity extends Entity {
         // The saddle sits behind the entity origin in model space. Rotate that
         // local offset with the bike so the rider stays centered over the seat.
         float yawRadians = (float) Math.toRadians(-getYRot());
-        Vec3 saddleOffset = new Vec3(0.0D, 1.24D, -0.39D);
+        // Match the exact saddle coordinates in BikeModelGeometry after the
+        // renderer's wheel-radius lift and wheelbase centering transform.
+        boolean dirtJump = getType() == dev.gursky.bike.entity.BikeEntityTypes.DIRT_JUMP;
+        Vec3 saddleOffset = dirtJump
+                ? new Vec3(0.0D, 1.365D, -0.45D)
+                : new Vec3(0.0D, 1.275D, -0.39D);
         return position().add(
                 saddleOffset.x * Math.cos(yawRadians) + saddleOffset.z * Math.sin(yawRadians),
                 saddleOffset.y,
