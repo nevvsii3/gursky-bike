@@ -68,6 +68,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Feed component damage profiles into the bike renderer for frame/fork wear tint, fork deformation offset, and wheel wobble.
 - [x] Add separately shaded alloy rim rings and procedural chain runs to the wheel/drivetrain meshes.
 - [x] Add procedural chainring webbing and separate brake rotor meshes to the wheel assemblies.
+- [x] Add rear driver sprocket details and separate brake caliper geometry to the wheel assemblies.
 - [ ] Expand damage rendering with per-part scratches, dents, and more convincing geometry deformation.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
