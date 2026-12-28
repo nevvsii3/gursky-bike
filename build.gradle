@@ -211,8 +211,31 @@ tasks.named("verifyBikeAssets") {
     dependsOn("generateBikeSounds")
 }
 
+// A small dependency-free regression suite exercises the actual production
+// geometry, mesh builder, animation, and physics code without launching Minecraft.
+sourceSets {
+    verification {
+        java.srcDir "src/verification/java"
+        compileClasspath += sourceSets.main.output + sourceSets.client.output
+                + sourceSets.main.compileClasspath + sourceSets.client.compileClasspath
+        runtimeClasspath += output + sourceSets.main.runtimeClasspath + sourceSets.client.runtimeClasspath
+    }
+}
+
+tasks.named("compileVerificationJava") {
+    dependsOn("classes", "clientClasses")
+}
+
+tasks.register("verifyBikeLogic", JavaExec) {
+    group = "verification"
+    description = "Runs geometry, mesh, handling, braking, reverse, and animation regression checks."
+    dependsOn("verificationClasses")
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = "dev.gursky.bike.verification.BikeLogicChecks"
+}
+
 tasks.named("check") {
-    dependsOn("verifyBikeAssets")
+    dependsOn("verifyBikeAssets", "verifyBikeLogic")
 }
 
 tasks.withType(JavaCompile).configureEach {
