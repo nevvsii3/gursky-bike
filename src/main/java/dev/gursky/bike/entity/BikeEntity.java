@@ -17,6 +17,7 @@ import dev.gursky.bike.physics.BikeControlInput;
 import dev.gursky.bike.physics.BikeHandlingProfile;
 import dev.gursky.bike.physics.BikePhysics;
 import dev.gursky.bike.physics.BikeTrickScoring;
+import dev.gursky.bike.physics.BikeBalanceModel;
 
 /**
  * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
@@ -38,6 +39,7 @@ public final class BikeEntity extends Entity {
     private float airborneSpinDegrees;
     private int lastTrickScore;
     private int totalTrickScore;
+    private float trickBalance = 1.0F;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -137,6 +139,11 @@ public final class BikeEntity extends Entity {
         airborneSpinDegrees += Math.abs(step);
         spinTicksRemaining--;
         hasImpulse = true;
+    }
+
+    /** Current manual/wheelie balance reserve, normalized to 0..1. */
+    public float getTrickBalance() {
+        return trickBalance;
     }
 
     /** Points awarded for the most recent landing. */
@@ -241,10 +248,22 @@ public final class BikeEntity extends Entity {
             lastTrickScore = 0;
         }
 
-        // Manual and wheelie are server-driven balance poses, not client-side toggles.
-        float targetPitch = 0.0F;
+        // Manuals and wheelies consume a server-owned balance reserve.
+        // Steering acts as counter-steer; releasing the trick lets balance recover.
         double speedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
-        if (speedSquared > 0.0025D && onGround()) {
+        boolean movingOnGround = speedSquared > 0.0025D && onGround();
+        boolean holdingBalanceTrick = movingOnGround
+                && (controlInput.manual() || controlInput.wheelie());
+        trickBalance = BikeBalanceModel.tick(
+                trickBalance,
+                holdingBalanceTrick,
+                controlInput.steering(),
+                Math.sqrt(speedSquared)
+        );
+
+        boolean balanceStable = BikeBalanceModel.canHoldTrick(trickBalance);
+        float targetPitch = 0.0F;
+        if (movingOnGround && balanceStable) {
             if (controlInput.manual()) targetPitch = -MAX_TRICK_PITCH * 0.55F;
             else if (controlInput.wheelie()) targetPitch = MAX_TRICK_PITCH;
         }
