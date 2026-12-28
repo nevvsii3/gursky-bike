@@ -86,7 +86,8 @@ public record BikeAnimationState(
         BikeAnimationState current = previous == null ? REST : previous;
         float speed = finiteClamp((float) horizontalSpeed, -2.0F, 2.0F);
         float steering = finiteClamp(steeringInput, -1.0F, 1.0F);
-        float safeWheelRadius = finiteClamp(wheelRadius, 0.20F, 0.60F);
+        float safeWheelRadius = Float.isFinite(wheelRadius)
+                ? clamp(wheelRadius, 0.20F, 0.60F) : BMX_WHEEL_RADIUS;
 
         float wheelStep = speed / safeWheelRadius;
         float frontWheel = wrapAngle(current.frontWheelRotation + wheelStep);
