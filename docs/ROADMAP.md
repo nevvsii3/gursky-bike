@@ -46,7 +46,8 @@ Progress is tracked against the complete project scope, not the number of commit
 ## Stage 3 — customization and workshop
 
 - [ ] Modular bike parts and visual configurations.
-- [ ] Durability, damage, repair, and replacement.
+- [x] Initial impact-based bike condition and crash damage; broken bikes cannot be mounted.
+- [ ] Persist durability, repair, and replacement systems.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
 ## Stage 4 — multiplayer and activities
