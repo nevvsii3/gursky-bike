@@ -65,7 +65,7 @@ tasks.register("generateBikeSounds") {
              "lowpass=f=900,highpass=f=80,afade=t=out:st=0.12:d=0.28"]
         ]
         cues.each { cue ->
-            exec {
+            project.exec {
                 commandLine "ffmpeg", "-hide_banner", "-loglevel", "error",
                         "-f", "lavfi", "-i", cue[1], "-af", cue[2],
                         "-c:a", "libvorbis", "-q:a", "2",
