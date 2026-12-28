@@ -47,7 +47,7 @@ public final class BikeEntity extends Entity {
     private int lastTrickScore;
     private long lastTrickScoreGameTime = Long.MIN_VALUE;
     private int totalTrickScore;
-    private int spinComboCount;
+    private int trickComboCount;
     private long lastComboEventGameTime = Long.MIN_VALUE;
     private float trickBalance = 1.0F;
 
@@ -317,6 +317,7 @@ public final class BikeEntity extends Entity {
         boolean movingOnGround = speedSquared > 0.0025D && onGround();
         boolean holdingBalanceTrick = movingOnGround
                 && (controlInput.manual() || controlInput.wheelie());
+        boolean balanceWasStable = BikeBalanceModel.canHoldTrick(trickBalance);
         trickBalance = BikeBalanceModel.tick(
                 trickBalance,
                 holdingBalanceTrick,
@@ -326,13 +327,13 @@ public final class BikeEntity extends Entity {
 
         boolean riderPresent = !getPassengers().isEmpty();
         boolean balanceStable = BikeBalanceModel.canHoldTrick(trickBalance);
-        boolean manualActive = riderPresent && movingOnGround && balanceStable && controlInput.manual();
-        boolean wheelieActive = riderPresent && movingOnGround && balanceStable && controlInput.wheelie();
+        boolean manualActive = riderPresent && movingOnGround && controlInput.manual();
+        boolean wheelieActive = riderPresent && movingOnGround && controlInput.wheelie();
 
         if (manualActive) {
             manualHoldTicks = Math.min(120, manualHoldTicks + 1);
         } else if (wasManualActive) {
-            if (riderPresent && balanceStable) {
+            if (riderPresent && balanceWasStable && balanceStable) {
                 awardTrickScore(BikeTrickScoring.scoreBalanceHold(manualHoldTicks), gameTime);
             }
             manualHoldTicks = 0;
@@ -341,7 +342,7 @@ public final class BikeEntity extends Entity {
         if (wheelieActive) {
             wheelieHoldTicks = Math.min(120, wheelieHoldTicks + 1);
         } else if (wasWheelieActive) {
-            if (riderPresent && balanceStable) {
+            if (riderPresent && balanceWasStable && balanceStable) {
                 awardTrickScore(BikeTrickScoring.scoreBalanceHold(wheelieHoldTicks), gameTime);
             }
             wheelieHoldTicks = 0;
