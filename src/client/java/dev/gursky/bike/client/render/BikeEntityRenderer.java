@@ -107,7 +107,27 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             double signedSpeed = entity.getDeltaMovement().x * forwardX
                     + entity.getDeltaMovement().z * forwardZ;
             float spin = (float) (entity.tickCount * signedSpeed / geometry.wheelRadius());
-            animation = new BikeAnimationState(spin, spin, spin * 1.72F, 0.0F, 0.0F, 0.0F);
+
+            // Remote clients do not receive the rider's raw key state. Rebuild
+            // a presentation-only steering angle from the synchronized yaw
+            // change so other players can still see the fork turn naturally.
+            float yawDelta = entity.getYRot() - entity.yRotO;
+            yawDelta %= 360.0F;
+            if (yawDelta > 180.0F) yawDelta -= 360.0F;
+            if (yawDelta < -180.0F) yawDelta += 360.0F;
+            float travelDirection = Math.abs(signedSpeed) > 0.02D
+                    ? Math.signum((float) signedSpeed) : 0.0F;
+            float remoteSteering = clamp(
+                    (float) (-Math.toRadians(yawDelta) * travelDirection * 9.0D),
+                    -0.55F, 0.55F
+            );
+            float speedFactor = clamp((float) (Math.abs(signedSpeed) / 0.42D), 0.0F, 1.0F);
+            float remoteLean = -remoteSteering * 0.58F * speedFactor;
+            float remotePitch = (float) Math.toRadians(entity.getXRot());
+            animation = new BikeAnimationState(
+                    spin, spin, spin * 1.72F,
+                    remoteSteering, remoteLean, remotePitch
+            );
         }
 
         state.frontWheelRotation = animation.frontWheelRotation();
@@ -200,6 +220,10 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.popPose();
 
         poseStack.popPose();
+    }
+
+    private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     private static float wheelWobbleOffset(float rotation, float intensity) {
