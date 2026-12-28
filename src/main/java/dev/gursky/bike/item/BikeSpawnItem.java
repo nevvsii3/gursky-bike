@@ -37,7 +37,7 @@ public final class BikeSpawnItem extends Item {
                 ? feet.getY()
                 : feet.above().getY();
 
-        BikeEntity bike = bikeType.create(level, EntitySpawnReason.SPAWN_ITEM);
+        BikeEntity bike = bikeType.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (bike == null) {
             return InteractionResult.FAIL;
         }
