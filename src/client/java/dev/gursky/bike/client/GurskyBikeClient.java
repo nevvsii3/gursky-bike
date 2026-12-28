@@ -55,8 +55,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
         reverse = register("key.gursky_bike.reverse", InputConstants.KEY_S);
         steerLeft = register("key.gursky_bike.steer_left", InputConstants.KEY_A);
         steerRight = register("key.gursky_bike.steer_right", InputConstants.KEY_D);
-        brake = register("key.gursky_bike.brake", InputConstants.KEY_LSHIFT);
-        bunnyHop = register("key.gursky_bike.bunny_hop", InputConstants.KEY_SPACE);
+        brake = register("key.gursky_bike.brake", InputConstants.KEY_LCONTROL);
+        bunnyHop = register("key.gursky_bike.bunny_hop", InputConstants.KEY_B);
         manual = register("key.gursky_bike.manual", InputConstants.KEY_C);
         wheelie = register("key.gursky_bike.wheelie", InputConstants.KEY_V);
         spin180 = register("key.gursky_bike.spin_180", InputConstants.KEY_R);
@@ -134,8 +134,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
         double horizontalSpeed = Math.sqrt(
                 bike.getDeltaMovement().x * bike.getDeltaMovement().x
                         + bike.getDeltaMovement().z * bike.getDeltaMovement().z);
-        float animationSteering = (steerRight.isDown() ? 1.0F : 0.0F)
-                - (steerLeft.isDown() ? 1.0F : 0.0F);
+        float animationSteering = (steerLeft.isDown() ? 1.0F : 0.0F)
+                - (steerRight.isDown() ? 1.0F : 0.0F);
         previousAnimationState = animationState;
         animationState = BikeAnimationState.advance(animationState, horizontalSpeed,
                 animationSteering, manual.isDown(), wheelie.isDown(), throttle.isDown(), bike.onGround());
