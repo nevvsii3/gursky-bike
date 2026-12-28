@@ -13,7 +13,7 @@ public record BikeControlInput(float throttle, float steering, boolean braking,
         throttle = clamp(throttle);
         steering = clamp(steering);
         if (manual && wheelie) {
-            manual = false;
+            wheelie = false;
         }
     }
 
