@@ -13,16 +13,18 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Implement acceleration, braking, steering, speed clamping, and ground/air drag helpers.
 - [x] Connect the shared simulation to the bike entity.
 - [x] Pass a CI build for the rider-physics prototype (commit 0888b99).
-- [ ] Pass a CI build for the latest client controls and networking changes (pending).
+- [ ] Pass a CI build for the latest client controls and networking changes.
 - [ ] Verify a local in-game development session.
 
 ## Stage 1 — playable bike prototype
 
 - [x] Register spawn items for BMX and Dirt Jump.
 - [x] Implement server-side item-driven spawning with collision checks and survival consumption.
-- [x] Implement single-rider mounting by right-click and dismounting by right-clicking the occupied bike again.
-- [x] Register serverbound control payloads and validate that only the current sole rider can control a bike.\n- [x] Reset stale rider input after 10 server ticks without a fresh control packet.
-- [ ] Add collision response and authoritative movement snapshots.
+- [x] Implement single-rider mounting and dismounting.
+- [x] Register serverbound control payloads and validate sole-rider ownership.
+- [x] Reset stale rider input after 10 server ticks without a fresh control packet.
+- [x] Add configurable client key mappings and periodic control packet sending.
+- [ ] Add collision response and verify authoritative movement synchronization.
 - [ ] Add a first render model and basic rider presentation.
 
 ## Stage 2 — riding and tricks
