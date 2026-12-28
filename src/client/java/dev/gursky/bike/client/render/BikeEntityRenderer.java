@@ -33,11 +33,13 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeModelGeometry DIRT_JUMP = BikeModelGeometry.dirtJump();
 
     private static final BikeMeshBuilder.Mesh BMX_FRAME = BikeMeshBuilder.buildFrame(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_FRONT_END = BikeMeshBuilder.buildFrontEnd(BMX);
     private static final BikeMeshBuilder.Mesh BMX_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(BMX);
     private static final BikeMeshBuilder.Mesh BMX_FRONT_WHEEL = BikeMeshBuilder.buildWheel(BMX.frontWheel());
     private static final BikeMeshBuilder.Mesh BMX_REAR_WHEEL = BikeMeshBuilder.buildWheel(BMX.rearWheel());
 
     private static final BikeMeshBuilder.Mesh DJ_FRAME = BikeMeshBuilder.buildFrame(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_FRONT_END = BikeMeshBuilder.buildFrontEnd(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_FRONT_WHEEL = BikeMeshBuilder.buildWheel(DIRT_JUMP.frontWheel());
     private static final BikeMeshBuilder.Mesh DJ_REAR_WHEEL = BikeMeshBuilder.buildWheel(DIRT_JUMP.rearWheel());
@@ -94,6 +96,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         super.submit(state, poseStack, collector, camera);
 
         BikeMeshBuilder.Mesh frame = state.dirtJump ? DJ_FRAME : BMX_FRAME;
+        BikeMeshBuilder.Mesh frontEnd = state.dirtJump ? DJ_FRONT_END : BMX_FRONT_END;
         BikeMeshBuilder.Mesh drivetrain = state.dirtJump ? DJ_DRIVETRAIN : BMX_DRIVETRAIN;
         BikeMeshBuilder.Mesh frontWheel = state.dirtJump ? DJ_FRONT_WHEEL : BMX_FRONT_WHEEL;
         BikeMeshBuilder.Mesh rearWheel = state.dirtJump ? DJ_REAR_WHEEL : BMX_REAR_WHEEL;
@@ -105,6 +108,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.mulPose(Axis.XP.rotation(state.pitchAngle));
 
         submitMesh(frame, poseStack, collector, state.lightCoords, FRAME_COLOR);
+
+        // The fork and cockpit pivot together around the steering axis.
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.60F, 0.90F);
+        poseStack.mulPose(Axis.YP.rotation(state.steeringAngle));
+        poseStack.translate(0.0F, -0.60F, -0.90F);
+        submitMesh(frontEnd, poseStack, collector, state.lightCoords, FRAME_COLOR);
+        poseStack.popPose();
 
         // Crank arms rotate around the bottom bracket (model-space pivot).
         poseStack.pushPose();
