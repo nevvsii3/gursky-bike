@@ -32,7 +32,8 @@ Progress is tracked against the complete project scope, not the number of commit
 
 - [x] Server-validated bunny hop request with rider ownership, grounded-state check, and cooldown.
 - [x] Server-driven manual and wheelie balance poses with speed/ground gating and smoothed pitch.
-- [ ] Basic rotations, balance skill model, and trick scoring.
+- [x] Server-authoritative airborne 180/360 rotations with rider validation and cooldown.
+- [ ] Balance skill model and trick scoring.
 - [ ] Trick state machine, landing quality, and score calculation.
 - [ ] Fall and recovery loop.
 
