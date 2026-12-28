@@ -59,6 +59,11 @@ public final class BikeMeshBuilder {
         BikeModelGeometry.Tube spindle = findTube(geometry, "crank_spindle");
         Vector crankCenter = midpoint(spindle);
         // The chainring rotates with the crank; the chain and rear driver do not.
+        // A short drive-side boss joins the spindle end to the chainring plane.
+        addCylinder(triangles,
+                new BikeModelGeometry.Vec3(0.10F, crankCenter.y(), crankCenter.z()),
+                new BikeModelGeometry.Vec3(0.12F, crankCenter.y(), crankCenter.z()),
+                0.022F, 10);
         addSprocket(triangles, crankCenter, 0.115F, 0.12F);
         return new Mesh(triangles);
     }
