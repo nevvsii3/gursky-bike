@@ -242,7 +242,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         submitMesh(drivetrain, poseStack, collector, state.lightCoords, METAL_COLOR);
         poseStack.popPose();
 
-        // Wheel meshes rotate around their X-axis hubs, independently of the frame.
+        // Wheels spin around their X-axis hubs; the front assembly also follows fork steering.
         poseStack.pushPose();
         // Steer the complete front assembly around the head-tube axis first.
         // Rotating only the wheel around its own hub leaves it detached from the
