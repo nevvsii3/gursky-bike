@@ -574,6 +574,11 @@ public final class BikeEntity extends Entity {
         boolean wasGrounded = onGround();
         double landingImpact = Math.max(0.0D, -velocity.y);
         double approachSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
+
+        // Persist the newly accelerated/braked velocity before moving. Without
+        // this, move() used the local velocity for displacement but the entity
+        // kept its previous delta movement, discarding throttle acceleration.
+        setDeltaMovement(velocity);
         move(MoverType.SELF, velocity);
         tickSpinRotation();
 
