@@ -24,7 +24,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Register serverbound control payloads and validate sole-rider ownership.
 - [x] Reset stale rider input after 10 server ticks without a fresh control packet.
 - [x] Add configurable client key mappings and periodic control packet sending.
-- [ ] Add collision response and verify authoritative movement synchronization.
+- [x] Add basic collision response and keep bike physics server-authoritative.
+- [ ] Verify movement synchronization and collision behavior in a local multiplayer session.
 - [ ] Add a first render model and basic rider presentation.
 
 ## Stage 2 — riding and tricks
