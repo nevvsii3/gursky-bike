@@ -84,7 +84,7 @@ tasks.named("processResources") {
     dependsOn("generateBikeSounds")
 }
 
-tasks.named("sourcesJar") {
+tasks.matching { it.name == "sourcesJar" }.configureEach {
     dependsOn("generateBikeSounds")
 }
 
