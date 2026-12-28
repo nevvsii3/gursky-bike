@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 public final class BikePhysics {
     private static final double VERTICAL_DAMPING = 0.98D;
     private static final double GROUND_FORWARD_ROLLING = 0.985D;
-    private static final double GROUND_LATERAL_GRIP = 0.72D;
+    private static final double GROUND_LATERAL_GRIP = 0.38D;
     private static final double AIR_LATERAL_GRIP = 0.985D;
 
     private BikePhysics() {
@@ -75,7 +75,7 @@ public final class BikePhysics {
             adjusted = new Vec3(adjusted.x, 0.0D, adjusted.z);
         }
 
-        double horizontalDrag = onGround ? GROUND_FORWARD_ROLLING : profile.airDrag();
+        double horizontalDrag = onGround ? profile.groundDrag() : profile.airDrag();
         return new Vec3(
                 adjusted.x * horizontalDrag,
                 adjusted.y * VERTICAL_DAMPING,
