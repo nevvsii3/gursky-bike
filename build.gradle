@@ -39,6 +39,47 @@ processResources {
     }
 }
 
+/*
+ * Procedurally synthesize original bicycle SFX during the build. Keeping the
+ * generated OGGs under build/ avoids committing opaque binary blobs and makes
+ * the three cues reproducible. FFmpeg (with libvorbis) is required to build.
+ */
+def generatedBikeSoundsDir = layout.buildDirectory.dir("generated/bike-sounds")
+sourceSets.main.resources.srcDir(generatedBikeSoundsDir)
+
+tasks.register("generateBikeSounds") {
+    group = "build"
+    description = "Generates original chain, freehub, and tire-roll OGG sound effects."
+    def soundFiles = ["chain.ogg", "freehub.ogg", "tire_roll.ogg"]
+    outputs.files(soundFiles.collect { generatedBikeSoundsDir.map { dir -> dir.file("assets/gursky_bike/sounds/" + it) } })
+
+    doLast {
+        def outputDir = generatedBikeSoundsDir.get().dir("assets/gursky_bike/sounds").asFile
+        outputDir.mkdirs()
+        def cues = [
+            ["chain", "anoisesrc=color=pink:duration=0.28:sample_rate=22050:amplitude=0.16",
+             "highpass=f=650,lowpass=f=4200,afade=t=out:st=0.08:d=0.20"],
+            ["freehub", "anoisesrc=color=white:duration=0.25:sample_rate=22050:amplitude=0.13",
+             "highpass=f=1800,lowpass=f=7600,afade=t=out:st=0.07:d=0.18"],
+            ["tire_roll", "anoisesrc=color=brown:duration=0.40:sample_rate=22050:amplitude=0.10",
+             "lowpass=f=900,highpass=f=80,afade=t=out:st=0.12:d=0.28"]
+        ]
+        cues.each { cue ->
+            exec {
+                commandLine "ffmpeg", "-hide_banner", "-loglevel", "error",
+                        "-f", "lavfi", "-i", cue[1], "-af", cue[2],
+                        "-c:a", "libvorbis", "-q:a", "2",
+                        new File(outputDir, cue[0] + ".ogg").absolutePath, "-y"
+            }
+        }
+        println("Generated original chain, freehub, and tire-roll OGG sounds.")
+    }
+}
+
+tasks.named("processResources") {
+    dependsOn("generateBikeSounds")
+}
+
 // Fail the build when an item definition points at a missing model or a
 // mod-owned texture is absent. This catches broken inventory icons before release.
 def bikeAssetsDirectory = layout.projectDirectory.dir("src/main/resources/assets/gursky_bike")
