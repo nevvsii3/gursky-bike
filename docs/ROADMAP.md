@@ -18,8 +18,8 @@ Progress is tracked against the complete project scope, not the number of commit
 
 ## Stage 1 — playable bike prototype
 
-- [ ] Register spawn items for BMX and Dirt Jump.
-- [ ] Implement item-driven spawning and safe spawn checks.
+- [x] Register spawn items for BMX and Dirt Jump.
+- [x] Implement server-side item-driven spawning with collision checks and survival consumption.
 - [ ] Implement mounting and dismounting.
 - [ ] Add serverbound input packets with rider-ownership validation and timeout reset.
 - [ ] Add collision response and authoritative movement snapshots.
