@@ -29,7 +29,7 @@ import org.joml.Matrix4f;
  */
 public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEntityRenderer.State> {
     private static final Identifier WHITE_TEXTURE =
-            Identifier.fromNamespaceAndPath("minecraft", "textures/block/white_concrete.png");
+            Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/bike_white.png");
     private static final RenderType RENDER_TYPE = RenderTypes.entitySolid(WHITE_TEXTURE);
 
     private static final BikeModelGeometry BMX = BikeModelGeometry.bmx();
