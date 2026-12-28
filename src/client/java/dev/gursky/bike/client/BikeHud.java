@@ -89,18 +89,22 @@ public final class BikeHud {
                 bike.getDeltaMovement().x * bike.getDeltaMovement().x
                         + bike.getDeltaMovement().z * bike.getDeltaMovement().z);
         float speedKmh = (float) (horizontalSpeed * 72.0D);
+        float speedLimitKmh = bike.getType() == dev.gursky.bike.entity.BikeEntityTypes.DIRT_JUMP
+                ? 25.0F : 20.0F;
+        boolean nearSpeedLimit = speedKmh >= speedLimitKmh * 0.90F;
 
         int x = 8;
         int y = 8;
         graphics.text(client.font, TITLE, x, y, 0xFFFFFFFF, true);
         graphics.text(client.font,
-                Component.literal(String.format(java.util.Locale.ROOT, "%.1f km/h", speedKmh)),
-                x, y + 12, speedKmh >= 40.0F ? 0xFFFFD66B : 0xFF8FE3FF, true);
+                Component.literal(String.format(java.util.Locale.ROOT, "%.1f / %.0f km/h",
+                        speedKmh, speedLimitKmh)),
+                x, y + 12, nearSpeedLimit ? 0xFFFFD66B : 0xFF8FE3FF, true);
         graphics.fill(x, y + 24, x + 102, y + 29, 0xAA202020);
-        int speedWidth = Math.round(100.0F * Math.min(1.0F, speedKmh / 60.0F));
+        int speedWidth = Math.round(100.0F * Math.min(1.0F, speedKmh / speedLimitKmh));
         if (speedWidth > 0) {
             graphics.fill(x + 1, y + 25, x + 1 + speedWidth, y + 28,
-                    speedKmh >= 40.0F ? 0xFFFFB347 : 0xFF42C9A5);
+                    nearSpeedLimit ? 0xFFFFB347 : 0xFF42C9A5);
         }
 
         graphics.text(client.font, scoreText, x, y + 36, 0xFFFFFFFF, true);
