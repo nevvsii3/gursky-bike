@@ -5,16 +5,38 @@ import dev.gursky.bike.physics.BikeControlInput;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 
 /** Server-authoritative validation for incoming rider controls. */
 public final class BikeNetworking {
     private BikeNetworking() {
     }
 
+
+    /** Sends the authoritative score/balance snapshot only to the bike's rider. */
+    public static void sendStatus(BikeEntity bike) {
+        if (bike.getPassengers().size() != 1
+                || !(bike.getPassengers().get(0) instanceof ServerPlayer rider)) {
+            return;
+        }
+        ServerPlayNetworking.send(rider, new BikeStatusPayload(
+                bike.getTotalTrickScore(),
+                bike.getLastTrickScore(),
+                bike.getSpinComboCount(),
+                (float) bike.getSpinComboMultiplier(),
+                bike.getTrickBalance()
+        ));
+    }
+
     public static void initialize() {
         PayloadTypeRegistry.serverboundPlay().register(
                 BikeControlPayload.TYPE,
                 BikeControlPayload.STREAM_CODEC
+        );
+
+        PayloadTypeRegistry.clientboundPlay().register(
+                BikeStatusPayload.TYPE,
+                BikeStatusPayload.STREAM_CODEC
         );
 
         PayloadTypeRegistry.serverboundPlay().register(
