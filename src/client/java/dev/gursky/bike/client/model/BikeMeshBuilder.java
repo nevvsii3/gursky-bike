@@ -216,24 +216,9 @@ public final class BikeMeshBuilder {
             }
         }
 
-        // Hub and spokes are represented as slim cylinders; alternating sides
-        // keeps the wheel readable from either side of the bike.
-        addCylinder(output,
-                new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
-                new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
-                Math.max(wheel.width() * 0.18F, 0.012F), 10);
-
-        for (int i = 0; i < wheel.spokes(); i++) {
-            float angle = (float) (Math.PI * 2.0 * i / wheel.spokes());
-            float y = (float) Math.cos(angle) * majorRadius;
-            float z = (float) Math.sin(angle) * majorRadius;
-            float side = (i & 1) == 0 ? -halfWidth * 0.78F : halfWidth * 0.78F;
-            BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(
-                    center.x() + side, center.y(), center.z());
-            BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(
-                    center.x() + side, center.y() + y, center.z() + z);
-            addCylinder(output, hub, rim, 0.0055F, 4);
-        }
+        // Hub and spokes are intentionally omitted here. They are emitted once
+        // by buildWheelStructure() with the metallic material, avoiding duplicate
+        // geometry and preventing the tire material from tinting the spokes.
     }
     private static void addWheelStructure(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
         Vector center = vector(wheel.center());
