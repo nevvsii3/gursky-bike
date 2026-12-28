@@ -13,7 +13,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Implement acceleration, braking, steering, speed clamping, and ground/air drag helpers.
 - [x] Connect the shared simulation to the bike entity.
 - [x] Pass a CI build for the rider-physics prototype (commit 0888b99).
-- [ ] Pass a CI build for the latest networking changes (pending).
+- [ ] Pass a CI build for the latest client controls and networking changes (pending).
 - [ ] Verify a local in-game development session.
 
 ## Stage 1 — playable bike prototype
