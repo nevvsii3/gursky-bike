@@ -58,6 +58,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Add dedicated repair kits for frame, fork, wheels, brakes, and drivetrain; each restores 40 condition points and is consumed outside creative mode.
 - [x] Add five component replacement items that restore a worn frame, fork, wheel set, brake set, or drivetrain to pristine condition.
 - [x] Add deterministic pristine, worn, damaged, and critical condition bands for the bike and each replaceable component; expose stage getters for future rendering.
+- [x] Add renderer-ready per-component visual damage channels for deformation, wheel wobble, surface wear, and grime.
 - [ ] Render visible damage stages on bike models.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
