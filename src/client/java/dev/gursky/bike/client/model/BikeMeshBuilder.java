@@ -23,7 +23,8 @@ public final class BikeMeshBuilder {
         addTubes(triangles, geometry.frame());
         addTubes(triangles, geometry.fork());
         addTubes(triangles, geometry.cockpit());
-        addTubes(triangles, geometry.drivetrain());
+        triangles.addAll(buildDrivetrain(geometry).triangles());
+        triangles.addAll(buildChain(geometry).triangles());
         addTubes(triangles, geometry.seat());
         addTire(triangles, geometry.frontWheel());
         addTire(triangles, geometry.rearWheel());
