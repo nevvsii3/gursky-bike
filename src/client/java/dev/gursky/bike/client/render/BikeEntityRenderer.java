@@ -179,8 +179,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // The chain and rear driver stay fixed to the frame/hub while the crank turns.
         submitMesh(chain, poseStack, collector, state.lightCoords, 0xFF858D96);
         // Rear brake calipers are frame-mounted and must not spin with the wheel.
-        submitMesh(state.dirtJump ? DJ_REAR_CALIPER : BMX_REAR_CALIPER,
-                poseStack, collector, state.lightCoords, CALIPER_COLOR);
+        submitMesh(rearCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
 
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
@@ -190,8 +189,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         submitMesh(frontEnd, poseStack, collector, state.lightCoords, weatherColor(frameColor, state.frameWear));
         // The front caliper follows the steering fork but remains stationary relative to it.
-        submitMesh(state.dirtJump ? DJ_FRONT_CALIPER : BMX_FRONT_CALIPER,
-                poseStack, collector, state.lightCoords, CALIPER_COLOR);
+        submitMesh(frontCaliper, poseStack, collector, state.lightCoords, CALIPER_COLOR);
         poseStack.popPose();
 
         // Crank arms rotate around the bottom bracket (model-space pivot).
