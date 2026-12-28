@@ -96,13 +96,15 @@ public record BikeAnimationState(
                 ? wrapAngle(current.crankRotation + wheelStep * PEDAL_TO_WHEEL_RATIO)
                 : current.crankRotation;
 
-        // The model faces +Z, so positive Y rotation points the fork toward +X
-        // (the rider's left). Keep the visual fork aligned with A/left input.
-        float steeringTarget = steering * MAX_STEERING_ANGLE;
+        // The model faces +Z. While reversing, the same handlebar input
+        // produces the opposite yaw response, so the fork must visually turn
+        // the opposite way as well. At a standstill retain forward orientation.
+        float travelSteering = speed < -0.02F ? -steering : steering;
+        float steeringTarget = travelSteering * MAX_STEERING_ANGLE;
         float nextSteering = approach(current.steeringAngle, steeringTarget, 0.28F);
 
-        float speedFactor = clamp(speed / 0.42F, 0.0F, 1.0F);
-        float leanTarget = grounded ? -steering * MAX_LEAN_ANGLE * speedFactor : 0.0F;
+        float speedFactor = clamp(Math.abs(speed) / 0.42F, 0.0F, 1.0F);
+        float leanTarget = grounded ? -travelSteering * MAX_LEAN_ANGLE * speedFactor : 0.0F;
         float nextLean = approach(current.leanAngle, leanTarget, 0.16F);
 
         // Positive X rotation tips the +Z front wheel downward; lift the nose
