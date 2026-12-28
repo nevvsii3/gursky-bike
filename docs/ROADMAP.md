@@ -26,7 +26,8 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Add configurable client key mappings and periodic control packet sending.
 - [x] Add basic collision response and keep bike physics server-authoritative.
 - [ ] Verify movement synchronization and collision behavior in a local multiplayer session.
-- [ ] Add a first render model and basic rider presentation.
+- [x] Add the first procedural in-world BMX and Dirt Jump render models with wheel, steering, crank, lean, and trick-pitch animation.
+- [ ] Add full rider body presentation/IK and verify the models in an actual game session.
 
 ## Stage 2 — riding and tricks
 
