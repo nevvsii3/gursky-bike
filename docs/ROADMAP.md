@@ -48,7 +48,8 @@ Progress is tracked against the complete project scope, not the number of commit
 
 - [x] Define replaceable component types (frame, fork, wheels, brakes, drivetrain) and deterministic per-part wear/repair/handling calculations.
 - [x] Persist component condition on each bike and apply crash wear to individual parts.
-- [x] Apply component wear to drivetrain speed/acceleration, wheel steering, brake power, and fork/frame air control.\n- [ ] Modular bike parts and visual configurations.
+- [x] Apply component wear to drivetrain speed/acceleration, wheel steering, brake power, and fork/frame air control.\n- [x] Add stock, sport, and pro component grades with deterministic speed, acceleration, braking, steering, air-control, and durability modifiers; persist installed grades per bike.
+- [ ] Modular bike parts and visual configurations.
 - [x] Initial impact-based bike condition and crash damage; broken bikes cannot be mounted.
 - [x] Persist bike condition through entity save data; rider input and in-progress tricks remain transient.
 - [x] Add a repair kit item that restores 40 condition points (capped at 100) and is consumed outside creative mode.
