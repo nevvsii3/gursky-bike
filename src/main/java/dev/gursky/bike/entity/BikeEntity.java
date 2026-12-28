@@ -10,17 +10,19 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
+import dev.gursky.bike.physics.BikeControlInput;
 import dev.gursky.bike.physics.BikeHandlingProfile;
 import dev.gursky.bike.physics.BikePhysics;
 
 /**
  * First server-safe bike entity prototype.
  *
- * <p>This initial implementation deliberately contains only a conservative
- * ground/air motion baseline. Rider input, mounting, trick state, custom
- * collision response and presentation will be introduced in later stages.</p>
+ * <p>Rider controls are injected by the server-side input handler. This keeps
+ * the simulation independent from client rendering and prevents the entity
+ * from reading client-only player input fields.</p>
  */
 public final class BikeEntity extends Entity {
+    private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -33,18 +35,26 @@ public final class BikeEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-        // No bike-specific persistent fields yet.
+        // Transient rider input is intentionally not persisted.
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
-        // No bike-specific persistent fields yet.
+        // Transient rider input is intentionally not persisted.
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         // Damage and durability will be handled by the bike condition system.
         return false;
+    }
+
+    /**
+     * Supplies the latest validated server-side rider input.
+     * Network handlers must validate rider ownership before calling this.
+     */
+    public void updateControlInput(BikeControlInput input) {
+        this.controlInput = input == null ? BikeControlInput.NEUTRAL : input;
     }
 
     @Override
@@ -55,12 +65,26 @@ public final class BikeEntity extends Entity {
             return;
         }
 
+        BikeHandlingProfile profile = BikeHandlingProfile.BMX;
         Vec3 velocity = getDeltaMovement();
+
+        if (!getPassengers().isEmpty()) {
+            velocity = BikePhysics.applyRiderInput(
+                    velocity,
+                    getYRot(),
+                    controlInput,
+                    onGround(),
+                    profile
+            );
+        } else {
+            controlInput = BikeControlInput.NEUTRAL;
+        }
+
         move(MoverType.SELF, velocity);
         setDeltaMovement(BikePhysics.applyEnvironmentalForces(
                 getDeltaMovement(),
                 onGround(),
-                BikeHandlingProfile.BMX
+                profile
         ));
     }
 }
