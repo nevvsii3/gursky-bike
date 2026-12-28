@@ -47,7 +47,8 @@ Progress is tracked against the complete project scope, not the number of commit
 
 - [ ] Modular bike parts and visual configurations.
 - [x] Initial impact-based bike condition and crash damage; broken bikes cannot be mounted.
-- [ ] Persist durability, repair, and replacement systems.
+- [x] Persist bike condition through entity save data; rider input and in-progress tricks remain transient.
+- [ ] Repair kits, part replacement, and visual damage stages.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
 ## Stage 4 — multiplayer and activities
