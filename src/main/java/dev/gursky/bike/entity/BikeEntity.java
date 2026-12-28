@@ -604,8 +604,9 @@ public final class BikeEntity extends Entity {
                         ? Math.signum(forwardSpeed)
                         : Math.signum(controlInput.throttle());
                 if (travelDirection != 0.0D) {
-                    // Minecraft yaw grows toward the rider's left when facing +Z.
-                    // Reverse travel inverts the steering response naturally.
+                    // Minecraft yaw decreases toward +X (the rider's left) when facing +Z.
+                    // Negate the input so A/left turns the front toward +X;
+                    // reverse travel flips the response through travelDirection.
                     // Ramp steering authority with speed to avoid an abrupt snap
                     // from standstill and reduce the high-speed "shopping cart" feel.
                     double speedFactor = Math.min(1.0D, Math.sqrt(horizontalSpeedSquared) / 0.24D);
