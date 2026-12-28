@@ -15,11 +15,7 @@ import dev.gursky.bike.physics.BikeHandlingProfile;
 import dev.gursky.bike.physics.BikePhysics;
 
 /**
- * First server-safe bike entity prototype.
- *
- * <p>Rider controls are injected by the server-side input handler. This keeps
- * the simulation independent from client rendering and prevents the entity
- * from reading client-only player input fields.</p>
+ * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
  */
 public final class BikeEntity extends Entity {
     private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
@@ -57,6 +53,12 @@ public final class BikeEntity extends Entity {
         this.controlInput = input == null ? BikeControlInput.NEUTRAL : input;
     }
 
+    public BikeHandlingProfile getHandlingProfile() {
+        return getType() == BikeEntityTypes.DIRT_JUMP
+                ? BikeHandlingProfile.DIRT_JUMP
+                : BikeHandlingProfile.BMX;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -65,7 +67,7 @@ public final class BikeEntity extends Entity {
             return;
         }
 
-        BikeHandlingProfile profile = BikeHandlingProfile.BMX;
+        BikeHandlingProfile profile = getHandlingProfile();
         Vec3 velocity = getDeltaMovement();
 
         if (!getPassengers().isEmpty()) {
