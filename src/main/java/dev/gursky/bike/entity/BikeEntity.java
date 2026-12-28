@@ -138,7 +138,6 @@ public final class BikeEntity extends Entity {
         double impulse = getHandlingProfile() == BikeHandlingProfile.DIRT_JUMP ? 0.52D : 0.46D;
         Vec3 velocity = getDeltaMovement();
         setDeltaMovement(velocity.x, Math.max(velocity.y, impulse), velocity.z);
-        hasImpulse = true;
         return true;
     }
 
@@ -187,7 +186,6 @@ public final class BikeEntity extends Entity {
         remainingSpinDegrees -= step;
         airborneSpinDegrees += Math.abs(step);
         spinTicksRemaining--;
-        hasImpulse = true;
     }
 
     /** Ejects the rider after a server-detected hard landing or fast collision. */
