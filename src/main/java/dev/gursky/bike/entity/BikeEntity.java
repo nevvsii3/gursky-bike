@@ -20,6 +20,7 @@ import dev.gursky.bike.physics.BikeTrickScoring;
 import dev.gursky.bike.physics.BikeBalanceModel;
 import dev.gursky.bike.physics.BikeConditionModel;
 import dev.gursky.bike.network.BikeNetworking;
+import dev.gursky.bike.item.BikeItems;
 
 /**
  * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
@@ -95,6 +96,15 @@ public final class BikeEntity extends Entity {
     /** A bike at zero condition cannot be mounted or controlled. */
     public boolean isBroken() {
         return condition <= 0.0F;
+    }
+
+    /** Repairs the bike by one kit, capped at 100 condition. */
+    public boolean repair() {
+        if (level().isClientSide() || condition >= 100.0F) {
+            return false;
+        }
+        condition = BikeConditionModel.repair(condition);
+        return true;
     }
 
     private void applyCrashDamage(double verticalImpact, double horizontalSpeed) {
@@ -275,6 +285,22 @@ public final class BikeEntity extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (player.isSpectator()) {
             return InteractionResult.PASS;
+        }
+
+        if (player.getItemInHand(hand).is(BikeItems.REPAIR_KIT)) {
+            if (condition >= 100.0F) {
+                return InteractionResult.FAIL;
+            }
+            if (level().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!repair()) {
+                return InteractionResult.FAIL;
+            }
+            if (!player.getAbilities().instabuild) {
+                player.getItemInHand(hand).shrink(1);
+            }
+            return InteractionResult.SUCCESS;
         }
 
         if (isVehicle()) {
