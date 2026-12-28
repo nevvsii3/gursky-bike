@@ -8,6 +8,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -508,6 +509,30 @@ public final class BikeEntity extends Entity {
             if (!player.getAbilities().instabuild) {
                 player.getItemInHand(hand).shrink(1);
             }
+            return InteractionResult.SUCCESS;
+        }
+
+        // Crouch + right-click picks up a stationary, unoccupied bike.
+        // The item is delivered before removing the entity to prevent item loss/duplication.
+        if (player.isShiftKeyDown() && getPassengers().isEmpty()) {
+            Vec3 pickupVelocity = getDeltaMovement();
+            double pickupSpeedSquared = pickupVelocity.x * pickupVelocity.x
+                    + pickupVelocity.z * pickupVelocity.z;
+            if (!onGround() || pickupSpeedSquared > 0.0036D) {
+                return InteractionResult.FAIL;
+            }
+            if (level().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+
+            net.minecraft.world.item.Item bikeItem = getType() == BikeEntityTypes.DIRT_JUMP
+                    ? BikeItems.DIRT_JUMP_SPAWN
+                    : BikeItems.BMX_SPAWN;
+            ItemStack pickupStack = new ItemStack(bikeItem);
+            if (!player.getInventory().add(pickupStack)) {
+                player.drop(pickupStack, false);
+            }
+            discard();
             return InteractionResult.SUCCESS;
         }
 
