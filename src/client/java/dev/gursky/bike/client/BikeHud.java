@@ -151,6 +151,10 @@ public final class BikeHud {
         int x = right ? Math.max(4, screenWidth - 150) : 8;
         // Keep the lower anchors above the vanilla hotbar and its status area.
         int y = bottom ? Math.max(4, screenHeight - 154) : 8;
+        // A restrained translucent panel keeps the HUD readable over bright
+        // terrain without covering the center of the screen.
+        graphics.fill(x - 4, y - 4, x + 146, y + 121, 0x990B1017);
+        graphics.fill(x - 4, y - 4, x + 146, y - 2, 0xFF42C9A5);
         graphics.text(client.font, TITLE, x, y, 0xFFFFFFFF, true);
         graphics.text(client.font,
                 Component.literal(String.format(java.util.Locale.ROOT, "%s%.1f / %.0f km/h",
