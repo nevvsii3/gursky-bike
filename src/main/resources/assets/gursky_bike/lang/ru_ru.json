@@ -7,5 +7,7 @@
   "key.gursky_bike.brake": "Тормоз",
   "key.gursky_bike.bunny_hop": "Bunny hop",
   "key.gursky_bike.manual": "Manual",
-  "key.gursky_bike.wheelie": "Wheelie"
+  "key.gursky_bike.wheelie": "Wheelie",
+  "key.gursky_bike.spin_180": "Вращение 180°",
+  "key.gursky_bike.spin_360": "Вращение 360°"
 }
