@@ -131,13 +131,22 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             yawDelta %= 360.0F;
             if (yawDelta > 180.0F) yawDelta -= 360.0F;
             if (yawDelta < -180.0F) yawDelta += 360.0F;
-            // Yaw already changes sign when the bike reverses. Preserve that
-            // sign for the fork angle instead of multiplying by travel direction
-            // a second time (which made remote reverse steering look backwards).
-            float remoteSteering = clamp(
-                    (float) (-Math.toRadians(yawDelta) * 9.0D),
-                    -0.55F, 0.55F
-            );
+            // Reconstruct the normalized steering input from the server yaw
+            // delta and the same speed-dependent turn rate used by BikeEntity.
+            // This preserves the full fork angle for remote riders and mirrors
+            // correctly in reverse without relying on unavailable key states.
+            double horizontalSpeed = Math.sqrt(entity.getDeltaMovement().x * entity.getDeltaMovement().x
+                    + entity.getDeltaMovement().z * entity.getDeltaMovement().z);
+            var handling = entity.getHandlingProfile();
+            double steeringSpeedFactor = Math.min(1.0D, horizontalSpeed / 0.24D);
+            double steeringAuthority = entity.onGround() ? 1.0D : handling.airControl();
+            double turnRate = handling.steeringRate()
+                    * (0.22D + 0.78D * steeringSpeedFactor) * steeringAuthority;
+            float remoteSteering = 0.0F;
+            // A large airborne yaw delta is a spin, not a handlebar turn.
+            if (turnRate > 1.0E-4D && Math.abs(yawDelta) <= turnRate * 1.75D) {
+                remoteSteering = clamp((float) (-yawDelta / turnRate * 0.55D), -0.55F, 0.55F);
+            }
             float speedFactor = clamp((float) (Math.abs(signedSpeed) / 0.42D), 0.0F, 1.0F);
             float remoteLean = -remoteSteering * 0.58F * speedFactor;
             float interpolatedPitch = entity.xRotO
