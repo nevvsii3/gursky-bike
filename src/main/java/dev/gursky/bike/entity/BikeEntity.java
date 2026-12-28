@@ -18,6 +18,7 @@ import dev.gursky.bike.physics.BikeHandlingProfile;
 import dev.gursky.bike.physics.BikePhysics;
 import dev.gursky.bike.physics.BikeTrickScoring;
 import dev.gursky.bike.physics.BikeBalanceModel;
+import dev.gursky.bike.network.BikeNetworking;
 
 /**
  * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
@@ -319,5 +320,10 @@ public final class BikeEntity extends Entity {
                 onGround(),
                 profile
         ));
+
+        // Keep the rider HUD current without flooding the connection every tick.
+        if (!getPassengers().isEmpty() && level().getGameTime() % 5L == 0L) {
+            BikeNetworking.sendStatus(this);
+        }
     }
 }
