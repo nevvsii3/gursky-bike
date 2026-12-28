@@ -40,6 +40,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static KeyMapping wheelie;
     private static KeyMapping spin180;
     private static KeyMapping spin360;
+    private static KeyMapping hudPosition;
 
     private static int sendCooldown;
     private static boolean wasRidingBike;
@@ -63,6 +64,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         wheelie = register("key.gursky_bike.wheelie", InputConstants.KEY_V);
         spin180 = register("key.gursky_bike.spin_180", InputConstants.KEY_R);
         spin360 = register("key.gursky_bike.spin_360", InputConstants.KEY_T);
+        hudPosition = register("key.gursky_bike.hud_position", InputConstants.KEY_F7);
 
         registerBikeRenderers();
         BikeHud.register();
@@ -154,6 +156,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
             while (bunnyHop.consumeClick()) {
                 // Discard buffered presses made while not riding.
             }
+            while (hudPosition.consumeClick()) {
+                // HUD placement is only changed while riding a bike.
+            }
             if (wasRidingBike) {
                 ClientPlayNetworking.send(new BikeControlPayload(0.0F, 0.0F, false, false, false));
             }
@@ -166,6 +171,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         wasRidingBike = true;
         BikeEntity bike = (BikeEntity) client.player.getVehicle();
+        while (hudPosition.consumeClick()) {
+            BikeHud.cyclePosition();
+        }
         tickBikeAudio(client, bike);
         // Signed speed along the bike's forward axis: negative values mean reversing.
         // Minecraft yaw 0 faces +Z, so forward is (-sin(yaw), cos(yaw)).
