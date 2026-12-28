@@ -141,8 +141,8 @@ tasks.register("verifyBikeAssets") {
             checked++
         }
 
-        if (checked != 23) {
-            throw new GradleException("Expected 23 GURSKY_BIKE item definitions, found ${checked}")
+        if (checked != 25) {
+            throw new GradleException("Expected 25 GURSKY_BIKE item definitions (including legacy bike IDs), found ${checked}")
         }
 
         // Decode the actual PNGs as part of verification. A path that exists
