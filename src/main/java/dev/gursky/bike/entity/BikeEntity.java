@@ -103,7 +103,9 @@ public final class BikeEntity extends Entity {
     public void tick() {
         super.tick();
 
-        if (isNoGravity() || isPassenger()) {
+        // The server owns physics. Clients render the tracked authoritative transform
+        // and must not run a second, unsynchronized simulation.
+        if (level().isClientSide() || isNoGravity() || isPassenger()) {
             return;
         }
 
@@ -137,8 +139,18 @@ public final class BikeEntity extends Entity {
         }
 
         move(MoverType.SELF, velocity);
+
+        // Stop velocity into solid geometry instead of repeatedly pushing into it.
+        Vec3 postMoveVelocity = getDeltaMovement();
+        if (horizontalCollision) {
+            postMoveVelocity = new Vec3(0.0D, postMoveVelocity.y, 0.0D);
+        }
+        if (verticalCollision) {
+            postMoveVelocity = new Vec3(postMoveVelocity.x, 0.0D, postMoveVelocity.z);
+        }
+
         setDeltaMovement(BikePhysics.applyEnvironmentalForces(
-                getDeltaMovement(),
+                postMoveVelocity,
                 onGround(),
                 profile
         ));
