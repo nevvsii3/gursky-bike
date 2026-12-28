@@ -30,6 +30,24 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
+    /** Static chassis geometry, excluding independently animated wheels. */
+    public static Mesh buildFrame(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.frame());
+        addTubes(triangles, geometry.fork());
+        addTubes(triangles, geometry.cockpit());
+        addTubes(triangles, geometry.drivetrain());
+        addTubes(triangles, geometry.seat());
+        return new Mesh(triangles);
+    }
+
+    /** A wheel mesh in model coordinates; rotate it around its axle at center. */
+    public static Mesh buildWheel(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        addWheel(triangles, wheel);
+        return new Mesh(triangles);
+    }
+
     private static void addTubes(List<Triangle> output, List<BikeModelGeometry.Tube> tubes) {
         for (BikeModelGeometry.Tube tube : tubes) {
             addCylinder(output, tube.start(), tube.end(), tube.radius(), TUBE_SIDES);
