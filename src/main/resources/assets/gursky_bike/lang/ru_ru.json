@@ -1,4 +1,9 @@
 {
+  "item.gursky_bike.frame_repair_kit": "Ремкомплект рамы",
+  "item.gursky_bike.fork_repair_kit": "Ремкомплект вилки",
+  "item.gursky_bike.wheels_repair_kit": "Ремкомплект колёс",
+  "item.gursky_bike.brakes_repair_kit": "Ремкомплект тормозов",
+  "item.gursky_bike.drivetrain_repair_kit": "Ремкомплект трансмиссии",
   "item.gursky_bike.repair_kit": "Ремкомплект велосипеда",
   "key.category.gursky_bike.riding": "Управление велосипедом",
   "key.gursky_bike.throttle": "Разгон",
