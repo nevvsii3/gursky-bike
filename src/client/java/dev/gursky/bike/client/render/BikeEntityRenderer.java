@@ -99,9 +99,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 && net.minecraft.client.Minecraft.getInstance().player.getVehicle() == entity) {
             animation = GurskyBikeClient.getInterpolatedAnimationState(partialTicks);
         } else {
-            double speed = Math.sqrt(entity.getDeltaMovement().x * entity.getDeltaMovement().x
-                    + entity.getDeltaMovement().z * entity.getDeltaMovement().z);
-            float spin = (float) (entity.tickCount * speed / geometry.wheelRadius());
+            // Use signed velocity projected onto the bike's forward direction.
+            // This keeps unmounted/moving bikes rotating backwards when reversing.
+            double yawRadians = Math.toRadians(entity.getYRot());
+            double forwardX = -Math.sin(yawRadians);
+            double forwardZ = Math.cos(yawRadians);
+            double signedSpeed = entity.getDeltaMovement().x * forwardX
+                    + entity.getDeltaMovement().z * forwardZ;
+            float spin = (float) (entity.tickCount * signedSpeed / geometry.wheelRadius());
             animation = new BikeAnimationState(spin, spin, spin * 1.72F, 0.0F, 0.0F, 0.0F);
         }
 
