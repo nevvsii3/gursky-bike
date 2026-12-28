@@ -26,7 +26,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static KeyMapping steerLeft;
     private static KeyMapping steerRight;
     private static KeyMapping brake;
-    private static KeyMapping bunnyHop;\n    private static KeyMapping manual;\n    private static KeyMapping wheelie;
+    private static KeyMapping bunnyHop;
+    private static KeyMapping manual;
+    private static KeyMapping wheelie;
 
     private static int sendCooldown;
     private static boolean wasRidingBike;
@@ -38,7 +40,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         steerLeft = register("key.gursky_bike.steer_left", InputConstants.KEY_A);
         steerRight = register("key.gursky_bike.steer_right", InputConstants.KEY_D);
         brake = register("key.gursky_bike.brake", InputConstants.KEY_LSHIFT);
-        bunnyHop = register("key.gursky_bike.bunny_hop", InputConstants.KEY_SPACE);\n        manual = register("key.gursky_bike.manual", InputConstants.KEY_C);\n        wheelie = register("key.gursky_bike.wheelie", InputConstants.KEY_V);
+        bunnyHop = register("key.gursky_bike.bunny_hop", InputConstants.KEY_SPACE);
+        manual = register("key.gursky_bike.manual", InputConstants.KEY_C);
+        wheelie = register("key.gursky_bike.wheelie", InputConstants.KEY_V);
 
         ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickControls);
         GurskyBike.LOGGER.info("GURSKY_BIKE rider key mappings registered.");
