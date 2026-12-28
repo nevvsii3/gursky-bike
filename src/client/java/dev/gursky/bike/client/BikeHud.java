@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /** Compact rider HUD driven by server-authoritative bike status snapshots. */
@@ -54,19 +55,19 @@ public final class BikeHud {
 
         int x = 8;
         int y = 8;
-        graphics.text(client.font, "GURSKY BIKE", x, y, 0xFFFFFFFF, true);
-        graphics.text(client.font, "SCORE  " + totalScore, x, y + 12, 0xFFFFFFFF, true);
+        graphics.text(client.font, Component.translatable("hud.gursky_bike.title"), x, y, 0xFFFFFFFF, true);
+        graphics.text(client.font, Component.translatable("hud.gursky_bike.score", totalScore), x, y + 12, 0xFFFFFFFF, true);
         if (lastScore > 0) {
-            graphics.text(client.font, "+" + lastScore + "  LANDED", x, y + 24, 0xFF80FF80, true);
+            graphics.text(client.font, Component.translatable("hud.gursky_bike.landed", lastScore), x, y + 24, 0xFF80FF80, true);
         }
         if (comboCount > 0) {
             graphics.text(client.font,
-                    "COMBO x" + String.format(java.util.Locale.ROOT, "%.2f", comboMultiplier)
-                            + "  (" + comboCount + ")",
+                    Component.translatable("hud.gursky_bike.combo",
+                            String.format(java.util.Locale.ROOT, "%.2f", comboMultiplier), comboCount),
                     x, y + 36, 0xFFFFD66B, true);
         }
         int percent = Math.round(balance * 100.0F);
-        graphics.text(client.font, "BALANCE  " + percent + "%", x, y + 48,
+        graphics.text(client.font, Component.translatable("hud.gursky_bike.balance", percent), x, y + 48,
                 percent > 25 ? 0xFF8FE3FF : 0xFFFF7777, true);
         graphics.fill(x, y + 60, x + 102, y + 65, 0xAA202020);
         int fillWidth = Math.round(100.0F * balance);
