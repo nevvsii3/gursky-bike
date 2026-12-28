@@ -47,3 +47,6 @@ The Gradle wrapper is not included in this initial scaffold yet.
 - Keep common code safe for dedicated servers; client rendering and input stay client-side.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+
+
+The BMX and Dirt Jump spawn items use separate, variant-specific inventory icons.
