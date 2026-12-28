@@ -91,6 +91,12 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         state.yaw = entity.getYRot();
         state.wheelbase = geometry.wheelbase();
         state.wheelRadius = geometry.wheelRadius();
+        BikeModelGeometry.Tube headTube = findTube(geometry, "head_tube");
+        BikeModelGeometry.Tube crankSpindle = findTube(geometry, "crank_spindle");
+        state.steeringPivotY = midpointY(headTube);
+        state.steeringPivotZ = midpointZ(headTube) - geometry.wheelbase() * 0.5F;
+        state.crankPivotY = midpointY(crankSpindle);
+        state.crankPivotZ = midpointZ(crankSpindle) - geometry.wheelbase() * 0.5F;
         state.frontWheelZ = geometry.frontWheel().center().z() - geometry.wheelbase() * 0.5F;
         state.rearWheelZ = geometry.rearWheel().center().z() - geometry.wheelbase() * 0.5F;
         state.frontWheelY = geometry.frontWheel().center().y();
@@ -183,9 +189,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.60F, 0.90F);
+        poseStack.translate(0.0F, state.steeringPivotY, state.steeringPivotZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
-        poseStack.translate(0.0F, -0.60F, -0.90F);
+        poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         submitMesh(frontEnd, poseStack, collector, state.lightCoords, weatherColor(frameColor, state.frameWear));
         // The front caliper follows the steering fork but remains stationary relative to it.
@@ -194,9 +200,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         // Crank arms rotate around the bottom bracket (model-space pivot).
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.30F, 0.34F);
+        poseStack.translate(0.0F, state.crankPivotY, state.crankPivotZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.crankRotation)));
-        poseStack.translate(0.0F, -0.30F, -0.34F);
+        poseStack.translate(0.0F, -state.crankPivotY, -state.crankPivotZ);
         submitMesh(drivetrain, poseStack, collector, state.lightCoords, METAL_COLOR);
         poseStack.popPose();
 
@@ -229,6 +235,24 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.popPose();
 
         poseStack.popPose();
+    }
+
+    private static BikeModelGeometry.Tube findTube(BikeModelGeometry geometry, String partId) {
+        for (BikeModelGeometry.Tube tube : geometry.frame()) {
+            if (tube.partId().equals(partId)) return tube;
+        }
+        for (BikeModelGeometry.Tube tube : geometry.drivetrain()) {
+            if (tube.partId().equals(partId)) return tube;
+        }
+        throw new IllegalArgumentException("Bike geometry is missing part: " + partId);
+    }
+
+    private static float midpointY(BikeModelGeometry.Tube tube) {
+        return (tube.start().y() + tube.end().y()) * 0.5F;
+    }
+
+    private static float midpointZ(BikeModelGeometry.Tube tube) {
+        return (tube.start().z() + tube.end().z()) * 0.5F;
     }
 
     private static float clamp(float value, float min, float max) {
@@ -292,6 +316,10 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         private float yaw;
         private float wheelbase;
         private float wheelRadius;
+        private float steeringPivotY;
+        private float steeringPivotZ;
+        private float crankPivotY;
+        private float crankPivotZ;
         private float frontWheelZ;
         private float rearWheelZ;
         private float frontWheelY;
