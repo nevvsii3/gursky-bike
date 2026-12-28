@@ -41,7 +41,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Include bunny hops, Manual, Wheelie, and 180/360 spins in one server-authoritative combo scoring chain.
 - [ ] Expand HUD customization and presentation.
 - [ ] Advanced trick state machine, landing quality, and score tuning.
-- [ ] Fall and recovery loop.
+- [x] Initial server-authoritative fall loop: hard landings and fast horizontal collisions eject the rider, apply a fall impulse, reset the active trick combo, and temporarily block remounting.
 
 ## Stage 3 — customization and workshop
 
