@@ -506,7 +506,11 @@ public final class BikeEntity extends Entity {
             return InteractionResult.SUCCESS;
         }
 
-        return player.startRiding(this) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        // This is a custom non-living vehicle. Force the mount handshake so
+        // vanilla's generic collision/capacity checks do not reject the rider.
+        return player.startRiding(this, true, true)
+                ? InteractionResult.SUCCESS
+                : InteractionResult.FAIL;
     }
 
     @Override
