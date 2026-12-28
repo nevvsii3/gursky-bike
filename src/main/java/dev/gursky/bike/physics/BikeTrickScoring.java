@@ -5,6 +5,22 @@ public final class BikeTrickScoring {
     private BikeTrickScoring() {
     }
 
+    /** Combo multiplier: +0.25 per consecutive clean spin, capped at 3x. */
+    public static double comboMultiplier(int comboCount) {
+        if (comboCount <= 1) {
+            return 1.0D;
+        }
+        return Math.min(3.0D, 1.0D + (comboCount - 1) * 0.25D);
+    }
+
+    /** Applies a validated combo multiplier without allowing negative scores. */
+    public static int applyComboMultiplier(int baseScore, int comboCount) {
+        if (baseScore <= 0) {
+            return 0;
+        }
+        return (int) Math.round(baseScore * comboMultiplier(comboCount));
+    }
+
     /**
      * Scores a completed spin when the bike lands.
      *
