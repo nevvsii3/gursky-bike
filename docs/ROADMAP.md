@@ -40,6 +40,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Initial rider HUD for server-synchronized score, spin combo, and balance reserve.
 - [x] Include bunny hops, Manual, Wheelie, and 180/360 spins in one server-authoritative combo scoring chain.
 - [x] Show overall bike and average component condition in the rider HUD.
+- [x] Add a live horizontal-speed readout and 0–60 km/h HUD meter alongside score, combo, balance, and condition.
 - [ ] Expand HUD customization and presentation.
 - [ ] Advanced trick state machine, landing quality, and score tuning.
 - [x] Initial server-authoritative fall loop: hard landings and fast horizontal collisions eject the rider, apply a fall impulse, reset the active trick combo, and temporarily block remounting.
