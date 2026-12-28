@@ -252,6 +252,13 @@ public final class BikeEntity extends Entity {
         move(MoverType.SELF, velocity);
         tickSpinRotation();
 
+        long gameTime = level().getGameTime();
+        if (lastComboLandingGameTime != Long.MIN_VALUE
+                && gameTime - lastComboLandingGameTime > COMBO_WINDOW_TICKS) {
+            spinComboCount = 0;
+            lastComboLandingGameTime = Long.MIN_VALUE;
+        }
+
         if (!wasGrounded && onGround()) {
             int baseScore = BikeTrickScoring.scoreSpinLanding(airborneSpinDegrees, landingImpact);
             long now = level().getGameTime();
