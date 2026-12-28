@@ -215,6 +215,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(0.0F, state.steeringPivotY, state.steeringPivotZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
         poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
+        poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         poseStack.translate(wheelWobbleOffset(state.frontWheelRotation, state.wheelWobble),
                 state.frontWheelY, state.frontWheelZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.frontWheelRotation)));
