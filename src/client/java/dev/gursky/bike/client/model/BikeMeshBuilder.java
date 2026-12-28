@@ -11,9 +11,9 @@ import java.util.List;
  * active render pipeline without putting rendering classes in common code.
  */
 public final class BikeMeshBuilder {
-    private static final int TUBE_SIDES = 6;
-    private static final int TIRE_SEGMENTS = 20;
-    private static final int TIRE_CROSS_SECTION = 6;
+    private static final int TUBE_SIDES = 10;
+    private static final int TIRE_SEGMENTS = 32;
+    private static final int TIRE_CROSS_SECTION = 10;
 
     private BikeMeshBuilder() {
     }
@@ -198,7 +198,7 @@ public final class BikeMeshBuilder {
     private static void addTire(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
         Vector center = vector(wheel.center());
         float majorRadius = wheel.radius() * 0.88F;
-        float minorRadius = Math.max(wheel.radius() * 0.12F, wheel.width() * 0.42F);
+        float minorRadius = Math.max(wheel.radius() * 0.16F, wheel.width() * 0.58F);
         float halfWidth = wheel.width() * 0.5F;
 
         // A rounded tire cross-section around the wheel's axle (the X axis).
@@ -236,7 +236,7 @@ public final class BikeMeshBuilder {
             float side = (i & 1) == 0 ? -halfWidth * 0.78F : halfWidth * 0.78F;
             BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(center.x() + side, center.y(), center.z());
             BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(center.x() + side, center.y() + y, center.z() + z);
-            addCylinder(output, hub, rim, 0.0032F, 4);
+            addCylinder(output, hub, rim, 0.0048F, 6);
         }
     }
 
