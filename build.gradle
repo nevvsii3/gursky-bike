@@ -84,6 +84,10 @@ tasks.named("processResources") {
     dependsOn("generateBikeSounds")
 }
 
+tasks.named("sourcesJar") {
+    dependsOn("generateBikeSounds")
+}
+
 // Fail the build when an item definition points at a missing model or a
 // mod-owned texture is absent. This catches broken inventory icons before release.
 def bikeAssetsDirectory = layout.projectDirectory.dir("src/main/resources/assets/gursky_bike")
