@@ -113,7 +113,17 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         BikeAnimationState animation = BikeAnimationState.REST;
         if (net.minecraft.client.Minecraft.getInstance().player != null
                 && net.minecraft.client.Minecraft.getInstance().player.getVehicle() == entity) {
-            animation = GurskyBikeClient.getInterpolatedAnimationState(partialTicks);
+            BikeAnimationState localAnimation = GurskyBikeClient.getInterpolatedAnimationState(partialTicks);
+            // Pitch is server-authoritative because it also moves the passenger
+            // anchor. Render that same interpolated pitch so the chassis and
+            // seated rider never use two different manual/wheelie angles.
+            float interpolatedPitch = entity.xRotO
+                    + (entity.getXRot() - entity.xRotO) * renderAlpha;
+            animation = new BikeAnimationState(
+                    localAnimation.frontWheelRotation(), localAnimation.rearWheelRotation(),
+                    localAnimation.crankRotation(), localAnimation.steeringAngle(),
+                    localAnimation.leanAngle(), (float) Math.toRadians(interpolatedPitch)
+            );
         } else {
             // Use signed velocity projected onto the bike's forward direction.
             // This keeps unmounted/moving bikes rotating backwards when reversing.
