@@ -142,7 +142,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         while (bunnyHop.consumeClick()) {
             ClientPlayNetworking.send(new BikeJumpPayload());
         }
-        int spinDirection = steerLeft.isDown() && !steerRight.isDown() ? 1 : -1;
+        int spinDirection = steerLeft.isDown() && !steerRight.isDown() ? -1 : 1;
         while (spin180.consumeClick()) {
             ClientPlayNetworking.send(new BikeSpinPayload(180, spinDirection));
         }
