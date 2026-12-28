@@ -36,8 +36,14 @@ public final class BikeMeshBuilder {
         addTubes(triangles, geometry.frame());
         addTubes(triangles, geometry.fork());
         addTubes(triangles, geometry.cockpit());
-        addTubes(triangles, geometry.drivetrain());
         addTubes(triangles, geometry.seat());
+        return new Mesh(triangles);
+    }
+
+    /** Independently animated crank arms and spindle. */
+    public static Mesh buildDrivetrain(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.drivetrain());
         return new Mesh(triangles);
     }
 
