@@ -20,6 +20,7 @@ import dev.gursky.bike.physics.BikeTrickScoring;
 import dev.gursky.bike.physics.BikeBalanceModel;
 import dev.gursky.bike.physics.BikeConditionModel;
 import dev.gursky.bike.physics.BikePart;
+import dev.gursky.bike.physics.BikeDamageStage;
 import dev.gursky.bike.physics.BikePartConditionModel;
 import dev.gursky.bike.physics.BikePartTier;
 import dev.gursky.bike.physics.BikeBuildModel;
@@ -116,6 +117,16 @@ public final class BikeEntity extends Entity {
     /** A bike at zero condition cannot be mounted or controlled. */
     public boolean isBroken() {
         return condition <= 0.0F;
+    }
+
+    /** Discrete overall damage band, derived from the current bike condition. */
+    public BikeDamageStage getDamageStage() {
+        return BikeDamageStage.fromCondition(condition);
+    }
+
+    /** Discrete damage band for one replaceable component. */
+    public BikeDamageStage getPartDamageStage(BikePart part) {
+        return BikeDamageStage.fromCondition(getPartCondition(part));
     }
 
     /** Repairs the bike by one kit, capped at 100 condition. */
