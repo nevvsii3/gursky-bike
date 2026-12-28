@@ -177,6 +177,19 @@ public final class BikeEntity extends Entity {
         return true;
     }
 
+    /** Replaces one worn component with a pristine part on the server. */
+    public boolean replacePart(BikePart part) {
+        if (level().isClientSide() || part == null) {
+            return false;
+        }
+        float current = getPartCondition(part);
+        if (current >= part.maximumCondition()) {
+            return false;
+        }
+        partConditions.put(part, part.maximumCondition());
+        return true;
+    }
+
     /** Repairs one component by the supplied amount without exceeding its maximum. */
     public boolean repairPart(BikePart part, float amount) {
         if (level().isClientSide() || part == null || !Float.isFinite(amount) || amount <= 0.0F) {
