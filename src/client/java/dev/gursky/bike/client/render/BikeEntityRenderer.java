@@ -208,20 +208,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                        net.minecraft.client.renderer.state.level.CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
 
-        BikeMeshBuilder.Mesh frame = state.dirtJump ? DJ_FRAME : BMX_FRAME;
-        BikeMeshBuilder.Mesh frontEnd = state.dirtJump ? DJ_FRONT_END : BMX_FRONT_END;
         BikeMeshBuilder.Mesh drivetrain = state.dirtJump ? DJ_DRIVETRAIN : BMX_DRIVETRAIN;
-        BikeMeshBuilder.Mesh chain = state.dirtJump ? DJ_CHAIN : BMX_CHAIN;
-        BikeMeshBuilder.Mesh frontWheel = state.dirtJump ? DJ_FRONT_WHEEL : BMX_FRONT_WHEEL;
-        BikeMeshBuilder.Mesh rearWheel = state.dirtJump ? DJ_REAR_WHEEL : BMX_REAR_WHEEL;
-        BikeMeshBuilder.Mesh frontSpokes = state.dirtJump ? DJ_FRONT_SPOKES : BMX_FRONT_SPOKES;
-        BikeMeshBuilder.Mesh rearSpokes = state.dirtJump ? DJ_REAR_SPOKES : BMX_REAR_SPOKES;
-        BikeMeshBuilder.Mesh frontRim = state.dirtJump ? DJ_FRONT_RIM : BMX_FRONT_RIM;
-        BikeMeshBuilder.Mesh rearRim = state.dirtJump ? DJ_REAR_RIM : BMX_REAR_RIM;
-        BikeMeshBuilder.Mesh frontRotor = state.dirtJump ? DJ_FRONT_ROTOR : BMX_FRONT_ROTOR;
-        BikeMeshBuilder.Mesh rearRotor = state.dirtJump ? DJ_REAR_ROTOR : BMX_REAR_ROTOR;
-        BikeMeshBuilder.Mesh frontCaliper = state.dirtJump ? DJ_FRONT_CALIPER : BMX_FRONT_CALIPER;
-        BikeMeshBuilder.Mesh rearCaliper = state.dirtJump ? DJ_REAR_CALIPER : BMX_REAR_CALIPER;
         int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
 
         poseStack.pushPose();
