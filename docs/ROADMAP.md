@@ -30,7 +30,8 @@ Progress is tracked against the complete project scope, not the number of commit
 
 ## Stage 2 — riding and tricks
 
-- [ ] Bunny hop, manual, wheelie, and basic rotations.
+- [x] Server-validated bunny hop request with rider ownership, grounded-state check, and cooldown.
+- [ ] Manual, wheelie, and basic rotations.
 - [ ] Trick state machine, landing quality, and score calculation.
 - [ ] Fall and recovery loop.
 
