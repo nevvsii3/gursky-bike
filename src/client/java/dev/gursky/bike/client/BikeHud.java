@@ -16,6 +16,10 @@ public final class BikeHud {
     private static int comboCount;
     private static float comboMultiplier = 1.0F;
     private static float balance = 1.0F;
+    private static Component scoreText = Component.translatable("hud.gursky_bike.score", 0);
+    private static Component lastScoreText;
+    private static Component comboText;
+    private static Component balanceText = Component.translatable("hud.gursky_bike.balance", 100);
 
     private BikeHud() {
     }
@@ -37,6 +41,15 @@ public final class BikeHud {
                 ? Math.max(1.0F, Math.min(3.0F, newComboMultiplier)) : 1.0F;
         balance = Float.isFinite(newBalance)
                 ? Math.max(0.0F, Math.min(1.0F, newBalance)) : 0.0F;
+        scoreText = Component.translatable("hud.gursky_bike.score", totalScore);
+        lastScoreText = lastScore > 0
+                ? Component.translatable("hud.gursky_bike.landed", lastScore) : null;
+        comboText = comboCount > 0
+                ? Component.translatable("hud.gursky_bike.combo",
+                        String.format(java.util.Locale.ROOT, "%.2f", comboMultiplier), comboCount)
+                : null;
+        balanceText = Component.translatable("hud.gursky_bike.balance",
+                Math.round(balance * 100.0F));
     }
 
     public static void reset() {
@@ -45,6 +58,10 @@ public final class BikeHud {
         comboCount = 0;
         comboMultiplier = 1.0F;
         balance = 1.0F;
+        scoreText = Component.translatable("hud.gursky_bike.score", 0);
+        lastScoreText = null;
+        comboText = null;
+        balanceText = Component.translatable("hud.gursky_bike.balance", 100);
     }
 
     private static void render(GuiGraphicsExtractor graphics) {
@@ -56,18 +73,15 @@ public final class BikeHud {
         int x = 8;
         int y = 8;
         graphics.text(client.font, Component.translatable("hud.gursky_bike.title"), x, y, 0xFFFFFFFF, true);
-        graphics.text(client.font, Component.translatable("hud.gursky_bike.score", totalScore), x, y + 12, 0xFFFFFFFF, true);
-        if (lastScore > 0) {
-            graphics.text(client.font, Component.translatable("hud.gursky_bike.landed", lastScore), x, y + 24, 0xFF80FF80, true);
+        graphics.text(client.font, scoreText, x, y + 12, 0xFFFFFFFF, true);
+        if (lastScoreText != null) {
+            graphics.text(client.font, lastScoreText, x, y + 24, 0xFF80FF80, true);
         }
-        if (comboCount > 0) {
-            graphics.text(client.font,
-                    Component.translatable("hud.gursky_bike.combo",
-                            String.format(java.util.Locale.ROOT, "%.2f", comboMultiplier), comboCount),
-                    x, y + 36, 0xFFFFD66B, true);
+        if (comboText != null) {
+            graphics.text(client.font, comboText, x, y + 36, 0xFFFFD66B, true);
         }
         int percent = Math.round(balance * 100.0F);
-        graphics.text(client.font, Component.translatable("hud.gursky_bike.balance", percent), x, y + 48,
+        graphics.text(client.font, balanceText, x, y + 48,
                 percent > 25 ? 0xFF8FE3FF : 0xFFFF7777, true);
         graphics.fill(x, y + 60, x + 102, y + 65, 0xAA202020);
         int fillWidth = Math.round(100.0F * balance);
