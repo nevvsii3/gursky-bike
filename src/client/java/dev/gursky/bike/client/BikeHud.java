@@ -149,7 +149,8 @@ public final class BikeHud {
         boolean right = (position & 1) != 0;
         boolean bottom = (position & 2) != 0;
         int x = right ? Math.max(4, screenWidth - 150) : 8;
-        int y = bottom ? Math.max(4, screenHeight - 126) : 8;
+        // Keep the lower anchors above the vanilla hotbar and its status area.
+        int y = bottom ? Math.max(4, screenHeight - 154) : 8;
         graphics.text(client.font, TITLE, x, y, 0xFFFFFFFF, true);
         graphics.text(client.font,
                 Component.literal(String.format(java.util.Locale.ROOT, "%s%.1f / %.0f km/h",
