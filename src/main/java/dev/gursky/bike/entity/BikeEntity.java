@@ -87,8 +87,8 @@ public final class BikeEntity extends Entity {
         // renderer's wheel-radius lift and wheelbase centering transform.
         boolean dirtJump = getType() == dev.gursky.bike.entity.BikeEntityTypes.DIRT_JUMP;
         Vec3 saddleOffset = dirtJump
-                ? new Vec3(0.0D, 1.365D, -0.45D)
-                : new Vec3(0.0D, 1.275D, -0.39D);
+                ? new Vec3(0.0D, 1.365D, -0.495D)
+                : new Vec3(0.0D, 1.275D, -0.43D);
         return position().add(
                 saddleOffset.x * Math.cos(yawRadians) + saddleOffset.z * Math.sin(yawRadians),
                 saddleOffset.y,
