@@ -5,6 +5,7 @@ import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.network.BikeControlPayload;
 import dev.gursky.bike.network.BikeJumpPayload;
+import dev.gursky.bike.network.BikeSpinPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -29,6 +30,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static KeyMapping bunnyHop;
     private static KeyMapping manual;
     private static KeyMapping wheelie;
+    private static KeyMapping spin180;
+    private static KeyMapping spin360;
 
     private static int sendCooldown;
     private static boolean wasRidingBike;
@@ -43,6 +46,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
         bunnyHop = register("key.gursky_bike.bunny_hop", InputConstants.KEY_SPACE);
         manual = register("key.gursky_bike.manual", InputConstants.KEY_C);
         wheelie = register("key.gursky_bike.wheelie", InputConstants.KEY_V);
+        spin180 = register("key.gursky_bike.spin_180", InputConstants.KEY_R);
+        spin360 = register("key.gursky_bike.spin_360", InputConstants.KEY_T);
 
         ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickControls);
         GurskyBike.LOGGER.info("GURSKY_BIKE rider key mappings registered.");
@@ -80,6 +85,13 @@ public final class GurskyBikeClient implements ClientModInitializer {
         wasRidingBike = true;
         while (bunnyHop.consumeClick()) {
             ClientPlayNetworking.send(new BikeJumpPayload());
+        }
+        int spinDirection = steerLeft.isDown() && !steerRight.isDown() ? -1 : 1;
+        while (spin180.consumeClick()) {
+            ClientPlayNetworking.send(new BikeSpinPayload(180, spinDirection));
+        }
+        while (spin360.consumeClick()) {
+            ClientPlayNetworking.send(new BikeSpinPayload(360, spinDirection));
         }
         if (sendCooldown-- > 0) {
             return;
