@@ -2,7 +2,7 @@
 
 ## Default key mappings
 
-All eight mappings can be changed in Options → Controls → GURSKY_BIKE.
+All ten mappings can be changed in Options → Controls → GURSKY_BIKE.
 
 | Action | Default |
 |---|---|
