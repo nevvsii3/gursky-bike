@@ -66,7 +66,9 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Connect wheel, crank, steering, lean, and Manual/Wheelie pitch animation channels to the entity renderer.
 - [ ] Verify renderer compilation and in-game orientation, lighting, and animation; add partial-tick interpolation.
 - [x] Feed component damage profiles into the bike renderer for frame/fork wear tint, fork deformation offset, and wheel wobble.
-- [x] Add separately shaded alloy rim rings and procedural chain runs to the wheel/drivetrain meshes.\n- [ ] Expand damage rendering with per-part scratches, dents, brake detail, and more convincing geometry deformation.
+- [x] Add separately shaded alloy rim rings and procedural chain runs to the wheel/drivetrain meshes.
+- [x] Add procedural chainring webbing and separate brake rotor meshes to the wheel assemblies.
+- [ ] Expand damage rendering with per-part scratches, dents, and more convincing geometry deformation.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
 ## Stage 4 — multiplayer and activities
