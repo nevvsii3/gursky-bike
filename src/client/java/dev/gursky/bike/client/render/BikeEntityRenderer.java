@@ -88,7 +88,15 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         boolean dirtJump = entity.getType() == BikeEntityTypes.DIRT_JUMP;
         BikeModelGeometry geometry = dirtJump ? DIRT_JUMP : BMX;
         state.dirtJump = dirtJump;
-        state.yaw = entity.getYRot();
+        // Entity tracking updates arrive in discrete server ticks. Interpolate
+        // yaw here instead of rendering the newest raw angle, otherwise turns
+        // visibly snap even while position interpolation is active.
+        float yawDeltaForRender = entity.getYRot() - entity.yRotO;
+        yawDeltaForRender %= 360.0F;
+        if (yawDeltaForRender > 180.0F) yawDeltaForRender -= 360.0F;
+        if (yawDeltaForRender < -180.0F) yawDeltaForRender += 360.0F;
+        float renderAlpha = clamp(partialTicks, 0.0F, 1.0F);
+        state.yaw = entity.yRotO + yawDeltaForRender * renderAlpha;
         state.wheelbase = geometry.wheelbase();
         state.wheelRadius = geometry.wheelRadius();
         BikeModelGeometry.Tube headTube = findTube(geometry, "head_tube");
@@ -132,7 +140,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             );
             float speedFactor = clamp((float) (Math.abs(signedSpeed) / 0.42D), 0.0F, 1.0F);
             float remoteLean = -remoteSteering * 0.58F * speedFactor;
-            float remotePitch = (float) Math.toRadians(entity.getXRot());
+            float interpolatedPitch = entity.xRotO
+                    + (entity.getXRot() - entity.xRotO) * renderAlpha;
+            float remotePitch = (float) Math.toRadians(interpolatedPitch);
             animation = new BikeAnimationState(
                     spin, spin, spin * 1.72F,
                     remoteSteering, remoteLean, remotePitch
