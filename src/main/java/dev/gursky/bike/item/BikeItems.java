@@ -20,6 +20,9 @@ import dev.gursky.bike.physics.BikePartTier;
 public final class BikeItems {
     public static final Item BMX_SPAWN = register("bmx", BikeEntityTypes.BMX);
     public static final Item DIRT_JUMP_SPAWN = register("dirt_jump", BikeEntityTypes.DIRT_JUMP);
+    // Keep the short IDs supported for older /give commands and existing worlds.
+    public static final Item BMX_SPAWN_LEGACY = registerAlias("bmx", BikeEntityTypes.BMX);
+    public static final Item DIRT_JUMP_SPAWN_LEGACY = registerAlias("dirt_jump", BikeEntityTypes.DIRT_JUMP);
     public static final Item REPAIR_KIT = registerSimple("repair_kit");
     public static final Item FRAME_REPAIR_KIT = registerSimple("frame_repair_kit");
     public static final Item FORK_REPAIR_KIT = registerSimple("fork_repair_kit");
@@ -51,8 +54,21 @@ public final class BikeItems {
             String path,
             net.minecraft.world.entity.EntityType<dev.gursky.bike.entity.BikeEntity> entityType
     ) {
-        var id = GurskyBike.id(path + "_bike");
-        var key = ResourceKey.create(Registries.ITEM, id);
+        return registerSpawnItem(path + "_bike", entityType);
+    }
+
+    private static Item registerAlias(
+            String path,
+            net.minecraft.world.entity.EntityType<dev.gursky.bike.entity.BikeEntity> entityType
+    ) {
+        return registerSpawnItem(path, entityType);
+    }
+
+    private static Item registerSpawnItem(
+            String id,
+            net.minecraft.world.entity.EntityType<dev.gursky.bike.entity.BikeEntity> entityType
+    ) {
+        var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(id));
         Item item = new BikeSpawnItem(new Item.Properties().setId(key).stacksTo(1), entityType);
         return Registry.register(BuiltInRegistries.ITEM, key, item);
     }
@@ -138,6 +154,6 @@ public final class BikeItems {
                 .build();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, workshopTabKey, workshopTab);
 
-        GurskyBike.LOGGER.info("Registered GURSKY_BIKE bikes and workshop creative tabs (23 items).");
+        GurskyBike.LOGGER.info("Registered GURSKY_BIKE bikes, workshop items, and legacy spawn aliases.");
     }
 }
