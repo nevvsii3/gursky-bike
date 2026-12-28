@@ -78,6 +78,13 @@ public final class BikeEntity extends Entity {
         }
     }
 
+    @Override
+    protected void setRot(float yRot, float xRot) {
+        super.setRot(yRot, xRot);
+        // Rebuild the yaw-aware footprint whenever the steering angle changes.
+        reapplyPosition();
+    }
+
     /**
      * Use a narrow, yaw-aware collision box instead of a 1.65-block square.
      * The old square box was far wider than the actual bicycle and pushed the
