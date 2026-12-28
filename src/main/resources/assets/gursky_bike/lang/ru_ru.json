@@ -39,5 +39,6 @@
   "item.gursky_bike.brakes_replacement": "Запасные тормоза",
   "item.gursky_bike.drivetrain_replacement": "Запасная трансмиссия",
   "item.gursky_bike.bmx_bike": "BMX-велосипед",
-  "item.gursky_bike.dirt_jump_bike": "Dirt Jump велосипед"
+  "item.gursky_bike.dirt_jump_bike": "Dirt Jump велосипед",
+  "itemGroup.gursky_bike": "GURSKY_BIKE"
 }
