@@ -57,6 +57,8 @@ public final class BikeMeshBuilder {
                     new BikeModelGeometry.Vec3(side, 0.30F, 0.34F),
                     0.006F, 6);
         }
+        // A compact chainring and its six radial web arms rotate with the crank.
+        addSprocket(triangles, new Vector(0.0F, 0.30F, 0.34F), 0.115F, 0.12F);
         return new Mesh(triangles);
     }
 
@@ -65,6 +67,45 @@ public final class BikeMeshBuilder {
         List<Triangle> triangles = new ArrayList<>();
         addWheel(triangles, wheel);
         return new Mesh(triangles);
+    }
+
+    /** Brake rotor detail, kept separate so it can use a darker metal finish. */
+    public static Mesh buildBrakeRotor(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        Vector center = vector(wheel.center());
+        float halfWidth = wheel.width() * 0.5F;
+        float rotorRadius = wheel.radius() * 0.47F;
+        for (float side : new float[]{-1.0F, 1.0F}) {
+            float x = side * (halfWidth * 0.82F);
+            addRim(triangles, center, rotorRadius, x, 0.0045F);
+            for (int i = 0; i < 6; i++) {
+                float angle = (float) (Math.PI * 2.0 * i / 6.0);
+                float y = (float) Math.cos(angle);
+                float z = (float) Math.sin(angle);
+                addCylinder(triangles,
+                        new BikeModelGeometry.Vec3(center.x() + x, center.y() + y * 0.035F,
+                                center.z() + z * 0.035F),
+                        new BikeModelGeometry.Vec3(center.x() + x, center.y() + y * rotorRadius,
+                                center.z() + z * rotorRadius),
+                        0.0035F, 5);
+            }
+        }
+        return new Mesh(triangles);
+    }
+
+    private static void addSprocket(List<Triangle> output, Vector center, float radius, float xOffset) {
+        addRim(output, center, radius, xOffset, 0.008F);
+        for (int i = 0; i < 6; i++) {
+            float angle = (float) (Math.PI * 2.0 * i / 6.0);
+            float y = (float) Math.cos(angle);
+            float z = (float) Math.sin(angle);
+            addCylinder(output,
+                    new BikeModelGeometry.Vec3(center.x() + xOffset, center.y() + y * 0.025F,
+                            center.z() + z * 0.025F),
+                    new BikeModelGeometry.Vec3(center.x() + xOffset, center.y() + y * radius,
+                            center.z() + z * radius),
+                    0.006F, 5);
+        }
     }
 
     /** Metallic sidewall rim rings, rendered separately from the tire. */
