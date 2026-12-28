@@ -97,7 +97,8 @@ public final class BikeEntity extends Entity {
         double wheelbase = dirtJump ? 1.34D : 1.18D;
         double wheelRadius = dirtJump ? 0.37D : 0.34D;
         double halfLength = wheelbase * 0.5D + wheelRadius + 0.06D;
-        double halfWidth = dirtJump ? 0.40D : 0.36D;
+        // Include the widest handlebar ends, not just the tire sidewalls.
+        double halfWidth = dirtJump ? 0.425D : 0.38D;
         double yaw = Math.toRadians(getYRot());
         double halfX = Math.abs(Math.sin(yaw)) * halfLength
                 + Math.abs(Math.cos(yaw)) * halfWidth;
@@ -105,7 +106,7 @@ public final class BikeEntity extends Entity {
                 + Math.abs(Math.sin(yaw)) * halfWidth;
         return new AABB(
                 position.x - halfX, position.y, position.z - halfZ,
-                position.x + halfX, position.y + 1.15D, position.z + halfZ
+                position.x + halfX, position.y + 1.48D, position.z + halfZ
         );
     }
 
