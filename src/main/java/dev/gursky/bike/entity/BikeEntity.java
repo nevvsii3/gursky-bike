@@ -50,6 +50,10 @@ public final class BikeEntity extends Entity {
     private int trickComboCount;
     private long lastComboEventGameTime = Long.MIN_VALUE;
     private float trickBalance = 1.0F;
+    private static final int FALL_RECOVERY_TICKS = 40;
+    private static final double HARD_LANDING_IMPACT = 0.72D;
+    private static final double COLLISION_CRASH_SPEED = 0.24D;
+    private int fallRecoveryTicks;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -152,24 +156,59 @@ public final class BikeEntity extends Entity {
         hasImpulse = true;
     }
 
+    /** Ejects the rider after a server-detected hard landing or fast collision. */
+    private void ejectRiderAfterCrash(Vec3 bikeVelocity, boolean hardLanding) {
+        if (level().isClientSide() || getPassengers().size() != 1) {
+            return;
+        }
+
+        Entity rider = getPassengers().get(0);
+        rider.stopRiding();
+
+        double yaw = Math.toRadians(getYRot());
+        double sideX = Math.cos(yaw);
+        double sideZ = Math.sin(yaw);
+        double sideDirection = rider.getId() % 2 == 0 ? 1.0D : -1.0D;
+        double horizontalKick = hardLanding ? 0.16D : 0.28D;
+        rider.setDeltaMovement(
+                bikeVelocity.x * 0.35D + sideX * horizontalKick * sideDirection,
+                hardLanding ? 0.24D : 0.30D,
+                bikeVelocity.z * 0.35D + sideZ * horizontalKick * sideDirection
+        );
+
+        controlInput = BikeControlInput.NEUTRAL;
+        lastControlInputGameTime = Long.MIN_VALUE;
+        fallRecoveryTicks = FALL_RECOVERY_TICKS;
+        spinTicksRemaining = 0;
+        remainingSpinDegrees = 0.0F;
+        airborneSpinDegrees = 0.0F;
+        bunnyHopPending = false;
+        manualHoldTicks = 0;
+        wheelieHoldTicks = 0;
+        wasManualActive = false;
+        wasWheelieActive = false;
+        resetTrickCombo();
+        lastTrickScore = 0;
+    }
+
     private void awardTrickScore(int baseScore, long gameTime) {
         if (baseScore <= 0) {
             return;
         }
         if (lastComboEventGameTime != Long.MIN_VALUE
                 && gameTime - lastComboEventGameTime <= COMBO_WINDOW_TICKS) {
-            spinComboCount = Math.min(9, spinComboCount + 1);
+            trickComboCount = Math.min(9, trickComboCount + 1);
         } else {
-            spinComboCount = 1;
+            trickComboCount = 1;
         }
         lastComboEventGameTime = gameTime;
-        lastTrickScore = BikeTrickScoring.applyComboMultiplier(baseScore, spinComboCount);
+        lastTrickScore = BikeTrickScoring.applyComboMultiplier(baseScore, trickComboCount);
         lastTrickScoreGameTime = gameTime;
         totalTrickScore += lastTrickScore;
     }
 
     private void resetTrickCombo() {
-        spinComboCount = 0;
+        trickComboCount = 0;
         lastComboEventGameTime = Long.MIN_VALUE;
     }
 
@@ -190,12 +229,12 @@ public final class BikeEntity extends Entity {
 
     /** Number of consecutive scored tricks in the active combo chain. */
     public int getTrickComboCount() {
-        return spinComboCount;
+        return trickComboCount;
     }
 
     /** Current score multiplier for the trick combo chain. */
     public double getTrickComboMultiplier() {
-        return BikeTrickScoring.comboMultiplier(spinComboCount);
+        return BikeTrickScoring.comboMultiplier(trickComboCount);
     }
 
     public BikeHandlingProfile getHandlingProfile() {
@@ -226,7 +265,7 @@ public final class BikeEntity extends Entity {
             return InteractionResult.FAIL;
         }
 
-        if (player.isPassenger()) {
+        if (player.isPassenger() || fallRecoveryTicks > 0) {
             return InteractionResult.FAIL;
         }
 
@@ -245,6 +284,10 @@ public final class BikeEntity extends Entity {
         // and must not run a second, unsynchronized simulation.
         if (level().isClientSide() || isNoGravity() || isPassenger()) {
             return;
+        }
+
+        if (fallRecoveryTicks > 0) {
+            fallRecoveryTicks--;
         }
 
         BikeHandlingProfile profile = getHandlingProfile();
@@ -278,13 +321,21 @@ public final class BikeEntity extends Entity {
 
         boolean wasGrounded = onGround();
         double landingImpact = Math.max(0.0D, -velocity.y);
+        double approachSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
         move(MoverType.SELF, velocity);
         tickSpinRotation();
+
+        boolean hardLanding = !wasGrounded && onGround() && landingImpact >= HARD_LANDING_IMPACT;
+        boolean hardCollision = horizontalCollision
+                && approachSpeedSquared >= COLLISION_CRASH_SPEED * COLLISION_CRASH_SPEED;
+        if (isVehicle() && (hardLanding || hardCollision)) {
+            ejectRiderAfterCrash(velocity, hardLanding);
+        }
 
         long gameTime = level().getGameTime();
         if (lastComboEventGameTime != Long.MIN_VALUE
                 && gameTime - lastComboEventGameTime > COMBO_WINDOW_TICKS) {
-            spinComboCount = 0;
+            trickComboCount = 0;
             lastComboEventGameTime = Long.MIN_VALUE;
         }
 
