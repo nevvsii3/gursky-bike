@@ -1,29 +1,18 @@
 # Rider input and authority
 
-## Current prototype contract
+## Current server protocol
 
-The simulation accepts a normalized `BikeControlInput` value:
+The common networking layer registers `gursky_bike:bike_control` as a serverbound play payload. Each payload carries:
+- `throttle`: finite float, normalized to [-1, 1];
+- `steering`: finite float, normalized to [-1, 1];
+- `braking`: boolean.
 
-- `throttle`: forward/backward input in the range [-1, 1].
-- `steering`: left/right input in the range [-1, 1].
-- `braking`: brake state.
+The server accepts controls only when the sending player is the sole passenger of the exact bike they are currently riding. The payload contains no entity ID, so a client cannot nominate another player's bike. Non-finite axes are rejected and neutralize the current input. The bike returns to neutral input after 10 server ticks without a fresh control packet.
 
-Non-finite floating-point values are rejected and finite values are clamped to the supported range. The neutral input is used whenever a bike has no rider.
+The shared simulation clamps finite axes to [-1, 1] and applies the bike's server-side handling profile.
 
-`BikeEntity.updateControlInput` is an internal server-side seam for the future input receiver. It is not a public client-trust boundary: a network handler must verify that the sender is currently riding the target bike and owns/control-authorizes it before forwarding input.
+## Remaining work
 
-## Planned packet validation
+Keyboard bindings and the periodic client packet sender are not connected yet. This is the server-side receiving and validation foundation, not a complete playable keyboard control system. Input sequence numbers, explicit rate limiting, movement snapshots, reconciliation, and client prediction remain future work.
 
-The networking implementation must:
-
-1. Resolve the bike on the server; never accept client-supplied position or velocity as authoritative state.
-2. Verify the sender is the bike's controlling passenger.
-3. Reject stale, duplicated, out-of-order, or implausibly frequent input sequence numbers.
-4. Clamp all axes and reject NaN/infinity before simulation.
-5. Apply server-side speed, acceleration, braking, and steering limits from the handling profile.
-6. Reset input on dismount, disconnect, death, or timeout.
-7. Replicate authoritative snapshots and reconcile client prediction against them.
-
-## Current limitations
-
-Keyboard bindings, packets, mounting, dismounting, and client prediction are not implemented yet. This document describes the contract the next implementation stage must preserve.
+Input must also be reset on dismount, disconnect, death, or timeout. The server must never accept client-supplied position or velocity as authoritative state.
