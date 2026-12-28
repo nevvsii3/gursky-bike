@@ -65,3 +65,8 @@ The server-side yaw update and client-side fork animation use the same coordinat
 ### Trick animation and asset checks
 
 Manual and wheelie pitch now use the same nose-up sign in both the client presentation and server entity state. Gradle verification also decodes the dedicated BMX, Dirt Jump, and in-world bike textures so corrupt image files fail the build instead of silently shipping.
+
+
+### Multiplayer bike presentation
+
+For remote riders, the client estimates front-fork steering from the synchronized yaw change and travel direction, and reads the synchronized entity pitch for manual/wheelie presentation. This keeps other players' bike animations visible without trusting remote client key state.
