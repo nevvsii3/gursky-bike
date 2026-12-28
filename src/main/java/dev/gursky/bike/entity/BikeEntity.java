@@ -21,6 +21,7 @@ import dev.gursky.bike.physics.BikeBalanceModel;
 import dev.gursky.bike.physics.BikeConditionModel;
 import dev.gursky.bike.physics.BikePart;
 import dev.gursky.bike.physics.BikeDamageStage;
+import dev.gursky.bike.physics.BikeDamageVisualProfile;
 import dev.gursky.bike.physics.BikePartConditionModel;
 import dev.gursky.bike.physics.BikePartTier;
 import dev.gursky.bike.physics.BikeBuildModel;
@@ -127,6 +128,11 @@ public final class BikeEntity extends Entity {
     /** Discrete damage band for one replaceable component. */
     public BikeDamageStage getPartDamageStage(BikePart part) {
         return BikeDamageStage.fromCondition(getPartCondition(part));
+    }
+
+    /** Renderer-facing visual damage channels for one replaceable component. */
+    public BikeDamageVisualProfile getPartDamageVisualProfile(BikePart part) {
+        return BikeDamageVisualProfile.fromCondition(part, getPartCondition(part));
     }
 
     /** Repairs the bike by one kit, capped at 100 condition. */
