@@ -33,12 +33,15 @@ public final class BikeEntity extends Entity {
     private static final float TRICK_PITCH_STEP = 3.0F;
     private static final long SPIN_COOLDOWN_TICKS = 12L;
     private static final int SPIN_DURATION_TICKS = 8;
+    private static final long COMBO_WINDOW_TICKS = 100L;
     private long lastSpinGameTime = Long.MIN_VALUE;
     private float remainingSpinDegrees;
     private int spinTicksRemaining;
     private float airborneSpinDegrees;
     private int lastTrickScore;
     private int totalTrickScore;
+    private int spinComboCount;
+    private long lastComboLandingGameTime = Long.MIN_VALUE;
     private float trickBalance = 1.0F;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
@@ -151,9 +154,19 @@ public final class BikeEntity extends Entity {
         return lastTrickScore;
     }
 
-    /** Session score accumulated from clean spin landings. */
+    /** Session score accumulated from clean spin landings, including combo bonuses. */
     public int getTotalTrickScore() {
         return totalTrickScore;
+    }
+
+    /** Number of consecutive scored spin landings in the active combo chain. */
+    public int getSpinComboCount() {
+        return spinComboCount;
+    }
+
+    /** Current score multiplier for the spin combo chain. */
+    public double getSpinComboMultiplier() {
+        return BikeTrickScoring.comboMultiplier(spinComboCount);
     }
 
     public BikeHandlingProfile getHandlingProfile() {
@@ -240,8 +253,23 @@ public final class BikeEntity extends Entity {
         tickSpinRotation();
 
         if (!wasGrounded && onGround()) {
-            lastTrickScore = BikeTrickScoring.scoreSpinLanding(airborneSpinDegrees, landingImpact);
-            totalTrickScore += lastTrickScore;
+            int baseScore = BikeTrickScoring.scoreSpinLanding(airborneSpinDegrees, landingImpact);
+            long now = level().getGameTime();
+            if (baseScore > 0) {
+                if (lastComboLandingGameTime != Long.MIN_VALUE
+                        && now - lastComboLandingGameTime <= COMBO_WINDOW_TICKS) {
+                    spinComboCount++;
+                } else {
+                    spinComboCount = 1;
+                }
+                lastComboLandingGameTime = now;
+                lastTrickScore = BikeTrickScoring.applyComboMultiplier(baseScore, spinComboCount);
+                totalTrickScore += lastTrickScore;
+            } else {
+                spinComboCount = 0;
+                lastComboLandingGameTime = Long.MIN_VALUE;
+                lastTrickScore = 0;
+            }
             airborneSpinDegrees = 0.0F;
         } else if (wasGrounded) {
             airborneSpinDegrees = 0.0F;
