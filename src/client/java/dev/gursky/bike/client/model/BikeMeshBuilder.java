@@ -123,6 +123,10 @@ public final class BikeMeshBuilder {
 
         // Hub and spokes are represented as slim cylinders; alternating sides
         // keeps the wheel readable from either side of the bike.
+        // Two narrow alloy rim rings sit just inside the tire sidewalls.
+        addRim(output, center, majorRadius, halfWidth * 0.72F, 0.012F);
+        addRim(output, center, majorRadius, -halfWidth * 0.72F, 0.012F);
+
         addCylinder(output,
                 new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
                 new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
@@ -139,6 +143,51 @@ public final class BikeMeshBuilder {
                     center.x() + side, center.y() + y, center.z() + z);
             addCylinder(output, hub, rim, 0.0045F, 5);
         }
+    }
+
+    private static void addRim(
+            List<Triangle> output,
+            Vector center,
+            float radius,
+            float xOffset,
+            float tubeRadius
+    ) {
+        for (int i = 0; i < TIRE_SEGMENTS; i++) {
+            float a0 = (float) (Math.PI * 2.0 * i / TIRE_SEGMENTS);
+            float a1 = (float) (Math.PI * 2.0 * (i + 1) / TIRE_SEGMENTS);
+            for (int j = 0; j < TIRE_CROSS_SECTION; j++) {
+                float b0 = (float) (Math.PI * 2.0 * j / TIRE_CROSS_SECTION);
+                float b1 = (float) (Math.PI * 2.0 * (j + 1) / TIRE_CROSS_SECTION);
+                Vertex v00 = rimVertex(center, radius, xOffset, tubeRadius, a0, b0);
+                Vertex v10 = rimVertex(center, radius, xOffset, tubeRadius, a1, b0);
+                Vertex v11 = rimVertex(center, radius, xOffset, tubeRadius, a1, b1);
+                Vertex v01 = rimVertex(center, radius, xOffset, tubeRadius, a0, b1);
+                quad(output, v00, v10, v11, v01);
+            }
+        }
+    }
+
+    private static Vertex rimVertex(
+            Vector center,
+            float radius,
+            float xOffset,
+            float tubeRadius,
+            float wheelAngle,
+            float crossAngle
+    ) {
+        float radial = radius + tubeRadius * (float) Math.cos(crossAngle);
+        float x = xOffset + tubeRadius * (float) Math.sin(crossAngle);
+        Vector normal = new Vector(
+                (float) Math.sin(crossAngle),
+                (float) Math.cos(crossAngle) * (float) Math.cos(wheelAngle),
+                (float) Math.cos(crossAngle) * (float) Math.sin(wheelAngle)
+        ).normalized();
+        Vector position = center.add(new Vector(
+                x,
+                radial * (float) Math.cos(wheelAngle),
+                radial * (float) Math.sin(wheelAngle)
+        ));
+        return vertex(position, normal);
     }
 
     private static Vertex tireVertex(
