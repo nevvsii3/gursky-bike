@@ -133,6 +133,13 @@ public final class BikeEntity extends Entity {
         }
     }
 
+    /** Mean condition across all replaceable components, normalized to 0..100. */
+    public float getAveragePartCondition() {
+        float total = 0.0F;
+        for (BikePart part : BikePart.values()) total += getPartCondition(part);
+        return total / BikePart.values().length;
+    }
+
     /** Returns the saved condition of one replaceable component. */
     public float getPartCondition(BikePart part) {
         if (part == null) return 0.0F;
