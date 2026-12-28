@@ -123,10 +123,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             yawDelta %= 360.0F;
             if (yawDelta > 180.0F) yawDelta -= 360.0F;
             if (yawDelta < -180.0F) yawDelta += 360.0F;
-            float travelDirection = Math.abs(signedSpeed) > 0.02D
-                    ? Math.signum((float) signedSpeed) : 0.0F;
+            // Yaw already changes sign when the bike reverses. Preserve that
+            // sign for the fork angle instead of multiplying by travel direction
+            // a second time (which made remote reverse steering look backwards).
             float remoteSteering = clamp(
-                    (float) (-Math.toRadians(yawDelta) * travelDirection * 9.0D),
+                    (float) (-Math.toRadians(yawDelta) * 9.0D),
                     -0.55F, 0.55F
             );
             float speedFactor = clamp((float) (Math.abs(signedSpeed) / 0.42D), 0.0F, 1.0F);
