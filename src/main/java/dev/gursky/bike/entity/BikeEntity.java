@@ -68,12 +68,14 @@ public final class BikeEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-        // Transient rider input is intentionally not persisted.
+        // Rider input and active trick state are transient; physical bike condition survives reloads.
+        condition = BikeConditionModel.clampCondition(input.getFloatOr("Condition", 100.0F));
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
-        // Transient rider input is intentionally not persisted.
+        // Persist only durable bike state, never a stale rider input or in-progress trick.
+        output.putFloat("Condition", BikeConditionModel.clampCondition(condition));
     }
 
     @Override
