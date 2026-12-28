@@ -29,6 +29,11 @@ public final class BikeEntity extends Entity {
     private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
     private long lastControlInputGameTime = Long.MIN_VALUE;
     private long lastBunnyHopGameTime = Long.MIN_VALUE;
+    private boolean bunnyHopPending;
+    private int manualHoldTicks;
+    private int wheelieHoldTicks;
+    private boolean wasManualActive;
+    private boolean wasWheelieActive;
     private static final long BUNNY_HOP_COOLDOWN_TICKS = 6L;
     private static final float MAX_TRICK_PITCH = 24.0F;
     private static final float TRICK_PITCH_STEP = 3.0F;
@@ -43,7 +48,7 @@ public final class BikeEntity extends Entity {
     private long lastTrickScoreGameTime = Long.MIN_VALUE;
     private int totalTrickScore;
     private int spinComboCount;
-    private long lastComboLandingGameTime = Long.MIN_VALUE;
+    private long lastComboEventGameTime = Long.MIN_VALUE;
     private float trickBalance = 1.0F;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
@@ -91,6 +96,7 @@ public final class BikeEntity extends Entity {
             return false;
         }
         lastBunnyHopGameTime = now;
+        bunnyHopPending = true;
         double impulse = getHandlingProfile() == BikeHandlingProfile.DIRT_JUMP ? 0.52D : 0.46D;
         Vec3 velocity = getDeltaMovement();
         setDeltaMovement(velocity.x, Math.max(velocity.y, impulse), velocity.z);
@@ -144,6 +150,27 @@ public final class BikeEntity extends Entity {
         airborneSpinDegrees += Math.abs(step);
         spinTicksRemaining--;
         hasImpulse = true;
+    }
+
+    private void awardTrickScore(int baseScore, long gameTime) {
+        if (baseScore <= 0) {
+            return;
+        }
+        if (lastComboEventGameTime != Long.MIN_VALUE
+                && gameTime - lastComboEventGameTime <= COMBO_WINDOW_TICKS) {
+            spinComboCount = Math.min(9, spinComboCount + 1);
+        } else {
+            spinComboCount = 1;
+        }
+        lastComboEventGameTime = gameTime;
+        lastTrickScore = BikeTrickScoring.applyComboMultiplier(baseScore, spinComboCount);
+        lastTrickScoreGameTime = gameTime;
+        totalTrickScore += lastTrickScore;
+    }
+
+    private void resetTrickCombo() {
+        spinComboCount = 0;
+        lastComboEventGameTime = Long.MIN_VALUE;
     }
 
     /** Current manual/wheelie balance reserve, normalized to 0..1. */
@@ -255,32 +282,25 @@ public final class BikeEntity extends Entity {
         tickSpinRotation();
 
         long gameTime = level().getGameTime();
-        if (lastComboLandingGameTime != Long.MIN_VALUE
-                && gameTime - lastComboLandingGameTime > COMBO_WINDOW_TICKS) {
+        if (lastComboEventGameTime != Long.MIN_VALUE
+                && gameTime - lastComboEventGameTime > COMBO_WINDOW_TICKS) {
             spinComboCount = 0;
-            lastComboLandingGameTime = Long.MIN_VALUE;
+            lastComboEventGameTime = Long.MIN_VALUE;
         }
 
         if (!wasGrounded && onGround()) {
             int baseScore = BikeTrickScoring.scoreSpinLanding(airborneSpinDegrees, landingImpact);
-            long now = level().getGameTime();
+            if (bunnyHopPending) {
+                baseScore += BikeTrickScoring.scoreBunnyHopLanding(landingImpact);
+            }
             if (baseScore > 0) {
-                if (lastComboLandingGameTime != Long.MIN_VALUE
-                        && now - lastComboLandingGameTime <= COMBO_WINDOW_TICKS) {
-                    spinComboCount = Math.min(9, spinComboCount + 1);
-                } else {
-                    spinComboCount = 1;
-                }
-                lastComboLandingGameTime = now;
-                lastTrickScore = BikeTrickScoring.applyComboMultiplier(baseScore, spinComboCount);
-                lastTrickScoreGameTime = now;
-                totalTrickScore += lastTrickScore;
+                awardTrickScore(baseScore, gameTime);
             } else {
-                spinComboCount = 0;
-                lastComboLandingGameTime = Long.MIN_VALUE;
+                resetTrickCombo();
                 lastTrickScore = 0;
             }
             airborneSpinDegrees = 0.0F;
+            bunnyHopPending = false;
         } else if (wasGrounded) {
             airborneSpinDegrees = 0.0F;
         }
@@ -304,7 +324,36 @@ public final class BikeEntity extends Entity {
                 Math.sqrt(speedSquared)
         );
 
+        boolean riderPresent = !getPassengers().isEmpty();
         boolean balanceStable = BikeBalanceModel.canHoldTrick(trickBalance);
+        boolean manualActive = riderPresent && movingOnGround && balanceStable && controlInput.manual();
+        boolean wheelieActive = riderPresent && movingOnGround && balanceStable && controlInput.wheelie();
+
+        if (manualActive) {
+            manualHoldTicks = Math.min(120, manualHoldTicks + 1);
+        } else if (wasManualActive) {
+            if (riderPresent && balanceStable) {
+                awardTrickScore(BikeTrickScoring.scoreBalanceHold(manualHoldTicks), gameTime);
+            }
+            manualHoldTicks = 0;
+        }
+
+        if (wheelieActive) {
+            wheelieHoldTicks = Math.min(120, wheelieHoldTicks + 1);
+        } else if (wasWheelieActive) {
+            if (riderPresent && balanceStable) {
+                awardTrickScore(BikeTrickScoring.scoreBalanceHold(wheelieHoldTicks), gameTime);
+            }
+            wheelieHoldTicks = 0;
+        }
+
+        wasManualActive = manualActive;
+        wasWheelieActive = wheelieActive;
+        if (!riderPresent) {
+            manualHoldTicks = 0;
+            wheelieHoldTicks = 0;
+            bunnyHopPending = false;
+        }
         float targetPitch = 0.0F;
         if (movingOnGround && balanceStable) {
             if (controlInput.manual()) targetPitch = -MAX_TRICK_PITCH * 0.55F;
