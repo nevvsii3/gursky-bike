@@ -97,6 +97,14 @@ public final class BikeMeshBuilder {
                 addCylinder(triangles, rearTangent, frontTangent, 0.006F, 6);
             }
         }
+        // Bridge the drive-side hub to the rear sprocket. Without this short
+        // axle boss the cog sits outboard at x=0.12 with no visible connection
+        // to the hub, making the drivetrain look detached.
+        float hubOuterFace = geometry.rearWheel().width() * 0.5F;
+        addCylinder(triangles,
+                new BikeModelGeometry.Vec3(hubOuterFace, rearCenter.y(), rearCenter.z()),
+                new BikeModelGeometry.Vec3(chainSideOffset, rearCenter.y(), rearCenter.z()),
+                0.020F, 10);
         addSprocket(triangles, rearCenter, rearRadius, chainSideOffset);
         return new Mesh(triangles);
     }
@@ -274,14 +282,19 @@ public final class BikeMeshBuilder {
                 new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
                 new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
                 Math.max(wheel.width() * 0.18F, 0.012F), 10);
-        for (int i = 0; i < wheel.spokes(); i++) {
-            float angle = (float) (Math.PI * 2.0 * i / wheel.spokes());
-            float y = (float) Math.cos(angle) * majorRadius;
-            float z = (float) Math.sin(angle) * majorRadius;
-            float side = (i & 1) == 0 ? -halfWidth * 0.78F : halfWidth * 0.78F;
-            BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(center.x() + side, center.y(), center.z());
-            BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(center.x() + side, center.y() + y, center.z() + z);
-            addCylinder(output, hub, rim, 0.0048F, 6);
+        // A wheel's spoke count is per side: a 36-hole hub has 36 left
+        // spokes AND 36 right spokes. Alternating sides in one loop halved
+        // the visible spoke count and left the rims looking unnaturally empty.
+        for (float sideSign : new float[]{-1.0F, 1.0F}) {
+            float side = sideSign * halfWidth * 0.78F;
+            for (int i = 0; i < wheel.spokes(); i++) {
+                float angle = (float) (Math.PI * 2.0 * i / wheel.spokes());
+                float y = (float) Math.cos(angle) * majorRadius;
+                float z = (float) Math.sin(angle) * majorRadius;
+                BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(center.x() + side, center.y(), center.z());
+                BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(center.x() + side, center.y() + y, center.z() + z);
+                addCylinder(output, hub, rim, 0.0048F, 6);
+            }
         }
     }
 
