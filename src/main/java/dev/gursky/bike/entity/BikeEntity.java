@@ -342,6 +342,23 @@ public final class BikeEntity extends Entity {
             return InteractionResult.PASS;
         }
 
+        BikePart repairPart = BikeItems.repairPartFor(player.getItemInHand(hand).getItem());
+        if (repairPart != null) {
+            if (getPartCondition(repairPart) >= repairPart.maximumCondition()) {
+                return InteractionResult.FAIL;
+            }
+            if (level().isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!repairPart(repairPart, 40.0F)) {
+                return InteractionResult.FAIL;
+            }
+            if (!player.getAbilities().instabuild) {
+                player.getItemInHand(hand).shrink(1);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         if (player.getItemInHand(hand).is(BikeItems.REPAIR_KIT)) {
             if (condition >= 100.0F) {
                 return InteractionResult.FAIL;
