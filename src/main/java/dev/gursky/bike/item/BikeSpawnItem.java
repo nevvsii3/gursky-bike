@@ -26,7 +26,8 @@ public final class BikeSpawnItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) {
-            return InteractionResult.PASS;
+            // Consume the client-side use so the server receives the item-use packet.
+            return InteractionResult.SUCCESS;
         }
 
         Vec3 look = player.getLookAngle();
