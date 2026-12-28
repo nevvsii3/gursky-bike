@@ -20,7 +20,7 @@ Progress is tracked against the complete project scope, not the number of commit
 
 - [x] Register spawn items for BMX and Dirt Jump.
 - [x] Implement server-side item-driven spawning with collision checks and survival consumption.
-- [ ] Implement mounting and dismounting.
+- [x] Implement single-rider mounting by right-click and dismounting by right-clicking the occupied bike again.
 - [ ] Add serverbound input packets with rider-ownership validation and timeout reset.
 - [ ] Add collision response and authoritative movement snapshots.
 - [ ] Add a first render model and basic rider presentation.
