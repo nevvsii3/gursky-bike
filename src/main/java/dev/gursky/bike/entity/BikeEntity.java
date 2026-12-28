@@ -610,7 +610,7 @@ public final class BikeEntity extends Entity {
                     // from standstill and reduce the high-speed "shopping cart" feel.
                     double speedFactor = Math.min(1.0D, Math.sqrt(horizontalSpeedSquared) / 0.24D);
                     double turnRate = profile.steeringRate() * (0.22D + 0.78D * speedFactor);
-                    setYRot(getYRot() + (float) (controlInput.steering()
+                    setYRot(getYRot() - (float) (controlInput.steering()
                             * turnRate * steeringAuthority * travelDirection));
                 }
             }
