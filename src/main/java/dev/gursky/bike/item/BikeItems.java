@@ -19,6 +19,7 @@ import dev.gursky.bike.entity.BikeEntityTypes;
 public final class BikeItems {
     public static final Item BMX_SPAWN = register("bmx", BikeEntityTypes.BMX);
     public static final Item DIRT_JUMP_SPAWN = register("dirt_jump", BikeEntityTypes.DIRT_JUMP);
+    public static final Item REPAIR_KIT = registerSimple("repair_kit");
 
     private BikeItems() {
     }
@@ -33,10 +34,17 @@ public final class BikeItems {
         return Registry.register(BuiltInRegistries.ITEM, key, item);
     }
 
+    private static Item registerSimple(String path) {
+        var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(path));
+        return Registry.register(BuiltInRegistries.ITEM, key,
+                new Item(new Item.Properties().setId(key).stacksTo(16)));
+    }
+
     public static void initialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
             output.accept(new ItemStack(BMX_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept(new ItemStack(DIRT_JUMP_SPAWN), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            output.accept(new ItemStack(REPAIR_KIT), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         });
         GurskyBike.LOGGER.info("Registered BMX and Dirt Jump spawn items.");
     }
