@@ -157,7 +157,7 @@ public final class BikeMeshBuilder {
 
     private static void addTubes(List<Triangle> output, List<BikeModelGeometry.Tube> tubes) {
         for (BikeModelGeometry.Tube tube : tubes) {
-            addCylinder(output, tube.start(), tube.end(), tube.radius(), TUBE_SIDES);
+            addCylinder(output, tube.start(), tube.end(), tube.radius() * 1.25F, TUBE_SIDES);
         }
     }
 
