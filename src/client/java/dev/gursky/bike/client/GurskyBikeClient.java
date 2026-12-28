@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.network.BikeControlPayload;
+import dev.gursky.bike.network.BikeJumpPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -25,6 +26,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static KeyMapping steerLeft;
     private static KeyMapping steerRight;
     private static KeyMapping brake;
+    private static KeyMapping bunnyHop;
 
     private static int sendCooldown;
     private static boolean wasRidingBike;
@@ -36,6 +38,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         steerLeft = register("key.gursky_bike.steer_left", InputConstants.KEY_A);
         steerRight = register("key.gursky_bike.steer_right", InputConstants.KEY_D);
         brake = register("key.gursky_bike.brake", InputConstants.KEY_LSHIFT);
+        bunnyHop = register("key.gursky_bike.bunny_hop", InputConstants.KEY_SPACE);
 
         ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickControls);
         GurskyBike.LOGGER.info("GURSKY_BIKE rider key mappings registered.");
@@ -59,6 +62,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         boolean ridingBike = client.player.getVehicle() instanceof BikeEntity;
         if (!ridingBike) {
+            while (bunnyHop.consumeClick()) {
+                // Discard buffered presses made while not riding.
+            }
             if (wasRidingBike) {
                 ClientPlayNetworking.send(new BikeControlPayload(0.0F, 0.0F, false));
             }
@@ -68,6 +74,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         }
 
         wasRidingBike = true;
+        while (bunnyHop.consumeClick()) {
+            ClientPlayNetworking.send(new BikeJumpPayload());
+        }
         if (sendCooldown-- > 0) {
             return;
         }
