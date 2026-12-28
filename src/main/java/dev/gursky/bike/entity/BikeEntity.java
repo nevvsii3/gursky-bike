@@ -137,7 +137,7 @@ public final class BikeEntity extends Entity {
         double leanSin = Math.sin(passengerLeanAngle);
         double leanedX = -pitchedY * leanSin;
         double leanedY = pitchedY * leanCos;
-        double yawRadians = -bikeYaw;
+        double yawRadians = -Math.toRadians(getYRot());
         double yawCos = Math.cos(yawRadians);
         double yawSin = Math.sin(yawRadians);
         return position().add(
