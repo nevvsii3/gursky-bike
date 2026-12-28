@@ -59,6 +59,9 @@ public final class BikeMeshBuilder {
         }
         // A compact chainring and its six radial web arms rotate with the crank.
         addSprocket(triangles, new Vector(0.0F, 0.30F, 0.34F), 0.115F, 0.12F);
+        // Rear driver sprockets sit at the hub on both sides of the cassette.
+        addSprocket(triangles, new Vector(0.0F, 0.0F, 0.0F), 0.072F, -0.060F);
+        addSprocket(triangles, new Vector(0.0F, 0.0F, 0.0F), 0.072F, 0.060F);
         return new Mesh(triangles);
     }
 
@@ -106,6 +109,30 @@ public final class BikeMeshBuilder {
                             center.z() + z * radius),
                     0.006F, 5);
         }
+    }
+
+    /** Brake caliper bodies mounted beside each rotor. */
+    public static Mesh buildBrakeCaliper(BikeModelGeometry.Wheel wheel) {
+        List<Triangle> triangles = new ArrayList<>();
+        Vector center = vector(wheel.center());
+        float halfWidth = wheel.width() * 0.5F;
+        float radialOffset = wheel.radius() * 0.42F;
+        for (float side : new float[]{-1.0F, 1.0F}) {
+            float x = side * (halfWidth * 0.88F);
+            BikeModelGeometry.Vec3 mount = new BikeModelGeometry.Vec3(
+                    center.x() + x, center.y() + radialOffset, center.z() + radialOffset * 0.35F);
+            BikeModelGeometry.Vec3 outer = new BikeModelGeometry.Vec3(
+                    center.x() + x * 1.12F, center.y() + radialOffset * 1.18F,
+                    center.z() + radialOffset * 0.35F);
+            addCylinder(triangles, mount, outer, 0.018F, 7);
+            addCylinder(triangles,
+                    new BikeModelGeometry.Vec3(center.x() + x * 0.88F,
+                            center.y() + radialOffset * 0.78F, center.z() + radialOffset * 0.35F),
+                    new BikeModelGeometry.Vec3(center.x() + x * 1.12F,
+                            center.y() + radialOffset * 0.78F, center.z() + radialOffset * 0.35F),
+                    0.014F, 7);
+        }
+        return new Mesh(triangles);
     }
 
     /** Metallic sidewall rim rings, rendered separately from the tire. */
