@@ -40,14 +40,16 @@ processResources {
 }
 
 // Fail the build when an item definition points at a missing model or a
-// mod-owned texture is absent. This catches the magenta/black inventory icons
-// before a JAR is handed to the player.
+// mod-owned texture is absent. This catches broken inventory icons before release.
+def bikeAssetsDirectory = layout.projectDirectory.dir("src/main/resources/assets/gursky_bike")
+
 tasks.register("verifyBikeAssets") {
     group = "verification"
     description = "Verifies GURSKY_BIKE item definitions, models, and owned textures."
+    inputs.dir(bikeAssetsDirectory)
 
     doLast {
-        def assetsRoot = file("src/main/resources/assets/gursky_bike")
+        def assetsRoot = bikeAssetsDirectory.asFile
         def itemDefinitions = new File(assetsRoot, "items")
         def checked = 0
 
@@ -58,7 +60,7 @@ tasks.register("verifyBikeAssets") {
                 throw new GradleException("Invalid item model reference in ${definition.name}: ${modelId}")
             }
 
-            def modelPath = modelId.substring("gursky_bike:".length()).replace(":", "/") + ".json"
+            def modelPath = modelId.substring("gursky_bike:".length()) + ".json"
             def modelFile = new File(assetsRoot, "models/" + modelPath)
             if (!modelFile.isFile()) {
                 throw new GradleException("Missing item model for ${definition.name}: ${modelFile}")
@@ -82,7 +84,7 @@ tasks.register("verifyBikeAssets") {
         if (checked != 23) {
             throw new GradleException("Expected 23 GURSKY_BIKE item definitions, found ${checked}")
         }
-        logger.lifecycle("Verified ${checked} GURSKY_BIKE item definitions and their model/texture references.")
+        println("Verified ${checked} GURSKY_BIKE item definitions and their model/texture references.")
     }
 }
 
