@@ -17,6 +17,20 @@ public final class BikeNetworking {
                 BikeControlPayload.STREAM_CODEC
         );
 
+        PayloadTypeRegistry.serverboundPlay().register(
+                BikeJumpPayload.TYPE,
+                BikeJumpPayload.STREAM_CODEC
+        );
+
+        ServerPlayNetworking.registerGlobalReceiver(BikeJumpPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            if (player.getVehicle() instanceof BikeEntity bike
+                    && bike.getPassengers().size() == 1
+                    && bike.getPassengers().contains(player)) {
+                bike.tryBunnyHop();
+            }
+        });
+
         ServerPlayNetworking.registerGlobalReceiver(BikeControlPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
 
