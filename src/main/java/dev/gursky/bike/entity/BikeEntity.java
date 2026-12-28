@@ -49,7 +49,7 @@ public final class BikeEntity extends Entity {
     private static final float MAX_TRICK_PITCH = 24.0F;
     private static final float TRICK_PITCH_STEP = 3.0F;
     private static final long SPIN_COOLDOWN_TICKS = 12L;
-    private static final int SPIN_DURATION_TICKS = 8;
+    private static final int SPIN_DURATION_TICKS = 12;
     private static final long COMBO_WINDOW_TICKS = 100L;
     private long lastSpinGameTime = Long.MIN_VALUE;
     private float remainingSpinDegrees;
@@ -289,14 +289,13 @@ public final class BikeEntity extends Entity {
     public boolean tryStartSpin(int degrees, int direction) {
         if (level().isClientSide() || !isVehicle() || getPassengers().size() != 1
                 || (degrees != 180 && degrees != 360)
-                || (direction != -1 && direction != 1)
-                || onGround()) {
+                || (direction != -1 && direction != 1)) {
             return false;
         }
 
         Vec3 velocity = getDeltaMovement();
         double horizontalSpeedSquared = velocity.x * velocity.x + velocity.z * velocity.z;
-        if (horizontalSpeedSquared < 0.02D) {
+        if (horizontalSpeedSquared < 0.0025D) {
             return false;
         }
 
@@ -307,6 +306,12 @@ public final class BikeEntity extends Entity {
         }
 
         lastSpinGameTime = now;
+        // Let R/T work from the ground too: add a small automatic pop so the
+        // requested rotation is not immediately cancelled by grounded state.
+        if (onGround()) {
+            setDeltaMovement(new Vec3(velocity.x, Math.max(velocity.y, 0.18D), velocity.z));
+            bunnyHopPending = true;
+        }
         remainingSpinDegrees = degrees * direction;
         spinTicksRemaining = SPIN_DURATION_TICKS;
         return true;
