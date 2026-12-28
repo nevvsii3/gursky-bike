@@ -24,5 +24,15 @@
   "hud.gursky_bike.combo": "COMBO x%s  (%s)",
   "hud.gursky_bike.balance": "BALANCE  %s%%",
   "hud.gursky_bike.condition": "BIKE CONDITION  %s%%",
-  "hud.gursky_bike.parts": "PARTS CONDITION  %s%%"
+  "hud.gursky_bike.parts": "PARTS CONDITION  %s%%",
+  "item.gursky_bike.frame_sport_upgrade": "Sport Frame Upgrade",
+  "item.gursky_bike.frame_pro_upgrade": "Pro Frame Upgrade",
+  "item.gursky_bike.fork_sport_upgrade": "Sport Fork Upgrade",
+  "item.gursky_bike.fork_pro_upgrade": "Pro Fork Upgrade",
+  "item.gursky_bike.wheels_sport_upgrade": "Sport Wheels Upgrade",
+  "item.gursky_bike.wheels_pro_upgrade": "Pro Wheels Upgrade",
+  "item.gursky_bike.brakes_sport_upgrade": "Sport Brakes Upgrade",
+  "item.gursky_bike.brakes_pro_upgrade": "Pro Brakes Upgrade",
+  "item.gursky_bike.drivetrain_sport_upgrade": "Sport Drivetrain Upgrade",
+  "item.gursky_bike.drivetrain_pro_upgrade": "Pro Drivetrain Upgrade"
 }
