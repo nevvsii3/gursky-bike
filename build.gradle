@@ -51,7 +51,7 @@ tasks.register("verifyBikeAssets") {
         def itemDefinitions = new File(assetsRoot, "items")
         def checked = 0
 
-        itemDefinitions.eachFileMatch(~/.*\\.json/) { definition ->
+        itemDefinitions.eachFileMatch(~/.*\.json/) { definition ->
             def parsed = new groovy.json.JsonSlurper().parse(definition)
             def modelId = parsed.model?.model
             if (!(modelId instanceof String) || !modelId.startsWith("gursky_bike:item/")) {
