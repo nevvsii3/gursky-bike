@@ -57,7 +57,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
                         payload.lastScore(),
                         payload.comboCount(),
                         payload.comboMultiplier(),
-                        payload.balance()
+                        payload.balance(),
+                        payload.bikeCondition(),
+                        payload.partsCondition()
                 ))
         );
 
