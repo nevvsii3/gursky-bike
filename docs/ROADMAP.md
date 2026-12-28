@@ -48,13 +48,17 @@ Progress is tracked against the complete project scope, not the number of commit
 
 - [x] Define replaceable component types (frame, fork, wheels, brakes, drivetrain) and deterministic per-part wear/repair/handling calculations.
 - [x] Persist component condition on each bike and apply crash wear to individual parts.
-- [x] Apply component wear to drivetrain speed/acceleration, wheel steering, brake power, and fork/frame air control.\n- [x] Add stock, sport, and pro component grades with deterministic speed, acceleration, braking, steering, air-control, and durability modifiers; persist installed grades per bike.\n- [x] Add player-facing Sport and Pro upgrade items for all five components; install upgrades by interacting with a bike and consume the item outside creative mode.
+- [x] Apply component wear to drivetrain speed/acceleration, wheel steering, brake power, and fork/frame air control.
+- [x] Add stock, sport, and pro component grades with deterministic speed, acceleration, braking, steering, air-control, and durability modifiers; persist installed grades per bike.
+- [x] Add player-facing Sport and Pro upgrade items for all five components; install upgrades by interacting with a bike and consume the item outside creative mode.
 - [ ] Modular bike parts and visual configurations.
 - [x] Initial impact-based bike condition and crash damage; broken bikes cannot be mounted.
 - [x] Persist bike condition through entity save data; rider input and in-progress tricks remain transient.
 - [x] Add a repair kit item that restores 40 condition points (capped at 100) and is consumed outside creative mode.
 - [x] Add dedicated repair kits for frame, fork, wheels, brakes, and drivetrain; each restores 40 condition points and is consumed outside creative mode.
-- [x] Add five component replacement items that restore a worn frame, fork, wheel set, brake set, or drivetrain to pristine condition.\n- [x] Add deterministic pristine, worn, damaged, and critical condition bands for the bike and each replaceable component; expose stage getters for future rendering.\n- [ ] Render visible damage stages on bike models.
+- [x] Add five component replacement items that restore a worn frame, fork, wheel set, brake set, or drivetrain to pristine condition.
+- [x] Add deterministic pristine, worn, damaged, and critical condition bands for the bike and each replaceable component; expose stage getters for future rendering.
+- [ ] Render visible damage stages on bike models.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
 ## Stage 4 — multiplayer and activities
