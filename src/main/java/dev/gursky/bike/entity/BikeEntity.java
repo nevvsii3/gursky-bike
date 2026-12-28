@@ -21,7 +21,10 @@ import dev.gursky.bike.physics.BikePhysics;
  * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
  */
 public final class BikeEntity extends Entity {
-    private static final long INPUT_TIMEOUT_TICKS = 10L;\n\n    private BikeControlInput controlInput = BikeControlInput.NEUTRAL;\n    private long lastControlInputGameTime = Long.MIN_VALUE;
+    private static final long INPUT_TIMEOUT_TICKS = 10L;
+
+    private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
+    private long lastControlInputGameTime = Long.MIN_VALUE;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -54,6 +57,7 @@ public final class BikeEntity extends Entity {
      */
     public void updateControlInput(BikeControlInput input) {
         this.controlInput = input == null ? BikeControlInput.NEUTRAL : input;
+        this.lastControlInputGameTime = level().getGameTime();
     }
 
     public BikeHandlingProfile getHandlingProfile() {
@@ -76,7 +80,8 @@ public final class BikeEntity extends Entity {
             if (getPassengers().contains(player)) {
                 if (!level().isClientSide()) {
                     player.stopRiding();
-                    controlInput = BikeControlInput.NEUTRAL;\n                    lastControlInputGameTime = Long.MIN_VALUE;
+                    controlInput = BikeControlInput.NEUTRAL;
+                    lastControlInputGameTime = Long.MIN_VALUE;
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -106,6 +111,11 @@ public final class BikeEntity extends Entity {
         Vec3 velocity = getDeltaMovement();
 
         if (!getPassengers().isEmpty()) {
+            long gameTime = level().getGameTime();
+            if (lastControlInputGameTime == Long.MIN_VALUE
+                    || gameTime - lastControlInputGameTime > INPUT_TIMEOUT_TICKS) {
+                controlInput = BikeControlInput.NEUTRAL;
+            }
             velocity = BikePhysics.applyRiderInput(
                     velocity,
                     getYRot(),
@@ -115,6 +125,7 @@ public final class BikeEntity extends Entity {
             );
         } else {
             controlInput = BikeControlInput.NEUTRAL;
+            lastControlInputGameTime = Long.MIN_VALUE;
         }
 
         move(MoverType.SELF, velocity);
