@@ -21,6 +21,8 @@ import dev.gursky.bike.physics.BikeBalanceModel;
 import dev.gursky.bike.physics.BikeConditionModel;
 import dev.gursky.bike.physics.BikePart;
 import dev.gursky.bike.physics.BikePartConditionModel;
+import dev.gursky.bike.physics.BikePartTier;
+import dev.gursky.bike.physics.BikeBuildModel;
 import java.util.EnumMap;
 import java.util.Map;
 import dev.gursky.bike.network.BikeNetworking;
@@ -62,6 +64,7 @@ public final class BikeEntity extends Entity {
     private int fallRecoveryTicks;
     private float condition = 100.0F;
     private final Map<BikePart, Float> partConditions = new EnumMap<>(BikePart.class);
+    private final BikeBuildModel bikeBuild = new BikeBuildModel();
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -82,6 +85,7 @@ public final class BikeEntity extends Entity {
         for (BikePart part : BikePart.values()) {
             partConditions.put(part, BikePartConditionModel.clamp(
                     input.getFloatOr("Part" + part.name(), part.maximumCondition())));
+            bikeBuild.install(part, BikePartTier.fromId(input.getIntOr("Tier" + part.name(), 0)));
         }
     }
 
@@ -91,6 +95,7 @@ public final class BikeEntity extends Entity {
         output.putFloat("Condition", BikeConditionModel.clampCondition(condition));
         for (BikePart part : BikePart.values()) {
             output.putFloat("Part" + part.name(), getPartCondition(part));
+            output.putInt("Tier" + part.name(), getPartTier(part).id());
         }
     }
 
@@ -128,7 +133,8 @@ public final class BikeEntity extends Entity {
         condition = BikeConditionModel.applyDamage(condition, damage);
         for (BikePart part : BikePart.values()) {
             float current = getPartCondition(part);
-            float wear = BikePartConditionModel.crashWear(damage, part);
+            float wear = (float) (BikePartConditionModel.crashWear(damage, part)
+                    / bikeBuild.durabilityFactor(part));
             partConditions.put(part, BikePartConditionModel.applyWear(current, wear));
         }
     }
@@ -144,6 +150,20 @@ public final class BikeEntity extends Entity {
     public float getPartCondition(BikePart part) {
         if (part == null) return 0.0F;
         return BikePartConditionModel.clamp(partConditions.getOrDefault(part, part.maximumCondition()));
+    }
+
+    /** Returns the currently installed component grade. */
+    public BikePartTier getPartTier(BikePart part) {
+        return bikeBuild.tier(part);
+    }
+
+    /** Installs a component grade on the server and persists it with the bike. */
+    public boolean installPartTier(BikePart part, BikePartTier tier) {
+        if (level().isClientSide() || part == null || tier == null || bikeBuild.tier(part) == tier) {
+            return false;
+        }
+        bikeBuild.install(part, tier);
+        return true;
     }
 
     /** Repairs one component by the supplied amount without exceeding its maximum. */
@@ -317,18 +337,24 @@ public final class BikeEntity extends Entity {
         BikeHandlingProfile base = getType() == BikeEntityTypes.DIRT_JUMP
                 ? BikeHandlingProfile.DIRT_JUMP
                 : BikeHandlingProfile.BMX;
-        double drivetrain = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.DRIVETRAIN));
+        double drivetrain = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.DRIVETRAIN))
+                * bikeBuild.accelerationFactor();
         double wheels = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.WHEELS));
-        double brakes = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.BRAKES));
+        double brakes = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.BRAKES))
+                * bikeBuild.brakingFactor();
         double fork = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.FORK));
         double frame = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.FRAME));
+        double buildSpeed = bikeBuild.speedFactor();
+        double buildSteering = bikeBuild.steeringFactor();
+        double buildAirControl = bikeBuild.airControlFactor();
         return new BikeHandlingProfile(
                 base.gravity(), base.airDrag(), base.groundDrag(),
-                base.maximumSpeed() * drivetrain * wheels,
+                base.maximumSpeed() * BikePartConditionModel.handlingFactor(getPartCondition(BikePart.DRIVETRAIN))
+                        * BikePartConditionModel.handlingFactor(getPartCondition(BikePart.WHEELS)) * buildSpeed,
                 base.acceleration() * drivetrain,
                 base.braking() * brakes,
-                base.steeringRate() * wheels * frame,
-                base.airControl() * fork * frame
+                base.steeringRate() * wheels * frame * buildSteering,
+                base.airControl() * fork * frame * buildAirControl
         );
     }
 
