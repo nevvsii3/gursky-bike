@@ -61,8 +61,8 @@ public final class BikeEntity extends Entity {
     private long lastComboEventGameTime = Long.MIN_VALUE;
     private float trickBalance = 1.0F;
     private static final int FALL_RECOVERY_TICKS = 40;
-    private static final double HARD_LANDING_IMPACT = 1.15D;
-    private static final double COLLISION_CRASH_SPEED = 0.75D;
+    private static final double HARD_LANDING_IMPACT = 1.55D;
+    private static final double COLLISION_CRASH_SPEED = 0.95D;
     private int fallRecoveryTicks;
     private float condition = 100.0F;
     private final Map<BikePart, Float> partConditions = new EnumMap<>(BikePart.class);
@@ -562,8 +562,9 @@ public final class BikeEntity extends Entity {
             }
             if (horizontalSpeedSquared > 0.000225D && controlInput.steering() != 0.0F) {
                 double steeringAuthority = onGround() ? 1.0D : profile.airControl();
-                // Positive steering input is left; Minecraft yaw increases to the left.
-                setYRot(getYRot() + (float) (controlInput.steering()
+                // Minecraft yaw increases toward the rider's right for this forward-axis convention.
+                // Invert the input so A/left turns left and D/right turns right.
+                setYRot(getYRot() - (float) (controlInput.steering()
                         * profile.steeringRate() * steeringAuthority));
             }
 
