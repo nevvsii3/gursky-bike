@@ -98,6 +98,9 @@ jobs:
             for attempt in $(seq 1 120); do
               if grep -q 'Done (' smoke-server.log 2>/dev/null; then
                 sleep 3
+                echo 'datapack list enabled'
+                echo 'function gursky_smoke:load'
+                echo 'function gursky_smoke:tick'
                 echo stop
                 exit 0
               fi
