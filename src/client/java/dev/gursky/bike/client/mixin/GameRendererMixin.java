@@ -2,6 +2,7 @@ package dev.gursky.bike.client.mixin;
 
 import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.client.render.BikeEntityRenderer;
+import dev.gursky.bike.client.mixin.MouseHandlerMixin;
 import dev.gursky.bike.entity.BikeEntity;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -37,12 +38,13 @@ public abstract class GameRendererMixin {
             gurskyBike$smokeRenderHookLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_GAME_RENDERER_TAIL_ACTIVE");
         }
-        // Capture the first completed third-person frame containing the mounted
+        // Capture the first completed side-orbited third-person frame containing the mounted
         // rider and both bike variants. The separate mouse assertions still
         // verify first-person lock and free third-person look.
         if (client.player == null
                 || !(client.player.getVehicle() instanceof BikeEntity)
                 || client.options.getCameraType() == CameraType.FIRST_PERSON
+                || !MouseHandlerMixin.smokeCameraOrbitReady()
                 || !BikeEntityRenderer.smokeVisualReady()) {
             return;
         }
