@@ -70,6 +70,7 @@ jobs:
           scoreboard objectives add gsmount dummy
           time set day
           weather clear
+          effect give @a minecraft:night_vision 999999 0 true
           setworldspawn 0 64 0
           fill -16 63 -16 16 63 16 minecraft:grass_block
           fill -16 64 -16 16 90 16 minecraft:air
