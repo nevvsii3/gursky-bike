@@ -49,9 +49,9 @@ public abstract class CameraMixin {
         // frame triangle and rider contact points behind the rider model.
         double sideX = Math.sin(bikeYaw);
         double sideZ = -Math.cos(bikeYaw);
-        double cameraX = bike.getX() + sideX * 2.8D;
-        double cameraY = bike.getY() + 1.65D;
-        double cameraZ = bike.getZ() + sideZ * 2.8D;
+        double cameraX = bike.getX() + sideX * 2.2D;
+        double cameraY = bike.getY() + 1.45D;
+        double cameraZ = bike.getZ() + sideZ * 2.2D;
         double targetX = bike.getX();
         double targetY = bike.getY() + 0.88D;
         double targetZ = bike.getZ();
