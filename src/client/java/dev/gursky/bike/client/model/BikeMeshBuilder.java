@@ -61,10 +61,31 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
-    /** Independently animated crank arms, spindle, and chainring. */
+    /** Rubber grip sleeves, rendered as a separate non-metal material. */
+    public static Mesh buildGrips(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.cockpit().stream()
+                .filter(tube -> tube.partId().startsWith("grip_")).toList());
+        return new Mesh(triangles);
+    }
+
+    /** Independently animated crank arms, spindle, chainring, and platform pedals. */
     public static Mesh buildDrivetrain(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.drivetrain());
+        // Platform pedals sit at the outboard end of each crank arm. Their
+        // broad transverse bodies make the drivetrain read as a real bicycle
+        // instead of bare metal crank rods.
+        for (String crankId : new String[]{"crank_left", "crank_right"}) {
+            BikeModelGeometry.Tube crank = geometry.drivetrain().stream()
+                    .filter(tube -> tube.partId().equals(crankId)).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Missing " + crankId));
+            Vector pedalCenter = midpoint(crank);
+            addCylinder(triangles,
+                    new BikeModelGeometry.Vec3(pedalCenter.x() - 0.065F, pedalCenter.y(), pedalCenter.z()),
+                    new BikeModelGeometry.Vec3(pedalCenter.x() + 0.065F, pedalCenter.y(), pedalCenter.z()),
+                    0.024F, 8);
+        }
         // Derive the chainring from this bike's crank spindle. BMX and Dirt
         // Jump have different bottom-bracket positions, so fixed coordinates
         // make the Dirt Jump chainring visibly miss the crank.
