@@ -177,7 +177,7 @@ jobs:
               xdotool getwindowgeometry --shell "$candidate" 2>/dev/null || true
               xdotool getwindowname "$candidate" 2>/dev/null || true
             done
-            ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || true
+            ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || echo "Headless X11 screenshot fallback unavailable; smoke assertions remain authoritative." || true
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
