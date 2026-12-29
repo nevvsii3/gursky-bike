@@ -129,10 +129,12 @@ public final class BikeEntity extends Entity {
         double wheelbase = dirtJump ? 1.30D : 1.12D;
         double saddleY = dirtJump ? 0.725D : 0.625D;
         double saddleZ = dirtJump ? 0.310D : 0.285D;
-        // Passenger position is the player's feet; this offset places the
-        // pelvis on the saddle for the vanilla riding pose.
+        // Transform the saddle/pelvis target with the bicycle first, then
+        // subtract the vanilla rider's upright hip-to-feet offset in world Y.
+        // Rotating the already-subtracted feet offset made BMX's anchor almost
+        // impossible to move laterally because its local Y nearly equals zero.
         double riderHipOffset = 0.90D;
-        double localY = wheelRadius + saddleY - riderHipOffset;
+        double localY = wheelRadius + saddleY;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitch = Math.toRadians(pitchDegrees);
         double pitchedY = localY * Math.cos(pitch) - localZ * Math.sin(pitch);
@@ -142,7 +144,7 @@ public final class BikeEntity extends Entity {
         double yaw = -Math.toRadians(yawDegrees);
         double worldX = leanedX * Math.cos(yaw) + pitchedZ * Math.sin(yaw);
         double worldZ = -leanedX * Math.sin(yaw) + pitchedZ * Math.cos(yaw);
-        return bikePosition.add(worldX, leanedY, worldZ);
+        return bikePosition.add(worldX, leanedY - riderHipOffset, worldZ);
     }
 
     /**
