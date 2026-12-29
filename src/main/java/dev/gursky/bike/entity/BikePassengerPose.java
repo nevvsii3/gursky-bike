@@ -18,11 +18,12 @@ public final class BikePassengerPose {
         double wheelbase = dirtJump ? 1.30D : 1.12D;
         double saddleY = dirtJump ? 0.725D : 0.625D;
         double saddleZ = dirtJump ? 0.310D : 0.285D;
-        // The passenger position is the player's feet. The vanilla player
-        // torso's lower edge sits 0.75 blocks above those feet; align that
-        // edge with the saddle crown. This is the complete feet-to-hip offset
-        // (the passenger position is not shifted a second time by our code).
-        double riderHipOffset = 0.75D;
+        // Entity passenger coordinates are the player's feet, while the
+        // vanilla PlayerRenderer places the model origin 1.5 blocks above
+        // those feet. Subtract the full feet-to-model-origin distance so the
+        // pelvis/torso is evaluated around the saddle instead of floating
+        // above it. This offset is applied once, here, to the passenger anchor.
+        double riderHipOffset = 1.50D;
         double localY = wheelRadius + saddleY + 0.041D;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitch = Math.toRadians(pitchDegrees);
