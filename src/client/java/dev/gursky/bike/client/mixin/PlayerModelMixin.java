@@ -52,6 +52,7 @@ public abstract class PlayerModelMixin {
     @Unique private static boolean gurskyBike$smokePoseLogged;
     @Unique private static boolean gurskyBike$setupAnimSmokeLogged;
     @Unique private static boolean gurskyBike$syncStateSmokeLogged;
+    @Unique private static boolean gurskyBike$ikReachSmokeLogged;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void gurskyBike$createArticulatedParts(ModelPart root, boolean slim, CallbackInfo callback) {
@@ -155,6 +156,14 @@ public abstract class PlayerModelMixin {
         model.rightPants.yScale = segmentScale;
         model.leftPants.yScale = segmentScale;
 
+        // PlayerModel renders the torso as a separately rotated part. Move the
+        // shoulder and hip pivots through that same transform before solving IK;
+        // otherwise the limbs originate from the un-leaned vanilla skeleton.
+        gurskyBike$followBodyRotation(model.rightArm, model.body);
+        gurskyBike$followBodyRotation(model.leftArm, model.body);
+        gurskyBike$followBodyRotation(model.rightLeg, model.body);
+        gurskyBike$followBodyRotation(model.leftLeg, model.body);
+
         Vec3 rightGrip = worldToPlayerModel(rider, bikePointToWorld(
                 bike, geometry, rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation));
         Vec3 leftGrip = worldToPlayerModel(rider, bikePointToWorld(
@@ -166,20 +175,55 @@ public abstract class PlayerModelMixin {
                 bike, geometry, rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_right").end(),
                         animation.crankRotation()), animation));
 
-        applyLimb(model.rightArm, model.rightSleeve, gurskyBike$rightForearm,
+        double rightArmReachError = applyLimb(model.rightArm, model.rightSleeve, gurskyBike$rightForearm,
                 gurskyBike$rightForearmSleeve, rightGrip, new Vec3(-1.0D, 0.0D, 0.18D), 6.75D);
-        applyLimb(model.leftArm, model.leftSleeve, gurskyBike$leftForearm,
+        double leftArmReachError = applyLimb(model.leftArm, model.leftSleeve, gurskyBike$leftForearm,
                 gurskyBike$leftForearmSleeve, leftGrip, new Vec3(1.0D, 0.0D, 0.18D), 6.75D);
-        applyLimb(model.rightLeg, model.rightPants, gurskyBike$rightShin,
+        double rightLegReachError = applyLimb(model.rightLeg, model.rightPants, gurskyBike$rightShin,
                 gurskyBike$rightShinPants, rightPedal, new Vec3(-0.25D, 0.0D, 1.0D), 6.75D);
-        applyLimb(model.leftLeg, model.leftPants, gurskyBike$leftShin,
+        double leftLegReachError = applyLimb(model.leftLeg, model.leftPants, gurskyBike$leftShin,
                 gurskyBike$leftShinPants, leftPedal, new Vec3(0.25D, 0.0D, 1.0D), 6.75D);
+
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$ikReachSmokeLogged) {
+            gurskyBike$ikReachSmokeLogged = true;
+            double worstReachError = Math.max(Math.max(rightArmReachError, leftArmReachError),
+                    Math.max(rightLegReachError, leftLegReachError));
+            if (worstReachError <= 0.75D) {
+                GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_IK_REACH_OK armR={} armL={} legR={} legL={}",
+                        rightArmReachError, leftArmReachError, rightLegReachError, leftLegReachError);
+            } else {
+                GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_IK_REACH_FAILED armR={} armL={} legR={} legL={}",
+                        rightArmReachError, leftArmReachError, rightLegReachError, leftLegReachError);
+            }
+        }
     }
 
     @Unique
-    private static void applyLimb(ModelPart upper, ModelPart upperOverlay,
-                                  ModelPart lower, ModelPart lowerOverlay,
-                                  Vec3 target, Vec3 bendHint, double segmentLength) {
+    private static void gurskyBike$followBodyRotation(ModelPart limb, ModelPart body) {
+        double x = limb.x - body.x;
+        double y = limb.y - body.y;
+        double z = limb.z - body.z;
+
+        // ModelPart applies X, then Y, then Z rotations to a point in its local
+        // space (the resulting matrix is Rz * Ry * Rx).
+        double cosX = Math.cos(body.xRot), sinX = Math.sin(body.xRot);
+        double rotatedY = y * cosX - z * sinX;
+        double rotatedZ = y * sinX + z * cosX;
+
+        double cosY = Math.cos(body.yRot), sinY = Math.sin(body.yRot);
+        double rotatedX = x * cosY + rotatedZ * sinY;
+        double finalZ = -x * sinY + rotatedZ * cosY;
+
+        double cosZ = Math.cos(body.zRot), sinZ = Math.sin(body.zRot);
+        double finalX = rotatedX * cosZ - rotatedY * sinZ;
+        double finalY = rotatedX * sinZ + rotatedY * cosZ;
+        limb.setPos(body.x + (float) finalX, body.y + (float) finalY, body.z + (float) finalZ);
+    }
+
+    @Unique
+    private static double applyLimb(ModelPart upper, ModelPart upperOverlay,
+                                    ModelPart lower, ModelPart lowerOverlay,
+                                    Vec3 target, Vec3 bendHint, double segmentLength) {
         Vec3 origin = new Vec3(upper.x, upper.y, upper.z);
         BikeRiderIK.Solution solution = BikeRiderIK.solve(
                 origin, target, segmentLength, segmentLength, bendHint);
@@ -190,6 +234,7 @@ public abstract class PlayerModelMixin {
         setLowerPart(lowerOverlay, solution.joint(), solution.lowerDirection());
         lower.visible = true;
         lowerOverlay.visible = true;
+        return solution.reachableTarget().distanceTo(target);
     }
 
     @Unique
