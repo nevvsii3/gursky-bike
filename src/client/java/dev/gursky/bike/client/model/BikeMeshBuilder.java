@@ -109,6 +109,49 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
+    /** Flexible front and rear brake-hose runs, modeled as fine segmented cylinders. */
+    public static Mesh buildBrakeCables(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        BikeModelGeometry.Tube head = findGeometryTube(geometry, "head_tube");
+        BikeModelGeometry.Tube leftLever = findGeometryTube(geometry, "brake_lever_left");
+        BikeModelGeometry.Tube rightLever = findGeometryTube(geometry, "brake_lever_right");
+        BikeModelGeometry.Tube seatPost = findGeometryTube(geometry, "seat_post");
+        Vector headTop = vector(head.end());
+        Vector rearCenter = vector(geometry.rearWheel().center());
+        Vector frontCenter = vector(geometry.frontWheel().center());
+        Vector rearLever = vector(leftLever.end());
+        Vector frontLever = vector(rightLever.end());
+        Vector seatTop = vector(seatPost.start());
+
+        // Rear hose follows the top tube/seat cluster before dropping to the
+        // rear brake. The front hose loops from the lever around the head tube
+        // to the fork-mounted caliper.
+        BikeModelGeometry.Vec3 rearA = new BikeModelGeometry.Vec3(
+                rearLever.x(), headTop.y() + 0.045F, headTop.z() - 0.10F);
+        BikeModelGeometry.Vec3 rearB = new BikeModelGeometry.Vec3(
+                0.055F, seatTop.y() + 0.015F, seatTop.z() + 0.015F);
+        BikeModelGeometry.Vec3 rearC = new BikeModelGeometry.Vec3(
+                geometry.rearWheel().width() * 0.82F,
+                rearCenter.y() + geometry.rearWheel().radius() * 0.52F,
+                rearCenter.z() + 0.045F);
+        addCylinder(triangles, leftLever.end(), rearA, 0.0045F, 6);
+        addCylinder(triangles, rearA, rearB, 0.0045F, 6);
+        addCylinder(triangles, rearB, rearC, 0.0045F, 6);
+
+        BikeModelGeometry.Vec3 frontA = new BikeModelGeometry.Vec3(
+                frontLever.x(), headTop.y() + 0.055F, headTop.z() + 0.035F);
+        BikeModelGeometry.Vec3 frontB = new BikeModelGeometry.Vec3(
+                -0.075F, headTop.y() - 0.12F, headTop.z() + 0.055F);
+        BikeModelGeometry.Vec3 frontC = new BikeModelGeometry.Vec3(
+                -geometry.frontWheel().width() * 0.82F,
+                frontCenter.y() + geometry.frontWheel().radius() * 0.52F,
+                frontCenter.z() - 0.045F);
+        addCylinder(triangles, rightLever.end(), frontA, 0.0045F, 6);
+        addCylinder(triangles, frontA, frontB, 0.0045F, 6);
+        addCylinder(triangles, frontB, frontC, 0.0045F, 6);
+        return new Mesh(triangles);
+    }
+
     /** Padded saddle shell, separate from the painted metal chassis. */
     public static Mesh buildSaddle(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
