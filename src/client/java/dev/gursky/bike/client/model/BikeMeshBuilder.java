@@ -14,6 +14,7 @@ public final class BikeMeshBuilder {
     private static final int TUBE_SIDES = 8;
     private static final int TIRE_SEGMENTS = 24;
     private static final int TIRE_CROSS_SECTION = 6;
+    private static final int TREAD_SEGMENTS = 40;
 
     private BikeMeshBuilder() {
     }
@@ -335,6 +336,19 @@ public final class BikeMeshBuilder {
                 Vertex v01 = tireVertex(center, majorRadius, minorRadius, halfWidth, a0, b1);
                 quad(output, v00, v10, v11, v01);
             }
+        }
+
+        // Subtle transverse tread ribs on the crown give the rubber tire
+        // a real MTB/BMX profile instead of a perfectly smooth torus.
+        float treadRadius = majorRadius + minorRadius * 0.96F;
+        for (int i = 0; i < TREAD_SEGMENTS; i++) {
+            float angle = (float) (Math.PI * 2.0 * i / TREAD_SEGMENTS);
+            float y = center.y() + treadRadius * (float) Math.cos(angle);
+            float z = center.z() + treadRadius * (float) Math.sin(angle);
+            addCylinder(output,
+                    new BikeModelGeometry.Vec3(center.x() - halfWidth * 0.78F, y, z),
+                    new BikeModelGeometry.Vec3(center.x() + halfWidth * 0.78F, y, z),
+                    Math.max(0.0045F, wheel.radius() * 0.018F), 5);
         }
 
         // Hub and spokes are intentionally omitted here. They are emitted once
