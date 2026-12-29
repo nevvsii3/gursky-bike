@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "GURSKY_BIKE",
   "description": "A BMX and dirt-jump riding experience for Minecraft.",
-  "authors": ["GURSKY_BIKE contributors"],
+  "authors": [
+    "GURSKY_BIKE contributors"
+  ],
   "contact": {
     "sources": "https://github.com/nevvsii3/gursky-bike"
   },
@@ -26,5 +28,8 @@
     "fabric-lifecycle-events-v1": "*",
     "fabric-networking-api-v1": "*",
     "fabric-rendering-v1": "*"
-  }
+  },
+  "mixins": [
+    "gursky_bike.mixins.json"
+  ]
 }
