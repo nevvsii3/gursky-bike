@@ -39,6 +39,15 @@ public final class BikeLogicChecks {
         require(Math.abs(geometry.frontWheel().center().y()) < 1.0E-5F
                         && Math.abs(geometry.rearWheel().center().y()) < 1.0E-5F,
                 name + " axle centers must be at the ground-plane origin before wheel-radius lift");
+
+        require(Math.abs(geometry.frontWheelPivotZ() - geometry.frontWheel().center().z()) < 1.0E-6F
+                        && Math.abs(geometry.rearWheelPivotZ() - geometry.rearWheel().center().z()) < 1.0E-6F,
+                name + " wheel rotation pivots must stay on the actual axle centers");
+        require(Math.abs((geometry.frontWheelPivotZ() - geometry.wheelbase() * 0.5F)
+                        - geometry.wheelbase() * 0.5F) < 1.0E-5F
+                        && Math.abs((geometry.rearWheelPivotZ() - geometry.wheelbase() * 0.5F)
+                        + geometry.wheelbase() * 0.5F) < 1.0E-5F,
+                name + " centered render transform must place both axles symmetrically");
         require(geometry.frontWheel().spokes() == 36 && geometry.rearWheel().spokes() == 36,
                 name + " must have 36 spokes per wheel");
         require(hasTube(geometry, "head_tube"), name + " has no steering pivot tube");
