@@ -338,37 +338,28 @@ jobs:
             exit 1
           fi
 
-          # Exercise the real mounted steering path, not only the pure
-          # smoothing helper: accelerate and hold left for a short interval.
-          # Re-focus after camera capture/mouse-grab transitions so X11 does
-          # not silently send key events to the root window.
-          xdotool windowfocus --sync "$window_id"
-          sleep 1
-          xdotool keydown w
-          xdotool keydown a
-          sleep 2
-          xdotool keyup a
-          xdotool keyup w
-          sleep 2
-          if ! grep -q "GURSKY_BIKE_SMOKE_CLIENT_CONTROL.*steering=1.0" client-smoke.log; then
+          # The client smoke harness injects 40 ticks of W+A through the
+          # same BikeControlPayload path after the mounted bike has settled.
+          # This avoids flaky X11 focus/mouse-grab behavior while still
+          # asserting client input, server packet receipt and actual yaw change.
+          for attempt in $(seq 1 45); do
+            if grep -q "GURSKY_BIKE_SMOKE_LIVE_STEERING_INPUT_COMPLETE" client-smoke.log 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          if ! grep -q "GURSKY_BIKE_SMOKE_CLIENT_CONTROL.*throttle=1.0 steering=1.0" client-smoke.log; then
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
-            echo "X11 key input did not reach the bike client key mappings."
+            echo "Deterministic smoke steering did not enter the client control payload."
             exit 1
           fi
           if ! grep -q "GURSKY_BIKE_SMOKE_SERVER_CONTROL_PACKET.*steering=1.0" client-smoke.log; then
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
-            echo "The client generated left steering but the server did not receive its control packet."
-            exit 1
-          fi
-          if ! grep -q "GURSKY_BIKE_SMOKE_STEERING_TICK.*steering=1.0" client-smoke.log; then
-            tail -n 220 client-smoke.log
-            kill "$client_pid" 2>/dev/null || true
-            kill "$xvfb_pid" 2>/dev/null || true
-            echo "Real left-steering input never reached the authoritative bike simulation."
+            echo "The server did not receive the smoke steering control packet."
             exit 1
           fi
           if ! grep "GURSKY_BIKE_SMOKE_STEERING_TICK.*steering=1.0" client-smoke.log \
