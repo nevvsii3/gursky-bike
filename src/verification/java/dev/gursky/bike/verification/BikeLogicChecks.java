@@ -510,11 +510,13 @@ public final class BikeLogicChecks {
         verifyIkAngles(arm.lowerDirection(), "forearm");
 
         Vec3 hip = new Vec3(1.9D, 12.0D, 0.0D);
-        Vec3 pedal = new Vec3(1.7D, 6.5D, 0.9D);
+        Vec3 pedal = new Vec3(1.7D, 6.5D, -0.9D);
         BikeRiderIK.Solution leg = BikeRiderIK.solve(
-                hip, pedal, 6.5D, 6.5D, new Vec3(0.35D, 0.0D, 1.0D));
+                hip, pedal, 6.5D, 6.5D, BikeRiderIK.forwardKneeBendHint(0.35D));
         require(leg.reachableTarget().distanceTo(pedal) < 1.0E-4D,
                 "Pedal target must remain reachable through a bent knee");
+        require(leg.joint().z() < 0.0D,
+                "Knee joint must bend toward the front of the bicycle, not behind the rider");
         verifyIkAngles(leg.upperDirection(), "thigh");
         verifyIkAngles(leg.lowerDirection(), "shin");
 
