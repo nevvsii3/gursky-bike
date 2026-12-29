@@ -57,10 +57,10 @@ public abstract class CameraMixin {
         // camera clipped through the bicycle and hid the rider behind large
         // foreground polygons in the framebuffer.
         double cameraX = bike.getX() + sideX * 2.45D + forwardX * 0.72D;
-        double cameraY = bike.getY() + 1.35D;
+        double cameraY = bike.getY() + 1.70D;
         double cameraZ = bike.getZ() + sideZ * 2.45D + forwardZ * 0.42D;
         double targetX = bike.getX();
-        double targetY = bike.getY() + 0.76D;
+        double targetY = bike.getY() + 1.11D;
         double targetZ = bike.getZ();
 
         double dx = targetX - cameraX;
