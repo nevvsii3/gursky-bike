@@ -79,6 +79,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
                 ))
         );
 
+        ClientTickEvents.START_CLIENT_TICK.register(GurskyBikeClient::lockRiderCamera);
         ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickControls);
         GurskyBike.LOGGER.info("GURSKY_BIKE rider key mappings registered.");
     }
@@ -139,6 +140,19 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static void resetAnimationState() {
         previousAnimationState = BikeAnimationState.REST;
         animationState = BikeAnimationState.REST;
+    }
+
+    /**
+     * Clamp the view before input processing as well as after the control tick.
+     * The end-of-tick assignment below remains as a final correction if the
+     * vehicle yaw changed during server/client entity interpolation.
+     */
+    private static void lockRiderCamera(Minecraft client) {
+        if (client.player == null || !(client.player.getVehicle() instanceof BikeEntity bike)) {
+            return;
+        }
+        client.player.setYRot(bike.getYRot());
+        client.player.setXRot(0.0F);
     }
 
     private static void tickControls(Minecraft client) {
