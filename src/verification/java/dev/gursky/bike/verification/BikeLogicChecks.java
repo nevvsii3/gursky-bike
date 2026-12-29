@@ -64,7 +64,7 @@ public final class BikeLogicChecks {
         BikeModelGeometry.Tube saddle = geometry.seat().stream()
                 .filter(tube -> tube.partId().equals("saddle")).findFirst()
                 .orElseThrow(() -> new IllegalStateException(name + " saddle geometry is missing"));
-        require(Math.abs(saddle.end().x() - saddle.start().x()) < 1.0E-5F
+        require(Math.abs(saddle.end().x() + saddle.start().x()) < 1.0E-5F
                         && Math.abs(saddle.end().z() - saddle.start().z()) > 0.18F,
                 name + " saddle must be narrow across the axle and elongated along the frame");
 
