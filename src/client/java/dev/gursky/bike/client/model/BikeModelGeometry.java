@@ -107,12 +107,15 @@ public record BikeModelGeometry(
                         new Tube("front_peg_right", front.offset(.085F,0,0), front.offset(.235F,0,0), .020F)
                 ),
                 List.of(
-                        new Tube("handlebar", bar.offset(-.31F,0,0), bar.offset(.31F,0,0), .020F),
+                        // Three-piece swept BMX bar: shallow backsweep and a padded centre
+                        // crossbar create a visibly different cockpit silhouette.
+                        new Tube("handlebar_left", bar.offset(-.075F,0,0), bar.offset(-.31F,0,-.055F), .020F),
+                        new Tube("handlebar_center", bar.offset(-.075F,0,0), bar.offset(.075F,0,0), .020F),
+                        new Tube("handlebar_right", bar.offset(.075F,0,0), bar.offset(.31F,0,-.055F), .020F),
                         new Tube("stem", headTop, bar, .036F),
-                        // A compact padded BMX crossbar is a distinct silhouette detail.
                         new Tube("bar_crossbar_pad", bar.offset(-.085F,0,0), bar.offset(.085F,0,0), .050F),
-                        new Tube("grip_left", bar.offset(-.22F,0,0), bar.offset(-.32F,0,0), .030F),
-                        new Tube("grip_right", bar.offset(.22F,0,0), bar.offset(.32F,0,0), .030F),
+                        new Tube("grip_left", bar.offset(-.22F,0,-.039F), bar.offset(-.32F,0,-.055F), .030F),
+                        new Tube("grip_right", bar.offset(.22F,0,-.039F), bar.offset(.32F,0,-.055F), .030F),
                         new Tube("brake_lever_left", bar.offset(-.22F,0,0), bar.offset(-.24F,-.075F,.035F), .008F),
                         new Tube("brake_lever_right", bar.offset(.22F,0,0), bar.offset(.24F,-.075F,.035F), .008F)
                 ),
@@ -171,10 +174,13 @@ public record BikeModelGeometry(
                         new Tube("front_dropout_right",front.offset(.095F,0,0),front.offset(.0525F,0,0),.025F)
                 ),
                 List.of(
-                        new Tube("handlebar",bar.offset(-.36F,0,0),bar.offset(.36F,0,0),.023F),
+                        // Wider, slightly backswept riser bar for the Dirt Jump.
+                        new Tube("handlebar_left",bar.offset(-.085F,0,0),bar.offset(-.36F,0,-.065F),.023F),
+                        new Tube("handlebar_center",bar.offset(-.085F,0,0),bar.offset(.085F,0,0),.023F),
+                        new Tube("handlebar_right",bar.offset(.085F,0,0),bar.offset(.36F,0,-.065F),.023F),
                         new Tube("stem",headTop,bar,.041F),
-                        new Tube("grip_left",bar.offset(-.25F,0,0),bar.offset(-.37F,0,0),.033F),
-                        new Tube("grip_right",bar.offset(.25F,0,0),bar.offset(.37F,0,0),.033F),
+                        new Tube("grip_left",bar.offset(-.25F,0,-.042F),bar.offset(-.37F,0,-.065F),.033F),
+                        new Tube("grip_right",bar.offset(.25F,0,-.042F),bar.offset(.37F,0,-.065F),.033F),
                         new Tube("brake_lever_left",bar.offset(-.25F,0,0),bar.offset(-.27F,-.09F,.04F),.009F),
                         new Tube("brake_lever_right",bar.offset(.25F,0,0),bar.offset(.27F,-.09F,.04F),.009F)
                 ),
