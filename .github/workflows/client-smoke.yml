@@ -275,7 +275,7 @@ jobs:
             echo "Minecraft framebuffer screenshot was unavailable; using X11 fallback."
             ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || echo "Headless X11 screenshot fallback unavailable; smoke assertions remain authoritative."
           fi
-          grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_SERVER_MOUNTED|GURSKY_BIKE_SMOKE_MOUSE_LOOK_BLOCKED|GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK|GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK" client-smoke.log
+          grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_SERVER_MOUNTED|GURSKY_BIKE_SMOKE_MOUSE_LOOK_BLOCKED|GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK|GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK|GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED" client-smoke.log
           tail -n 160 client-smoke.log
 
           kill "$client_pid" 2>/dev/null || true
