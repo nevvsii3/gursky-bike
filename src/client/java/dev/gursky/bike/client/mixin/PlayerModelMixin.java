@@ -221,19 +221,6 @@ public abstract class PlayerModelMixin {
         gurskyBike$rightUpperPants.visible = true;
         gurskyBike$leftUpperPants.visible = true;
 
-        if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokePoseLogged) {
-            gurskyBike$smokePoseLogged = true;
-            GurskyBike.LOGGER.info(
-                    "GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED invisible={} invisibleToViewer={} spectator={} camera={} headVisible={} bodyVisible={} armSegmentsVisible={} legSegmentsVisible={} vanillaLimbsHidden={}",
-                    rider.isInvisible(), rider.isInvisibleTo(client.player), rider.isSpectator(),
-                    client.options.getCameraType(), model.head.visible, model.body.visible,
-                    gurskyBike$rightUpperArm.visible && gurskyBike$leftUpperArm.visible
-                            && gurskyBike$rightForearm.visible && gurskyBike$leftForearm.visible,
-                    gurskyBike$rightUpperLeg.visible && gurskyBike$leftUpperLeg.visible
-                            && gurskyBike$rightShin.visible && gurskyBike$leftShin.visible,
-                    !model.rightArm.visible && !model.leftArm.visible
-                            && !model.rightLeg.visible && !model.leftLeg.visible);
-        }
         if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
                 && !gurskyBike$syncStateSmokeLogged
                 && bike.getPartTier(BikePart.WHEELS) == BikePartTier.PRO
@@ -338,6 +325,20 @@ public abstract class PlayerModelMixin {
         double leftLegReachError = applyLimb(gurskyBike$leftUpperLeg, gurskyBike$leftUpperPants,
                 gurskyBike$leftShin, gurskyBike$leftShinPants, leftPedal,
                 BikeRiderIK.forwardKneeBendHint(0.25D), 6.0D);
+
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokePoseLogged) {
+            gurskyBike$smokePoseLogged = true;
+            GurskyBike.LOGGER.info(
+                    "GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED invisible={} invisibleToViewer={} spectator={} camera={} headVisible={} bodyVisible={} armSegmentsVisible={} legSegmentsVisible={} vanillaLimbsHidden={}",
+                    rider.isInvisible(), rider.isInvisibleTo(client.player), rider.isSpectator(),
+                    client.options.getCameraType(), model.head.visible, model.body.visible,
+                    gurskyBike$rightUpperArm.visible && gurskyBike$leftUpperArm.visible
+                            && gurskyBike$rightForearm.visible && gurskyBike$leftForearm.visible,
+                    gurskyBike$rightUpperLeg.visible && gurskyBike$leftUpperLeg.visible
+                            && gurskyBike$rightShin.visible && gurskyBike$leftShin.visible,
+                    !model.rightArm.visible && !model.leftArm.visible
+                            && !model.rightLeg.visible && !model.leftLeg.visible);
+        }
 
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$ikReachSmokeLogged) {
             gurskyBike$ikReachSmokeLogged = true;
