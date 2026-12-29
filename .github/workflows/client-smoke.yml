@@ -230,18 +230,27 @@ jobs:
             exit 1
           fi
 
-          for attempt in $(seq 1 15); do
-            if grep -q "GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED" client-smoke.log 2>/dev/null; then
+          for attempt in $(seq 1 20); do
+            if grep -q "GURSKY_BIKE_SMOKE_BMX_RENDERED_BLACK" client-smoke.log 2>/dev/null \
+              && grep -q "GURSKY_BIKE_SMOKE_DIRT_JUMP_RENDERED_BLUE" client-smoke.log 2>/dev/null; then
               break
             fi
             sleep 1
           done
 
-          if ! grep -q "GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED" client-smoke.log; then
+          if ! grep -q "GURSKY_BIKE_SMOKE_BMX_RENDERED_BLACK.*frameColor=0xFF080A0F" client-smoke.log; then
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
-            echo "The procedural bicycle renderer never submitted geometry."
+            echo "The BMX renderer did not submit its satin-black frame material."
+            exit 1
+          fi
+
+          if ! grep -q "GURSKY_BIKE_SMOKE_DIRT_JUMP_RENDERED_BLUE.*frameColor=0xFF0756D8" client-smoke.log; then
+            tail -n 220 client-smoke.log
+            kill "$client_pid" 2>/dev/null || true
+            kill "$xvfb_pid" 2>/dev/null || true
+            echo "The Dirt Jump renderer did not submit its cobalt-blue frame material."
             exit 1
           fi
 
@@ -364,7 +373,7 @@ jobs:
             echo "Minecraft framebuffer screenshot was unavailable; using X11 fallback."
             ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || echo "Headless X11 screenshot fallback unavailable; smoke assertions remain authoritative."
           fi
-          grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_IK_REACH_OK|GURSKY_BIKE_SMOKE_SERVER_MOUNTED|GURSKY_BIKE_SMOKE_THIRD_PERSON_LOOK_ALLOWED|GURSKY_BIKE_SMOKE_FIRST_PERSON_MOUSE_LOCKED|GURSKY_BIKE_SMOKE_BUNNY_HOP_ACCEPTED|GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK|GURSKY_BIKE_SMOKE_GIVE_IDS_OK|GURSKY_BIKE_SMOKE_PART_REPAIRS_OK|GURSKY_BIKE_SMOKE_PART_REPLACEMENTS_OK|GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK|GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED|GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED" client-smoke.log
+          grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_IK_REACH_OK|GURSKY_BIKE_SMOKE_SERVER_MOUNTED|GURSKY_BIKE_SMOKE_THIRD_PERSON_LOOK_ALLOWED|GURSKY_BIKE_SMOKE_FIRST_PERSON_MOUSE_LOCKED|GURSKY_BIKE_SMOKE_BUNNY_HOP_ACCEPTED|GURSKY_BIKE_SMOKE_DIRT_JUMP_SPAWNED|GURSKY_BIKE_SMOKE_BMX_RENDERED_BLACK|GURSKY_BIKE_SMOKE_DIRT_JUMP_RENDERED_BLUE|GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK|GURSKY_BIKE_SMOKE_GIVE_IDS_OK|GURSKY_BIKE_SMOKE_PART_REPAIRS_OK|GURSKY_BIKE_SMOKE_PART_REPLACEMENTS_OK|GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK|GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED|GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED" client-smoke.log
           tail -n 160 client-smoke.log
 
           kill "$client_pid" 2>/dev/null || true
