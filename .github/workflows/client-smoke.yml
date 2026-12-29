@@ -346,14 +346,14 @@ jobs:
           xdotool keyup a
           xdotool keyup w
           sleep 2
-          if ! grep -q "GURSKY_BIKE_SMOKE_STEERING_TICK.*steering=-1.0" client-smoke.log; then
+          if ! grep -q "GURSKY_BIKE_SMOKE_STEERING_TICK.*steering=1.0" client-smoke.log; then
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
             echo "Real left-steering input never reached the authoritative bike simulation."
             exit 1
           fi
-          if ! grep "GURSKY_BIKE_SMOKE_STEERING_TICK.*steering=-1.0" client-smoke.log \
+          if ! grep "GURSKY_BIKE_SMOKE_STEERING_TICK.*steering=1.0" client-smoke.log \
               | awk 'match($0, /yawBefore=([-0-9.]+).*yawAfter=([-0-9.]+)/, m) && (m[1] != m[2]) { found=1 } END { exit !found }'; then
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
