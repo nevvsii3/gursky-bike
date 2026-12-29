@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Server-authoritative validation for incoming rider controls. */
 public final class BikeNetworking {
+    private static long lastSmokeControlReceiverLogTick = Long.MIN_VALUE;
+
     private BikeNetworking() {
     }
 
@@ -75,11 +77,28 @@ public final class BikeNetworking {
 
         ServerPlayNetworking.registerGlobalReceiver(BikeControlPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
+            boolean smoke = Boolean.getBoolean("gursky_bike.smokeTest");
+            long gameTime = player.level().getGameTime();
+            boolean logSmokePacket = smoke
+                    && (lastSmokeControlReceiverLogTick == Long.MIN_VALUE
+                    || gameTime - lastSmokeControlReceiverLogTick >= 5L);
+            if (logSmokePacket) {
+                lastSmokeControlReceiverLogTick = gameTime;
+                GurskyBike.LOGGER.info(
+                        "GURSKY_BIKE_SMOKE_CONTROL_RECEIVER_ENTER throttle={} steering={} vehicle={} passengers={}",
+                        payload.throttle(), payload.steering(),
+                        player.getVehicle() == null ? "none" : player.getVehicle().getType(),
+                        player.getVehicle() == null ? 0 : player.getVehicle().getPassengers().size());
+            }
 
             // Never trust a client-selected entity id: only accept the bike the player currently rides.
             if (!(player.getVehicle() instanceof BikeEntity bike)
                     || bike.getPassengers().size() != 1
                     || !bike.getPassengers().contains(player)) {
+                if (logSmokePacket) {
+                    GurskyBike.LOGGER.warn("GURSKY_BIKE_SMOKE_CONTROL_REJECTED riderVehicle={} passengers={}",
+                            player.getVehicle(), player.getVehicle() == null ? 0 : player.getVehicle().getPassengers().size());
+                }
                 return;
             }
 
