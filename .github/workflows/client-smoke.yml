@@ -392,8 +392,18 @@ jobs:
             exit 1
           fi
           screenshot=""
+          screenshot_name="$(sed -n 's/.*Saved screenshot as //p' client-smoke.log | tail -n 1 | tr -d '\r')"
+          game_dir="$(sed -n 's/.*GURSKY_BIKE_SMOKE_SCREENSHOT_GAME_DIR //p' client-smoke.log | tail -n 1 | tr -d '\r')"
           for attempt in $(seq 1 30); do
-            screenshot="$(find . -type f -path '*/screenshots/*.png' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
+            if [ -n "$screenshot_name" ] && [ -n "$game_dir" ]; then
+              screenshot="$game_dir/screenshots/$screenshot_name"
+            fi
+            if [ -z "$screenshot" ] || [ ! -s "$screenshot" ]; then
+              screenshot="$(find "$HOME" -type f -name "$screenshot_name" -print -quit 2>/dev/null || true)"
+            fi
+            if [ -z "$screenshot" ] || [ ! -s "$screenshot" ]; then
+              screenshot="$(find . -type f -path '*/screenshots/*.png' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
+            fi
             if [ -n "$screenshot" ] && [ -s "$screenshot" ]; then
               cp "$screenshot" /tmp/gursky-bike-smoke.png
               break
