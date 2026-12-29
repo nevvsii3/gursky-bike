@@ -373,14 +373,6 @@ public final class GurskyBikeClient implements ClientModInitializer {
         }
         player.setItemInHand(hand, ItemStack.EMPTY);
 
-        boolean hopAccepted = bike.tryBunnyHop();
-        if (hopAccepted && bike.getDeltaMovement().y >= 0.46D) {
-            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_BUNNY_HOP_ACCEPTED");
-        } else {
-            GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_BUNNY_HOP_FAILED onGround={} velocityY={}",
-                    bike.onGround(), bike.getDeltaMovement().y);
-        }
-
         BikeEntity dirtJump = BikeEntityTypes.DIRT_JUMP.create(
                 player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         if (dirtJump != null) {
