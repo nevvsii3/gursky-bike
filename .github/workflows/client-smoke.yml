@@ -393,7 +393,7 @@ jobs:
           fi
           screenshot=""
           for attempt in $(seq 1 30); do
-            screenshot="$(find . -type f -path '*/screenshots/*.png' -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
+            screenshot="$(find . -type f -path '*/screenshots/*.png' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
             if [ -n "$screenshot" ] && [ -s "$screenshot" ]; then
               cp "$screenshot" /tmp/gursky-bike-smoke.png
               break
@@ -416,8 +416,8 @@ jobs:
           fi
           screenshot_stats="$(ffmpeg -hide_banner -i /tmp/gursky-bike-smoke.png \
             -vf "signalstats,metadata=print" -frames:v 1 -f null - 2>&1 || true)"
-          y_average="$(printf '%s\\n' "$screenshot_stats" | sed -n 's/.*lavfi.signalstats.YAVG=//p' | tail -n 1)"
-          y_max="$(printf '%s\\n' "$screenshot_stats" | sed -n 's/.*lavfi.signalstats.YMAX=//p' | tail -n 1)"
+          y_average="$(printf '%s\n' "$screenshot_stats" | sed -n 's/.*lavfi.signalstats.YAVG=//p' | tail -n 1)"
+          y_max="$(printf '%s\n' "$screenshot_stats" | sed -n 's/.*lavfi.signalstats.YMAX=//p' | tail -n 1)"
           if [ -z "$y_average" ] || [ -z "$y_max" ] \
             || ! awk -v avg="$y_average" -v peak="$y_max" 'BEGIN { exit !(avg >= 30.0 && peak >= 96.0) }'; then
             echo "Minecraft framebuffer is blank/black; render submission alone is not visual proof."
