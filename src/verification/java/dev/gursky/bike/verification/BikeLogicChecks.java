@@ -80,6 +80,7 @@ public final class BikeLogicChecks {
         verifyFrontEndGripSeparation(geometry, name);
         verifyMesh(BikeMeshBuilder.buildDrivetrain(geometry), name + " metallic crankset");
         verifyMesh(BikeMeshBuilder.buildPedals(geometry), name + " black platform pedals");
+        verifyPedalPlacement(geometry, name);
         verifyMesh(BikeMeshBuilder.buildChain(geometry), name + " chain");
         verifyMesh(BikeMeshBuilder.buildWheel(geometry.frontWheel()), name + " front tire");
         verifyMesh(BikeMeshBuilder.buildWheel(geometry.rearWheel()), name + " rear tire");
@@ -91,6 +92,41 @@ public final class BikeLogicChecks {
         verifyMesh(BikeMeshBuilder.buildBrakeRotor(geometry.rearWheel()), name + " rear rotor");
         verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.frontWheel()), name + " front caliper");
         verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.rearWheel()), name + " rear caliper");
+    }
+
+    /** Ensure both black platform pedals are centered on their crank-arm ends. */
+    private static void verifyPedalPlacement(BikeModelGeometry geometry, String name) {
+        BikeMeshBuilder.Mesh pedals = BikeMeshBuilder.buildPedals(geometry);
+        // Two 8-sided cylinders produce 2 * 8 quads * 2 triangles * 3 vertices.
+        require(pedals.vertexCount() == 96,
+                name + " must render exactly two independent 8-sided platform pedals");
+
+        float expectedMinX = Float.POSITIVE_INFINITY;
+        float expectedMaxX = Float.NEGATIVE_INFINITY;
+        for (String crankId : new String[]{"crank_left", "crank_right"}) {
+            BikeModelGeometry.Tube crank = geometry.drivetrain().stream()
+                    .filter(tube -> tube.partId().equals(crankId))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(name + " is missing " + crankId));
+            expectedMinX = Math.min(expectedMinX, crank.end().x() - 0.065F);
+            expectedMaxX = Math.max(expectedMaxX, crank.end().x() + 0.065F);
+        }
+
+        float actualMinX = Float.POSITIVE_INFINITY;
+        float actualMaxX = Float.NEGATIVE_INFINITY;
+        for (BikeMeshBuilder.Triangle triangle : pedals.triangles()) {
+            for (BikeMeshBuilder.Vertex vertex : new BikeMeshBuilder.Vertex[]{
+                    triangle.a(), triangle.b(), triangle.c()}) {
+                require(Float.isFinite(vertex.x()) && Float.isFinite(vertex.y())
+                                && Float.isFinite(vertex.z()),
+                        name + " platform pedal contains a non-finite vertex");
+                actualMinX = Math.min(actualMinX, vertex.x());
+                actualMaxX = Math.max(actualMaxX, vertex.x());
+            }
+        }
+        require(Math.abs(actualMinX - expectedMinX) < 1.0E-4F
+                        && Math.abs(actualMaxX - expectedMaxX) < 1.0E-4F,
+                name + " platform pedals are not centered on both crank-arm ends");
     }
 
     private static void verifyFrontEndGripSeparation(BikeModelGeometry geometry, String name) {
