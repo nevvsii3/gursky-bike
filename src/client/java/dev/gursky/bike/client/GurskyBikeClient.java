@@ -475,7 +475,13 @@ public final class GurskyBikeClient implements ClientModInitializer {
         // equivalent inputs. Both are edge-detected together, so Space works
         // even when one mapping's click counter is consumed by vanilla input.
         boolean jumpDown = client.options.keyJump.isDown() || bunnyHop.isDown();
-        boolean jumpPressed = jumpDown && !wasVanillaJumpDown;
+        // Click counters catch quick taps between 20 Hz client ticks; held-state
+        // edge detection also supports remapped/held jump keys.
+        boolean jumpPressed = client.options.keyJump.consumeClick();
+        while (bunnyHop.consumeClick()) {
+            jumpPressed = true;
+        }
+        jumpPressed |= jumpDown && !wasVanillaJumpDown;
         wasVanillaJumpDown = jumpDown;
         if (jumpPressed) {
             ClientPlayNetworking.send(new BikeJumpPayload());
