@@ -128,7 +128,7 @@ jobs:
 
           mkdir -p run/saves
           cp -a run/smoke run/saves/gursky_smoke
-          printf 'thirdPersonView:1\npreferredGraphicsBackend:opengl\n' > run/options.txt
+          printf 'thirdPersonView:1\npreferredGraphicsBackend:"opengl"\n' > run/options.txt
       - name: Launch world, verify rider pose and mouse camera lock
         shell: bash
         run: |
