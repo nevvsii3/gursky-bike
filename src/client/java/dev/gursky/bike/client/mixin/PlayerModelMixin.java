@@ -265,6 +265,19 @@ public abstract class PlayerModelMixin {
         model.body.zRot = -animation.leanAngle() * 0.32F;
         gurskyBike$anchorBodyAtSaddle(model.body);
 
+        // PlayerModel renders head, hat, torso and jacket as independent root
+        // parts. Rotating only the torso leaves the head at the standing pose,
+        // which is exactly the floating-head defect visible in the smoke PNG.
+        // Carry the head pivot through the torso transform, then compose the
+        // rider's look direction with the forward chest lean.
+        gurskyBike$followBodyRotation(model.head, model.body);
+        model.head.setRotation(
+                model.head.xRot + model.body.xRot,
+                model.head.yRot + model.body.yRot,
+                model.head.zRot + model.body.zRot);
+        copyPartPose(model.hat, model.head);
+        copyPartPose(model.jacket, model.body);
+
         // With the passenger anchor compensated for vanilla's extra riding
         // offset, the grip and pedal targets sit within the natural 6px + 6px
         // reach of the un-stretched player limbs.
