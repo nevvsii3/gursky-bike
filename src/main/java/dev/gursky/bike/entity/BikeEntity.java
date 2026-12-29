@@ -402,7 +402,8 @@ public final class BikeEntity extends Entity {
         this.lastControlInputGameTime = gameTime;
         if (Boolean.getBoolean("gursky_bike.smokeTest")
                 && this.controlInput.steering() != 0.0F
-                && gameTime - lastSmokeControlPacketLogGameTime >= 5L) {
+                && (lastSmokeControlPacketLogGameTime == Long.MIN_VALUE
+                || gameTime - lastSmokeControlPacketLogGameTime >= 5L)) {
             lastSmokeControlPacketLogGameTime = gameTime;
             GurskyBike.LOGGER.info(
                     "GURSKY_BIKE_SMOKE_SERVER_CONTROL_PACKET steering={} throttle={}",
@@ -800,7 +801,8 @@ public final class BikeEntity extends Entity {
             // validating the pure angle helper.
             long smokeGameTime = level().getGameTime();
             if (Boolean.getBoolean("gursky_bike.smokeTest")
-                    && smokeGameTime - lastSmokeSteeringLogGameTime >= 5L) {
+                    && (lastSmokeSteeringLogGameTime == Long.MIN_VALUE
+                    || smokeGameTime - lastSmokeSteeringLogGameTime >= 5L)) {
                 lastSmokeSteeringLogGameTime = smokeGameTime;
                 GurskyBike.LOGGER.info(
                         "GURSKY_BIKE_SMOKE_STEERING_TICK yawBefore={} yawAfter={} steering={} filtered={} speed={}",
