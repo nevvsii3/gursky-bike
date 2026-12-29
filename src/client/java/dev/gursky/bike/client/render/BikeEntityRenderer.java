@@ -251,9 +251,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // Headset cups, seat clamp and subtle painted tube pinstripes use
         // their own finish so the frame reads as a complete assembled bike.
         submitMesh(state.dirtJump ? DJ_FRAME_DETAILS : BMX_FRAME_DETAILS,
+                poseStack, collector, state.lightCoords,
                 weatherColor(state.dirtJump ? DIRT_JUMP_ACCENT_COLOR : BMX_ACCENT_COLOR,
-                        state.frameWear * 0.35F),
-                poseStack, collector, state.lightCoords);
+                        state.frameWear * 0.35F));
 
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
