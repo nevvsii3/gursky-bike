@@ -274,11 +274,12 @@ public final class BikeMeshBuilder {
         // make the Dirt Jump chainring visibly miss the crank.
         BikeModelGeometry.Tube spindle = findTube(geometry, "crank_spindle");
         Vector crankCenter = midpoint(spindle);
+        float chainLine = geometry.wheelRadius() > 0.30F ? 0.060F : 0.055F;
         addCylinder(triangles,
-                new BikeModelGeometry.Vec3(0.10F, crankCenter.y(), crankCenter.z()),
-                new BikeModelGeometry.Vec3(0.12F, crankCenter.y(), crankCenter.z()),
+                new BikeModelGeometry.Vec3(chainLine - 0.010F, crankCenter.y(), crankCenter.z()),
+                new BikeModelGeometry.Vec3(chainLine, crankCenter.y(), crankCenter.z()),
                 0.022F, 10);
-        addSprocket(triangles, crankCenter, 0.115F, 0.12F);
+        addSprocket(triangles, crankCenter, 0.115F, chainLine);
         return new Mesh(triangles);
     }
 
@@ -306,7 +307,7 @@ public final class BikeMeshBuilder {
         Vector rearCenter = vector(geometry.rearWheel().center());
         // A bicycle has one chain line, on the drivetrain side. Keep it aligned
         // with the chainring offset used by buildDrivetrain(), not on both hubs.
-        float chainSideOffset = 0.12F;
+        float chainSideOffset = geometry.wheelRadius() > 0.30F ? 0.060F : 0.055F;
         float rearRadius = 0.072F;
         float frontRadius = 0.115F;
         float centerY = crankCenter.y() - rearCenter.y();
@@ -335,7 +336,7 @@ public final class BikeMeshBuilder {
         // Bridge the drive-side hub to the rear sprocket. Without this short
         // axle boss the cog sits outboard at x=0.12 with no visible connection
         // to the hub, making the drivetrain look detached.
-        float hubOuterFace = geometry.rearWheel().width() * 0.5F;
+        float hubOuterFace = geometry.wheelRadius() > 0.30F ? 0.055F : 0.050F;
         addCylinder(triangles,
                 new BikeModelGeometry.Vec3(hubOuterFace, rearCenter.y(), rearCenter.z()),
                 new BikeModelGeometry.Vec3(chainSideOffset, rearCenter.y(), rearCenter.z()),
@@ -610,12 +611,13 @@ public final class BikeMeshBuilder {
     private static void addWheelStructure(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
         Vector center = vector(wheel.center());
         float halfWidth = wheel.width() * 0.5F;
+        float hubHalfWidth = wheel.radius() > 0.30F ? 0.055F : 0.050F;
         float majorRadius = wheel.radius() * 0.88F;
         float flangeRadius = wheel.radius() * 0.11F;
         // Hub and spokes use metal, never the rubber tire material.
         addCylinder(output,
-                new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
-                new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
+                new BikeModelGeometry.Vec3(center.x() - hubHalfWidth, center.y(), center.z()),
+                new BikeModelGeometry.Vec3(center.x() + hubHalfWidth, center.y(), center.z()),
                 Math.max(wheel.width() * 0.18F, 0.012F), 10);
 
         // 36 spokes are laced three-cross: 18 per side, with opposite lacing
@@ -636,7 +638,7 @@ public final class BikeMeshBuilder {
                 float rimZ = center.z() + (float) Math.sin(rimAngle) * majorRadius;
 
                 boolean headIn = (i & 1) == 0;
-                float hubX = center.x() + side * halfWidth * (headIn ? 0.42F : 0.60F);
+                float hubX = center.x() + side * hubHalfWidth * (headIn ? 0.55F : 0.70F);
                 float rimX = center.x() + side * halfWidth * (headIn ? 0.78F : 0.70F);
                 BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(hubX, hubY, hubZ);
                 BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(rimX, rimY, rimZ);
