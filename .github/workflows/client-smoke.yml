@@ -149,8 +149,19 @@ jobs:
           client_pid=$!
 
           window_id=""
-          for attempt in $(seq 1 60); do
-            window_id="$(xdotool search --name 'Minecraft' 2>/dev/null | head -n 1 || true)"
+          for attempt in $(seq 1 90); do
+            # GLFW can create an X11 window with an empty title in a headless
+            # runner. Select the largest visible top-level window instead of
+            # depending on the localized/empty Minecraft title.
+            for candidate in $(xdotool search --onlyvisible --name '.*' 2>/dev/null || true); do
+              geometry="$(xwininfo -id "$candidate" 2>/dev/null || true)"
+              width="$(printf '%s\n' "$geometry" | awk '/Width:/{print $2; exit}')"
+              height="$(printf '%s\n' "$geometry" | awk '/Height:/{print $2; exit}')"
+              if [ -n "$width" ] && [ -n "$height" ] && [ "$width" -ge 800 ] && [ "$height" -ge 600 ]; then
+                window_id="$candidate"
+                break
+              fi
+            done
             if [ -n "$window_id" ]; then
               break
             fi
@@ -161,16 +172,13 @@ jobs:
           done
 
           if [ -z "$window_id" ]; then
-            echo "X11 windows found:"
-            xdotool search --name '.*' 2>/dev/null | while read -r candidate; do
-              echo "WINDOW $candidate: $(xdotool getwindowname "$candidate" 2>/dev/null || true)"
-            done
+            echo "X11 window tree:"
             xwininfo -root -tree 2>/dev/null || true
             ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || true
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
-            echo "Could not find the Minecraft test window."
+            echo "Could not find a visible Minecraft-sized X11 window."
             exit 1
           fi
 
