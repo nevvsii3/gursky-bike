@@ -38,6 +38,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/frame_bmx_black.png"));
     private static final RenderType DJ_FRAME_RENDER_TYPE = RenderTypes.entitySolid(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/frame_dirt_jump_blue.png"));
+    private static final RenderType TIRE_RENDER_TYPE = RenderTypes.entitySolid(
+            Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/tire_black.png"));
+    private static final RenderType SADDLE_RENDER_TYPE = RenderTypes.entitySolid(
+            Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/saddle_black.png"));
+    private static final RenderType GRIP_RENDER_TYPE = RenderTypes.entitySolid(
+            Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/grip_black.png"));
+    private static final RenderType METAL_RENDER_TYPE = RenderTypes.entitySolid(
+            Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/brushed_metal.png"));
     private static boolean smokeBmxRenderLogged;
     private static boolean smokeDirtJumpRenderLogged;
 
@@ -93,25 +101,25 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     // Reuse immutable mesh groups instead of allocating mesh arrays for every
     // bike on every render frame. This also reduces custom-geometry submissions.
     private static final BikeMeshBuilder.Mesh[] BMX_STATIC_FRAME_GROUP =
-            {BMX_CHAIN, BMX_REAR_CALIPER, BMX_SADDLE};
+            {BMX_CHAIN, BMX_REAR_CALIPER};
     private static final BikeMeshBuilder.Mesh[] DJ_STATIC_FRAME_GROUP =
-            {DJ_CHAIN, DJ_REAR_CALIPER, DJ_SADDLE};
+            {DJ_CHAIN, DJ_REAR_CALIPER};
     private static final BikeMeshBuilder.Mesh[] BMX_STEERING_GROUP =
-            {BMX_FORK, BMX_COCKPIT, BMX_FRONT_CALIPER};
+            {BMX_COCKPIT, BMX_FRONT_CALIPER};
     private static final BikeMeshBuilder.Mesh[] DJ_STEERING_GROUP =
-            {DJ_FORK, DJ_COCKPIT, DJ_FRONT_CALIPER};
+            {DJ_COCKPIT, DJ_FRONT_CALIPER};
     private static final BikeMeshBuilder.Mesh[] BMX_DRIVETRAIN_GROUP = {BMX_DRIVETRAIN, BMX_PEDALS};
     private static final BikeMeshBuilder.Mesh[] DJ_DRIVETRAIN_GROUP = {DJ_DRIVETRAIN, DJ_PEDALS};
     private static final BikeMeshBuilder.Mesh[] BMX_GRIP_GROUP = {BMX_GRIPS};
     private static final BikeMeshBuilder.Mesh[] DJ_GRIP_GROUP = {DJ_GRIPS};
     private static final BikeMeshBuilder.Mesh[] BMX_FRONT_WHEEL_GROUP =
-            {BMX_FRONT_WHEEL, BMX_FRONT_SPOKES, BMX_FRONT_RIM, BMX_FRONT_ROTOR};
+            {BMX_FRONT_SPOKES, BMX_FRONT_RIM, BMX_FRONT_ROTOR};
     private static final BikeMeshBuilder.Mesh[] DJ_FRONT_WHEEL_GROUP =
-            {DJ_FRONT_WHEEL, DJ_FRONT_SPOKES, DJ_FRONT_RIM, DJ_FRONT_ROTOR};
+            {DJ_FRONT_SPOKES, DJ_FRONT_RIM, DJ_FRONT_ROTOR};
     private static final BikeMeshBuilder.Mesh[] BMX_REAR_WHEEL_GROUP =
-            {BMX_REAR_WHEEL, BMX_REAR_SPOKES, BMX_REAR_RIM, BMX_REAR_ROTOR};
+            {BMX_REAR_SPOKES, BMX_REAR_RIM, BMX_REAR_ROTOR};
     private static final BikeMeshBuilder.Mesh[] DJ_REAR_WHEEL_GROUP =
-            {DJ_REAR_WHEEL, DJ_REAR_SPOKES, DJ_REAR_RIM, DJ_REAR_ROTOR};
+            {DJ_REAR_SPOKES, DJ_REAR_RIM, DJ_REAR_ROTOR};
 
     private static final int BMX_FRAME_COLOR = 0xFF080A0F;
     private static final int BMX_ACCENT_COLOR = 0xFF394554;
@@ -241,12 +249,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 state.dirtJump ? DJ_FRAME_RENDER_TYPE : BMX_FRAME_RENDER_TYPE);
         // Chain, rear caliper and saddle retain independent metal/rubber finishes.
         submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
-                0xFF858D96, CALIPER_COLOR, 0xFF171B20, 0,
+                0xFF858D96, CALIPER_COLOR, 0, 0,
                 poseStack, collector, state.lightCoords);
+        submitMesh(state.dirtJump ? DJ_SADDLE : BMX_SADDLE,
+                poseStack, collector, state.lightCoords, 0xFFFFFFFF, SADDLE_RENDER_TYPE);
         submitMesh(state.dirtJump ? DJ_SADDLE_RAILS : BMX_SADDLE_RAILS,
-                poseStack, collector, state.lightCoords, 0xFF9AA3AD);
+                poseStack, collector, state.lightCoords, 0xFF9AA3AD, METAL_RENDER_TYPE);
         if (!state.dirtJump) {
-            submitMesh(BMX_PEGS, poseStack, collector, state.lightCoords, METAL_COLOR);
+            submitMesh(BMX_PEGS, poseStack, collector, state.lightCoords, METAL_COLOR, METAL_RENDER_TYPE);
         }
         // Headset cups, seat clamp and subtle painted tube pinstripes use
         // their own finish so the frame reads as a complete assembled bike.
@@ -272,17 +282,20 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // the complete front triangle; BMX hardware stays black/graphite.
         int forkColor = state.dirtJump ? 0xFF0756D8 : 0xFF090B10;
         int cockpitColor = 0xFF252B33;
-        submitMeshes(state.dirtJump ? DJ_STEERING_GROUP : BMX_STEERING_GROUP,
+        submitMesh(state.dirtJump ? DJ_FORK : BMX_FORK,
+                poseStack, collector, state.lightCoords,
                 weatherColor(forkColor, state.forkDeformation * 0.18F),
-                cockpitColor, CALIPER_COLOR, 0,
+                state.dirtJump ? DJ_FRAME_RENDER_TYPE : BMX_FRAME_RENDER_TYPE);
+        submitMeshes(state.dirtJump ? DJ_STEERING_GROUP : BMX_STEERING_GROUP,
+                cockpitColor, CALIPER_COLOR, 0, 0,
                 poseStack, collector, state.lightCoords);
         if (state.dirtJump) {
-            submitMesh(DJ_FORK_STANCHIONS, poseStack, collector, state.lightCoords, METAL_COLOR);
+            submitMesh(DJ_FORK_STANCHIONS, poseStack, collector, state.lightCoords,
+                    METAL_COLOR, METAL_RENDER_TYPE);
         }
-        // Rubber grips keep their own dark material instead of being painted
-        // in the frame color, which makes the cockpit visibly complete.
-        submitMeshes(state.dirtJump ? DJ_GRIP_GROUP : BMX_GRIP_GROUP,
-                0xFF17191D, 0, 0, 0, poseStack, collector, state.lightCoords);
+        // Textured rubber sleeves stay separate from the painted cockpit.
+        submitMesh(state.dirtJump ? DJ_GRIPS : BMX_GRIPS,
+                poseStack, collector, state.lightCoords, 0xFFFFFFFF, GRIP_RENDER_TYPE);
         poseStack.popPose();
 
         // Crank arms rotate around the bottom bracket (model-space pivot).
@@ -307,9 +320,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 state.frontWheelY, state.frontWheelZ);
         poseStack.rotate(Axis.XP, state.frontWheelRotation);
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
+        submitMesh(state.dirtJump ? DJ_FRONT_WHEEL : BMX_FRONT_WHEEL,
+                poseStack, collector, state.lightCoords,
+                weatherColor(0xFFFFFFFF, state.wheelWear), TIRE_RENDER_TYPE);
         submitMeshes(state.dirtJump ? DJ_FRONT_WHEEL_GROUP : BMX_FRONT_WHEEL_GROUP,
-                weatherColor(TIRE_COLOR, state.wheelWear),
-                METAL_COLOR, METAL_COLOR, ROTOR_COLOR,
+                METAL_COLOR, METAL_COLOR, ROTOR_COLOR, 0,
                 poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
@@ -317,9 +332,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(wheelWobbleOffset(state.rearWheelRotation, state.wheelWobble), state.rearWheelY, state.rearWheelZ);
         poseStack.rotate(Axis.XP, state.rearWheelRotation);
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
+        submitMesh(state.dirtJump ? DJ_REAR_WHEEL : BMX_REAR_WHEEL,
+                poseStack, collector, state.lightCoords,
+                weatherColor(0xFFFFFFFF, state.wheelWear), TIRE_RENDER_TYPE);
         submitMeshes(state.dirtJump ? DJ_REAR_WHEEL_GROUP : BMX_REAR_WHEEL_GROUP,
-                weatherColor(TIRE_COLOR, state.wheelWear),
-                METAL_COLOR, METAL_COLOR, ROTOR_COLOR,
+                METAL_COLOR, METAL_COLOR, ROTOR_COLOR, 0,
                 poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
