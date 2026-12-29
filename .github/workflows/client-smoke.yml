@@ -394,9 +394,10 @@ jobs:
             fi
             sleep 1
           done
-          if [ ! -s /tmp/gursky-bike-smoke.png ]; then
-            echo "Minecraft framebuffer screenshot was unavailable; using X11 fallback."
-            ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || echo "Headless X11 screenshot fallback unavailable; smoke assertions remain authoritative."
+          if [ -z "$screenshot" ] || [ ! -s /tmp/gursky-bike-smoke.png ]; then
+            echo "Minecraft F2 did not produce an in-game framebuffer screenshot; visual verification cannot pass."
+            tail -n 220 client-smoke.log
+            exit 1
           fi
 
           # A render-submit log is not proof that the framebuffer contains a
@@ -412,7 +413,7 @@ jobs:
           y_average="$(printf '%s\\n' "$screenshot_stats" | sed -n 's/.*lavfi.signalstats.YAVG=//p' | tail -n 1)"
           y_max="$(printf '%s\\n' "$screenshot_stats" | sed -n 's/.*lavfi.signalstats.YMAX=//p' | tail -n 1)"
           if [ -z "$y_average" ] || [ -z "$y_max" ] \
-            || ! awk -v avg="$y_average" -v peak="$y_max" 'BEGIN { exit !(avg >= 8.0 && peak >= 48.0) }'; then
+            || ! awk -v avg="$y_average" -v peak="$y_max" 'BEGIN { exit !(avg >= 30.0 && peak >= 96.0) }'; then
             echo "Minecraft framebuffer is blank/black; render submission alone is not visual proof."
             echo "Framebuffer luminance: average=${y_average:-missing}, peak=${y_max:-missing}"
             tail -n 220 client-smoke.log
