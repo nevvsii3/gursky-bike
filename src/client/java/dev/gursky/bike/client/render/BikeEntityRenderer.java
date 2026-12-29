@@ -248,21 +248,20 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                         "GURSKY_BIKE_SMOKE_ALL_NINE_MATERIAL_TEXTURES_LOADED");
             }
         }
+        int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
         if (Boolean.getBoolean("gursky_bike.smokeTest")) {
             if (state.dirtJump && !smokeDirtJumpRenderLogged) {
                 smokeDirtJumpRenderLogged = true;
                 dev.gursky.bike.GurskyBike.LOGGER.info(
                         "GURSKY_BIKE_SMOKE_DIRT_JUMP_RENDERED_BLUE frameColor={}",
-                        String.format("0x%08X", DIRT_JUMP_FRAME_COLOR));
+                        String.format("0x%08X", frameColor));
             } else if (!state.dirtJump && !smokeBmxRenderLogged) {
                 smokeBmxRenderLogged = true;
                 dev.gursky.bike.GurskyBike.LOGGER.info(
                         "GURSKY_BIKE_SMOKE_BMX_RENDERED_BLACK frameColor={}",
-                        String.format("0x%08X", BMX_FRAME_COLOR));
+                        String.format("0x%08X", frameColor));
             }
         }
-
-        int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
 
         poseStack.pushPose();
         // Rotate the complete bicycle around the entity's center first, then
@@ -274,13 +273,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.rotate(Axis.ZP, state.leanAngle);
         poseStack.rotate(Axis.XP, state.pitchAngle);
 
-        // Paint the main frame from a dedicated opaque texture. This is the
-        // actual in-world frame material; vertex tinting is used only for details.
-        // Apply the material colour as a vertex tint as well as a texture.
-        // This is intentional redundancy: if a resource-pack/shader path ever
-        // substitutes the paint map, the frame still cannot become red/white.
+        // The opaque paint map is the source of the actual black/blue finish.
+        // Keep the vertex tint neutral so its metallic highlights and surface
+        // grain remain visible instead of multiplying the paint almost to black.
         submitMesh(state.dirtJump ? DJ_FRAME : BMX_FRAME,
-                poseStack, collector, state.lightCoords, frameColor,
+                poseStack, collector, state.lightCoords, 0xFFFFFFFF,
                 state.dirtJump ? DJ_FRAME_RENDER_TYPE : BMX_FRAME_RENDER_TYPE);
         // Chain, rear caliper and saddle retain independent metal/rubber finishes.
         submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
@@ -315,11 +312,10 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // Fork, cockpit, and front caliper move together as one assembly.
         // The Dirt Jump gets a blue fork to carry its paint identity through
         // the complete front triangle; BMX hardware stays black/graphite.
-        int forkColor = state.dirtJump ? 0xFF0756D8 : 0xFF090B10;
         int cockpitColor = 0xFF252B33;
         submitMesh(state.dirtJump ? DJ_FORK : BMX_FORK,
                 poseStack, collector, state.lightCoords,
-                weatherColor(forkColor, state.forkDeformation * 0.18F),
+                weatherColor(0xFFFFFFFF, state.forkDeformation * 0.18F),
                 state.dirtJump ? DJ_FRAME_RENDER_TYPE : BMX_FRAME_RENDER_TYPE);
         submitMeshes(state.dirtJump ? DJ_STEERING_GROUP : BMX_STEERING_GROUP,
                 cockpitColor, CALIPER_COLOR, 0, 0,
