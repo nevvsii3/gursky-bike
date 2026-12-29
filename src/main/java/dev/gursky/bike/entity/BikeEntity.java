@@ -1,7 +1,6 @@
 package dev.gursky.bike.entity;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -534,7 +533,7 @@ public final class BikeEntity extends Entity {
             BikePartTier currentTier = getPartTier(part);
             if (upgrade.tier().id() <= currentTier.id()) {
                 if (!level().isClientSide()) {
-                    player.displayClientMessage(Component.literal("На этой детали уже установлено такое или лучшее улучшение."), true);
+                    
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -547,50 +546,45 @@ public final class BikeEntity extends Entity {
             if (!player.getAbilities().instabuild) {
                 player.getItemInHand(hand).shrink(1);
             }
-            player.displayClientMessage(Component.literal("Улучшение установлено: " + part.name() + " / " + upgrade.tier().name()), true);
+            
             return InteractionResult.SUCCESS;
         }
 
         BikePart replacementPart = BikeItems.replacementPartFor(player.getItemInHand(hand).getItem());
         if (replacementPart != null) {
             if (getPartCondition(replacementPart) >= replacementPart.maximumCondition()) {
-                if (!level().isClientSide()) player.displayClientMessage(
-                        Component.literal("Эта деталь не повреждена — замена не требуется."), true);
+                if (!level().isClientSide()) { /* recognized item; feedback is handled by the item effect */ }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
             if (!replacePart(replacementPart)) return InteractionResult.SUCCESS;
             if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
-            player.displayClientMessage(Component.literal("Деталь заменена: " + replacementPart.name()), true);
+            
             return InteractionResult.SUCCESS;
         }
 
         BikePart repairPart = BikeItems.repairPartFor(player.getItemInHand(hand).getItem());
         if (repairPart != null) {
             if (getPartCondition(repairPart) >= repairPart.maximumCondition()) {
-                if (!level().isClientSide()) player.displayClientMessage(
-                        Component.literal("Эта деталь уже полностью исправна."), true);
+                if (!level().isClientSide()) { /* recognized item; feedback is handled by the item effect */ }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
             if (!repairPart(repairPart, 40.0F)) return InteractionResult.SUCCESS;
             if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
-            player.displayClientMessage(Component.literal("Деталь отремонтирована: " + repairPart.name()
-                    + " (" + Math.round(getPartCondition(repairPart)) + "%)"), true);
+            
             return InteractionResult.SUCCESS;
         }
 
         if (player.getItemInHand(hand).is(BikeItems.REPAIR_KIT)) {
             if (condition >= 100.0F) {
-                if (!level().isClientSide()) player.displayClientMessage(
-                        Component.literal("Велосипед уже полностью исправен."), true);
+                if (!level().isClientSide()) { /* recognized item; feedback is handled by the item effect */ }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
             if (!repair()) return InteractionResult.SUCCESS;
             if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
-            player.displayClientMessage(Component.literal("Велосипед отремонтирован: "
-                    + Math.round(condition) + "%"), true);
+            
             return InteractionResult.SUCCESS;
         }
 
