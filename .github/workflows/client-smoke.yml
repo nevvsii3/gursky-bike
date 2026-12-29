@@ -63,7 +63,7 @@ jobs:
           EOF
 
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/load.mcfunction <<'EOF'
-          scoreboard objectives add gursky_smoke_mounted dummy
+          scoreboard objectives add gsmount dummy
           say GURSKY_SMOKE_DATAPACK_LOAD
           EOF
 
@@ -76,8 +76,8 @@ jobs:
           EOF
 
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/mount.mcfunction <<'EOF'
-          execute store success score @s gursky_smoke_mounted at @s run ride @s mount @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,limit=1,sort=nearest]
-          execute if score @s gursky_smoke_mounted matches 1.. run tag @s add gursky_smoke_mounted
+          execute store success score @s gsmount at @s run ride @s mount @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,limit=1,sort=nearest]
+          execute if score @s gsmount matches 1.. run tag @s add gursky_smoke_mounted
           EOF
 
           printf 'eula=true\n' > run/eula.txt
