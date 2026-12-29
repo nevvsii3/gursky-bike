@@ -86,8 +86,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh[] DJ_REAR_WHEEL_GROUP =
             {DJ_REAR_WHEEL, DJ_REAR_SPOKES, DJ_REAR_RIM, DJ_REAR_ROTOR};
 
-    private static final int BMX_FRAME_COLOR = 0xFF30363D;
-    private static final int DIRT_JUMP_FRAME_COLOR = 0xFFFF7A32;
+    private static final int BMX_FRAME_COLOR = 0xFF1677E8;
+    private static final int DIRT_JUMP_FRAME_COLOR = 0xFF22A982;
     private static final int METAL_COLOR = 0xFFD8E0E8;
     private static final int ROTOR_COLOR = 0xFF69727B;
     private static final int CALIPER_COLOR = 0xFF30343A;
@@ -351,7 +351,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                                   BikeMeshBuilder.Vertex vertex, int light, int color) {
         buffer.addVertex(pose, vertex.x(), vertex.y(), vertex.z())
                 .setColor(color)
-                .setUv(0.0F, 0.0F)
+                .setUv(clamp((vertex.z() + 0.95F) / 1.90F, 0.0F, 1.0F),
+                        clamp((vertex.y() + 0.40F) / 1.55F, 0.0F, 1.0F))
                 .setOverlay(0)
                 .setLight(light)
                 .setNormal(pose, vertex.normalX(), vertex.normalY(), vertex.normalZ());
