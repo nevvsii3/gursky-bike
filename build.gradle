@@ -42,6 +42,7 @@ tasks.register("generateBikeFrameTextures") {
     group = "build"
     description = "Generates high-resolution black BMX and blue Dirt Jump frame textures."
     outputs.files(
+            new File(bikeFrameTextureDir, "bike_white.png"),
             new File(bikeFrameTextureDir, "frame_bmx_black.png"),
             new File(bikeFrameTextureDir, "frame_dirt_jump_blue.png"),
             new File(bikeFrameTextureDir, "tire_black.png"),
@@ -98,6 +99,16 @@ tasks.register("generateBikeFrameTextures") {
             javax.imageio.ImageIO.write(image, "png",
                     new File(bikeFrameTextureDir, filename))
         }
+
+        // High-resolution white base map used by vertex-coloured hardware.
+        // Keep it truly white so per-part colours remain authoritative.
+        def whiteBase = new java.awt.image.BufferedImage(128, 128,
+                java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        def whiteGraphics = whiteBase.createGraphics()
+        whiteGraphics.setColor(java.awt.Color.WHITE)
+        whiteGraphics.fillRect(0, 0, 128, 128)
+        whiteGraphics.dispose()
+        javax.imageio.ImageIO.write(whiteBase, "png", new File(bikeFrameTextureDir, "bike_white.png"))
 
         renderFrameTexture("frame_bmx_black.png",
                 new java.awt.Color(5, 7, 11), new java.awt.Color(34, 42, 54),
