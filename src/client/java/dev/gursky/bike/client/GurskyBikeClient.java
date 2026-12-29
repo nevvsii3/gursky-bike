@@ -267,7 +267,13 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         ItemStack repairKit = new ItemStack(BikeItems.REPAIR_KIT);
         player.setItemInHand(hand, repairKit);
-        bike.hurtServer(player.serverLevel(), player.serverLevel().damageSources().generic(), 25.0F);
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            bike.hurtServer(serverLevel, serverLevel.damageSources().generic(), 25.0F);
+        } else {
+            GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_FAILED: expected server level");
+            player.setItemInHand(hand, ItemStack.EMPTY);
+            return;
+        }
         InteractionResult repairResult = bike.interact(player, hand, bike.position());
         if (repairResult == InteractionResult.SUCCESS
                 && bike.getCondition() >= 99.999F
