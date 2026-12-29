@@ -364,6 +364,19 @@ tasks.register("verifyBikeAssets") {
             }
         }
 
+        def bmxSprite = javax.imageio.ImageIO.read(bmxIcon)
+        def djSprite = javax.imageio.ImageIO.read(dirtJumpIcon)
+        def bmxFramePixel = new java.awt.Color(bmxSprite.getRGB(56, 73), true)
+        def djFramePixel = new java.awt.Color(djSprite.getRGB(57, 70), true)
+        if (!(bmxFramePixel.alpha > 220 && bmxFramePixel.red < 45
+                && bmxFramePixel.green < 50 && bmxFramePixel.blue < 65)) {
+            throw new GradleException("BMX inventory sprite does not show a black frame.")
+        }
+        if (!(djFramePixel.alpha > 220 && djFramePixel.blue > djFramePixel.red * 2
+                && djFramePixel.blue > djFramePixel.green)) {
+            throw new GradleException("Dirt Jump inventory sprite does not show a blue frame.")
+        }
+
         def bmxPaint = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/frame_bmx_black.png"))
         def djPaint = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/frame_dirt_jump_blue.png"))
         def bmxPixel = new java.awt.Color(bmxPaint.getRGB(64, 10), true)
