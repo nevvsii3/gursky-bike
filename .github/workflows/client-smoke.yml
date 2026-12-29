@@ -1,0 +1,58 @@
+name: Client Smoke Test
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "src/client/**"
+      - "src/main/resources/fabric.mod.json"
+      - "src/main/resources/gursky_bike.mixins.json"
+      - ".github/workflows/client-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  client-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Set up Gradle 9.9.4
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.4"
+      - name: Install headless graphics and sound dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb libgl1-mesa-dri libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6 libasound2t64
+      - name: Launch Minecraft client and verify mixin startup
+        shell: bash
+        run: |
+          set +e
+          timeout 150s xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 gradle runClient --no-daemon > client-smoke.log 2>&1
+          launch_status=$?
+          set -e
+
+          tail -n 180 client-smoke.log
+
+          if ! grep -q "GURSKY_BIKE rider key mappings registered" client-smoke.log; then
+            echo "Minecraft client did not reach the GURSKY_BIKE client entrypoint."
+            exit 1
+          fi
+
+          if grep -Eq "MixinApplyError|InvalidInjectionException|Critical injection failure|Error loading class" client-smoke.log; then
+            echo "A client mixin failed during startup."
+            exit 1
+          fi
+
+          if [ "$launch_status" -ne 0 ] && [ "$launch_status" -ne 124 ]; then
+            echo "Minecraft client exited unexpectedly with status $launch_status."
+            exit "$launch_status"
+          fi
