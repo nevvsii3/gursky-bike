@@ -91,8 +91,9 @@ public record BikeModelGeometry(
                         new Tube("seatstay_right", rear.offset(half,0,0), seatCluster.offset(.065F,0,0), .019F),
                         new Tube("rear_dropout_left", rear.offset(-half,0,0), rear.offset(-.046F,0,0), .022F),
                         new Tube("rear_dropout_right", rear.offset(half,0,0), rear.offset(.046F,0,0), .022F),
-                        new Tube("rear_peg_left", rear.offset(-.046F,0,0), rear.offset(-.22F,0,0), .017F),
-                        new Tube("rear_peg_right", rear.offset(.046F,0,0), rear.offset(.22F,0,0), .017F),
+                        // Full-width axle pegs sit outboard of the dropout, as on a real street BMX.
+                        new Tube("rear_peg_left", rear.offset(-half,0,0), rear.offset(-.235F,0,0), .020F),
+                        new Tube("rear_peg_right", rear.offset(half,0,0), rear.offset(.235F,0,0), .020F),
                         new Tube("head_tube", headBottom, headTop, .056F)
                 ),
                 List.of(
@@ -101,7 +102,9 @@ public record BikeModelGeometry(
                         new Tube("fork_left", headBottom.offset(-.085F,0,0), front.offset(-.085F,0,0), .025F),
                         new Tube("fork_right", headBottom.offset(.085F,0,0), front.offset(.085F,0,0), .025F),
                         new Tube("front_dropout_left", front.offset(-.085F,0,0), front.offset(-.046F,0,0), .022F),
-                        new Tube("front_dropout_right", front.offset(.085F,0,0), front.offset(.046F,0,0), .022F)
+                        new Tube("front_dropout_right", front.offset(.085F,0,0), front.offset(.046F,0,0), .022F),
+                        new Tube("front_peg_left", front.offset(-.085F,0,0), front.offset(-.235F,0,0), .020F),
+                        new Tube("front_peg_right", front.offset(.085F,0,0), front.offset(.235F,0,0), .020F)
                 ),
                 List.of(
                         new Tube("handlebar", bar.offset(-.31F,0,0), bar.offset(.31F,0,0), .020F),
@@ -149,8 +152,7 @@ public record BikeModelGeometry(
                         new Tube("seatstay_right",rear.offset(half,0,0),seatCluster.offset(.068F,0,0),.021F),
                         new Tube("rear_dropout_left",rear.offset(-half,0,0),rear.offset(-.048F,0,0),.024F),
                         new Tube("rear_dropout_right",rear.offset(half,0,0),rear.offset(.048F,0,0),.024F),
-                        new Tube("rear_peg_left",rear.offset(-.048F,0,0),rear.offset(-.23F,0,0),.018F),
-                        new Tube("rear_peg_right",rear.offset(.048F,0,0),rear.offset(.23F,0,0),.018F),
+
                         new Tube("head_tube",headBottom,headTop,.062F)
                 ),
                 List.of(
