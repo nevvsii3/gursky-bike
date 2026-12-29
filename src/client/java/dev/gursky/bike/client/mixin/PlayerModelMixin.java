@@ -147,8 +147,8 @@ public abstract class PlayerModelMixin {
         // Positive X rotation pushes the torso toward +Z (backwards), which
         // was the source of the rider appearing to lean away from the bars.
         // A negative base pitch puts the chest over the stem like a real rider.
-        model.body.xRot = -(bike.getType() == BikeEntityTypes.DIRT_JUMP ? 0.36F : 0.30F)
-                + animation.pitchAngle() * 0.20F;
+        model.body.xRot = BikeRiderIK.forwardRiderLean(
+                bike.getType() == BikeEntityTypes.DIRT_JUMP) + animation.pitchAngle() * 0.20F;
         model.body.zRot = -animation.leanAngle() * 0.32F;
         gurskyBike$anchorBodyAtSaddle(model.body);
 
@@ -186,9 +186,9 @@ public abstract class PlayerModelMixin {
         double leftArmReachError = applyLimb(model.leftArm, model.leftSleeve, gurskyBike$leftForearm,
                 gurskyBike$leftForearmSleeve, leftGrip, new Vec3(1.0D, 0.0D, 0.18D), 6.75D);
         double rightLegReachError = applyLimb(model.rightLeg, model.rightPants, gurskyBike$rightShin,
-                gurskyBike$rightShinPants, rightPedal, new Vec3(-0.25D, 0.0D, -1.0D), 6.75D);
+                gurskyBike$rightShinPants, rightPedal, BikeRiderIK.forwardKneeBendHint(-0.25D), 6.75D);
         double leftLegReachError = applyLimb(model.leftLeg, model.leftPants, gurskyBike$leftShin,
-                gurskyBike$leftShinPants, leftPedal, new Vec3(0.25D, 0.0D, -1.0D), 6.75D);
+                gurskyBike$leftShinPants, leftPedal, BikeRiderIK.forwardKneeBendHint(0.25D), 6.75D);
 
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$ikReachSmokeLogged) {
             gurskyBike$ikReachSmokeLogged = true;
