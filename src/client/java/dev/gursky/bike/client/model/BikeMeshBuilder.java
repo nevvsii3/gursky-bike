@@ -81,7 +81,7 @@ public final class BikeMeshBuilder {
             BikeModelGeometry.Tube crank = geometry.drivetrain().stream()
                     .filter(tube -> tube.partId().equals(crankId)).findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("Missing " + crankId));
-            Vector pedalCenter = midpoint(crank);
+            Vector pedalCenter = vector(crank.end());
             addCylinder(triangles,
                     new BikeModelGeometry.Vec3(pedalCenter.x() - 0.065F, pedalCenter.y(), pedalCenter.z()),
                     new BikeModelGeometry.Vec3(pedalCenter.x() + 0.065F, pedalCenter.y(), pedalCenter.z()),
