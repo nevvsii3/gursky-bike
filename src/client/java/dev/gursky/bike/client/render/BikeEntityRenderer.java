@@ -32,6 +32,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final Identifier WHITE_TEXTURE =
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/bike_white.png");
     private static final RenderType RENDER_TYPE = RenderTypes.entitySolid(WHITE_TEXTURE);
+    private static boolean smokeBikeRenderLogged;
 
     private static final BikeModelGeometry BMX = BikeModelGeometry.bmx();
     private static final BikeModelGeometry DIRT_JUMP = BikeModelGeometry.dirtJump();
@@ -195,6 +196,10 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
                        net.minecraft.client.renderer.state.level.CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && !smokeBikeRenderLogged) {
+            smokeBikeRenderLogged = true;
+            dev.gursky.bike.GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED");
+        }
 
         int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
 
