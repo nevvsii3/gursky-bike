@@ -186,7 +186,7 @@ public abstract class PlayerModelMixin {
         if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
                 && !gurskyBike$forwardPoseSmokeLogged) {
             gurskyBike$forwardPoseSmokeLogged = true;
-            boolean forwardPosture = model.body.xRot < 0.0F
+            boolean forwardPosture = model.body.xRot > 0.0F
                     && rightGrip.x < 0.0D && leftGrip.x > 0.0D
                     && rightGrip.z < 0.0D && leftGrip.z < 0.0D
                     && rightPedal.x < 0.0D && leftPedal.x > 0.0D;
