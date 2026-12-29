@@ -222,8 +222,12 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
 
         poseStack.pushPose();
-        poseStack.translate(0.0F, state.wheelRadius, -state.wheelbase * 0.5F);
+        // Rotate the complete bicycle around the entity's center first, then
+        // apply the rear-axle model-origin offset in bike-local space. Applying
+        // the Z offset before yaw leaves the wheelbase center behind during turns.
+        poseStack.translate(0.0F, state.wheelRadius, 0.0F);
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(-state.yaw)));
+        poseStack.translate(0.0F, 0.0F, -state.wheelbase * 0.5F);
         poseStack.mulPose(new Matrix4f().rotation(Axis.ZP.rotation(state.leanAngle)));
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.pitchAngle)));
 
