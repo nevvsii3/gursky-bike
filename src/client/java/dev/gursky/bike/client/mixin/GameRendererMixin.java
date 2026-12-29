@@ -48,6 +48,8 @@ public abstract class GameRendererMixin {
         }
 
         gurskyBike$smokeScreenshotCaptured = true;
+        GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_SCREENSHOT_GAME_DIR {}",
+                client.gameDirectory.getAbsolutePath());
         Screenshot.grab(client, false);
         GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_FRAMEBUFFER_CAPTURE_REQUESTED");
     }
