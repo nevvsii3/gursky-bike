@@ -350,6 +350,14 @@ public final class GurskyBikeClient implements ClientModInitializer {
             GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_FAILED");
         }
         player.setItemInHand(hand, ItemStack.EMPTY);
+
+        boolean hopAccepted = bike.tryBunnyHop();
+        if (hopAccepted && bike.getDeltaMovement().y >= 0.46D) {
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_BUNNY_HOP_ACCEPTED");
+        } else {
+            GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_BUNNY_HOP_FAILED onGround={} velocityY={}",
+                    bike.onGround(), bike.getDeltaMovement().y);
+        }
     }
 
     private static void verifySmokeSpawnItemIds() {
