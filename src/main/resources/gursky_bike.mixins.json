@@ -2,6 +2,7 @@
   "required": true,
   "package": "dev.gursky.bike.client.mixin",
   "client": [
+    "ModelPartAccessor",
     "PlayerModelMixin",
     "MouseHandlerMixin",
     "KeyboardHandlerMixin",
