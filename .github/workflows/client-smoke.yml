@@ -390,6 +390,27 @@ jobs:
             echo "Minecraft framebuffer screenshot was unavailable; using X11 fallback."
             ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || echo "Headless X11 screenshot fallback unavailable; smoke assertions remain authoritative."
           fi
+
+          # A render-submit log is not proof that the framebuffer contains a
+          # visible scene. Earlier smoke runs uploaded an almost completely
+          # black screenshot while reporting successful mesh submissions.
+          # Reject that false positive instead of shipping a visually untested JAR.
+          if [ ! -s /tmp/gursky-bike-smoke.png ]; then
+            echo "No in-game screenshot was captured; visual verification cannot pass."
+            exit 1
+          fi
+          screenshot_stats="$(ffmpeg -hide_banner -i /tmp/gursky-bike-smoke.png \
+            -vf "signalstats,metadata=print" -frames:v 1 -f null - 2>&1 || true)"
+          y_average="$(printf '%s\\n' "$screenshot_stats" | sed -n 's/.*lavfi.signalstats.YAVG=//p' | tail -n 1)"
+          y_max="$(printf '%s\\n' "$screenshot_stats" | sed -n 's/.*lavfi.signalstats.YMAX=//p' | tail -n 1)"
+          if [ -z "$y_average" ] || [ -z "$y_max" ] \
+            || ! awk -v avg="$y_average" -v peak="$y_max" 'BEGIN { exit !(avg >= 8.0 && peak >= 48.0) }'; then
+            echo "Minecraft framebuffer is blank/black; render submission alone is not visual proof."
+            echo "Framebuffer luminance: average=${y_average:-missing}, peak=${y_max:-missing}"
+            tail -n 220 client-smoke.log
+            exit 1
+          fi
+          echo "GURSKY_BIKE_SMOKE_FRAMEBUFFER_VISIBLE averageY=$y_average peakY=$y_max"
           grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_IK_REACH_OK|GURSKY_BIKE_SMOKE_SERVER_MOUNTED|GURSKY_BIKE_SMOKE_THIRD_PERSON_LOOK_ALLOWED|GURSKY_BIKE_SMOKE_FIRST_PERSON_MOUSE_LOCKED|GURSKY_BIKE_SMOKE_BUNNY_HOP_ACCEPTED|GURSKY_BIKE_SMOKE_DIRT_JUMP_SPAWNED|GURSKY_BIKE_SMOKE_BMX_RENDERED_BLACK|GURSKY_BIKE_SMOKE_DIRT_JUMP_RENDERED_BLUE|GURSKY_BIKE_SMOKE_ALL_EIGHT_MATERIAL_TEXTURES_LOADED|GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK|GURSKY_BIKE_SMOKE_GIVE_IDS_OK|GURSKY_BIKE_SMOKE_PART_REPAIRS_OK|GURSKY_BIKE_SMOKE_PART_REPLACEMENTS_OK|GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK|GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED|GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED" client-smoke.log
           tail -n 160 client-smoke.log
 
