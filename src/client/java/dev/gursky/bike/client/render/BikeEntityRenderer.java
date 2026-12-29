@@ -35,18 +35,18 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     // Frame paint is supplied by dedicated opaque textures, not vertex tinting.
     // This makes the black BMX / blue Dirt Jump finish independent of shader
     // vertex-colour channel conventions used by different Minecraft pipelines.
-    private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(WHITE_TEXTURE);
-    private static final RenderType BMX_FRAME_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
+    private static final RenderType RENDER_TYPE = RenderTypes.armorCutoutNoCull(WHITE_TEXTURE);
+    private static final RenderType BMX_FRAME_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/frame_bmx_black.png"));
-    private static final RenderType DJ_FRAME_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
+    private static final RenderType DJ_FRAME_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/frame_dirt_jump_blue.png"));
-    private static final RenderType TIRE_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
+    private static final RenderType TIRE_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/tire_black.png"));
-    private static final RenderType SADDLE_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
+    private static final RenderType SADDLE_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/saddle_black.png"));
-    private static final RenderType GRIP_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
+    private static final RenderType GRIP_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/grip_black.png"));
-    private static final RenderType METAL_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
+    private static final RenderType METAL_RENDER_TYPE = RenderTypes.armorCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/brushed_metal.png"));
     private static boolean smokeBmxRenderLogged;
     private static boolean smokeDirtJumpRenderLogged;
