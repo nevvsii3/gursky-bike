@@ -306,6 +306,8 @@ public abstract class PlayerModelMixin {
         BikeRiderIK.Angles upperAngles = BikeRiderIK.angles(solution.upperDirection());
         upper.setRotation(upperAngles.pitch(), upperAngles.yaw(), 0.0F);
         copyPartPose(upperOverlay, upper);
+        lower.yScale = upper.yScale;
+        lowerOverlay.yScale = upper.yScale;
         setLowerPart(lower, solution.joint(), solution.lowerDirection());
         setLowerPart(lowerOverlay, solution.joint(), solution.lowerDirection());
         lower.visible = true;
