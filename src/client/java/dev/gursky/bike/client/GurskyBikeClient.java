@@ -254,15 +254,74 @@ public final class GurskyBikeClient implements ClientModInitializer {
         smokeWorkshopDone = true;
         InteractionHand hand = InteractionHand.MAIN_HAND;
 
-        ItemStack upgrade = new ItemStack(BikeItems.WHEELS_PRO_UPGRADE);
-        player.setItemInHand(hand, upgrade);
-        InteractionResult upgradeResult = bike.interact(player, hand, bike.position());
-        if (upgradeResult == InteractionResult.SUCCESS
-                && bike.getPartTier(BikePart.WHEELS) == BikePartTier.PRO
-                && upgrade.isEmpty()) {
+        boolean upgradesOk = true;
+        for (BikePart part : BikePart.values()) {
+            for (BikePartTier tier : new BikePartTier[]{BikePartTier.SPORT, BikePartTier.PRO}) {
+                if (tier.id() <= bike.getPartTier(part).id()) {
+                    continue;
+                }
+                ItemStack upgrade = smokeUpgradeStack(part, tier);
+                player.setItemInHand(hand, upgrade);
+                InteractionResult result = bike.interact(player, hand, bike.position());
+                if (result != InteractionResult.SUCCESS
+                        || bike.getPartTier(part) != tier || !upgrade.isEmpty()) {
+                    upgradesOk = false;
+                    GurskyBike.LOGGER.error(
+                            "GURSKY_BIKE_SMOKE_UPGRADE_FAILED part={} tier={} result={} installed={} consumed={}",
+                            part, tier, result, bike.getPartTier(part), upgrade.isEmpty());
+                }
+            }
+        }
+        if (upgradesOk) {
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK");
-        } else {
-            GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_FAILED");
+        }
+
+        boolean partRepairsOk = true;
+        for (BikePart part : BikePart.values()) {
+            if (!bike.damagePart(part, 60.0F)) {
+                partRepairsOk = false;
+                GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_PART_DAMAGE_SETUP_FAILED part={}", part);
+                continue;
+            }
+            float before = bike.getPartCondition(part);
+            ItemStack repairKit = smokeRepairKitStack(part);
+            player.setItemInHand(hand, repairKit);
+            InteractionResult result = bike.interact(player, hand, bike.position());
+            float after = bike.getPartCondition(part);
+            if (result != InteractionResult.SUCCESS
+                    || Math.abs(after - Math.min(part.maximumCondition(), before + 40.0F)) > 0.01F
+                    || !repairKit.isEmpty()) {
+                partRepairsOk = false;
+                GurskyBike.LOGGER.error(
+                        "GURSKY_BIKE_SMOKE_PART_REPAIR_FAILED part={} result={} before={} after={} consumed={}",
+                        part, result, before, after, repairKit.isEmpty());
+            }
+        }
+        if (partRepairsOk) {
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_PART_REPAIRS_OK");
+        }
+
+        boolean replacementsOk = true;
+        for (BikePart part : BikePart.values()) {
+            if (!bike.damagePart(part, 10.0F)) {
+                replacementsOk = false;
+                GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_REPLACEMENT_DAMAGE_SETUP_FAILED part={}", part);
+                continue;
+            }
+            ItemStack replacement = smokeReplacementStack(part);
+            player.setItemInHand(hand, replacement);
+            InteractionResult result = bike.interact(player, hand, bike.position());
+            if (result != InteractionResult.SUCCESS
+                    || bike.getPartCondition(part) < part.maximumCondition()
+                    || !replacement.isEmpty()) {
+                replacementsOk = false;
+                GurskyBike.LOGGER.error(
+                        "GURSKY_BIKE_SMOKE_PART_REPLACEMENT_FAILED part={} result={} condition={} consumed={}",
+                        part, result, bike.getPartCondition(part), replacement.isEmpty());
+            }
+        }
+        if (replacementsOk) {
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_PART_REPLACEMENTS_OK");
         }
 
         ItemStack repairKit = new ItemStack(BikeItems.REPAIR_KIT);
@@ -283,6 +342,37 @@ public final class GurskyBikeClient implements ClientModInitializer {
             GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_FAILED");
         }
         player.setItemInHand(hand, ItemStack.EMPTY);
+    }
+
+    private static ItemStack smokeUpgradeStack(BikePart part, BikePartTier tier) {
+        return new ItemStack(switch (part) {
+            case FRAME -> tier == BikePartTier.SPORT ? BikeItems.FRAME_SPORT_UPGRADE : BikeItems.FRAME_PRO_UPGRADE;
+            case FORK -> tier == BikePartTier.SPORT ? BikeItems.FORK_SPORT_UPGRADE : BikeItems.FORK_PRO_UPGRADE;
+            case WHEELS -> tier == BikePartTier.SPORT ? BikeItems.WHEELS_SPORT_UPGRADE : BikeItems.WHEELS_PRO_UPGRADE;
+            case BRAKES -> tier == BikePartTier.SPORT ? BikeItems.BRAKES_SPORT_UPGRADE : BikeItems.BRAKES_PRO_UPGRADE;
+            case DRIVETRAIN -> tier == BikePartTier.SPORT
+                    ? BikeItems.DRIVETRAIN_SPORT_UPGRADE : BikeItems.DRIVETRAIN_PRO_UPGRADE;
+        });
+    }
+
+    private static ItemStack smokeRepairKitStack(BikePart part) {
+        return new ItemStack(switch (part) {
+            case FRAME -> BikeItems.FRAME_REPAIR_KIT;
+            case FORK -> BikeItems.FORK_REPAIR_KIT;
+            case WHEELS -> BikeItems.WHEELS_REPAIR_KIT;
+            case BRAKES -> BikeItems.BRAKES_REPAIR_KIT;
+            case DRIVETRAIN -> BikeItems.DRIVETRAIN_REPAIR_KIT;
+        });
+    }
+
+    private static ItemStack smokeReplacementStack(BikePart part) {
+        return new ItemStack(switch (part) {
+            case FRAME -> BikeItems.FRAME_REPLACEMENT;
+            case FORK -> BikeItems.FORK_REPLACEMENT;
+            case WHEELS -> BikeItems.WHEELS_REPLACEMENT;
+            case BRAKES -> BikeItems.BRAKES_REPLACEMENT;
+            case DRIVETRAIN -> BikeItems.DRIVETRAIN_REPLACEMENT;
+        });
     }
 
     private static void tickControls(Minecraft client) {
