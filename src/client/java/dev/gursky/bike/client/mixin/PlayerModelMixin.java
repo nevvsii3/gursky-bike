@@ -169,6 +169,16 @@ public abstract class PlayerModelMixin {
         if (client.level == null
                 || !(client.level.getEntity(state.id) instanceof Player rider)
                 || !(rider.getVehicle() instanceof BikeEntity bike)) {
+            // The same PlayerModel instance is reused after dismounting. Restore
+            // vanilla limbs here or a rider would keep invisible arms and legs.
+            model.rightArm.visible = true;
+            model.leftArm.visible = true;
+            model.rightLeg.visible = true;
+            model.leftLeg.visible = true;
+            model.rightSleeve.visible = true;
+            model.leftSleeve.visible = true;
+            model.rightPants.visible = true;
+            model.leftPants.visible = true;
             gurskyBike$resetVanillaLimbScale(model);
             model.body.setPos(0.0F, 0.0F, 0.0F);
             gurskyBike$hideArticulatedParts();
