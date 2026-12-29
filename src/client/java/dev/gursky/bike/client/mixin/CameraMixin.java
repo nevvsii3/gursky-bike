@@ -37,7 +37,7 @@ public abstract class CameraMixin {
         }
 
         Minecraft client = Minecraft.getInstance();
-        if (!client.gui.hud.isHidden() || client.player == null
+        if (client.player == null
                 || !(client.player.getVehicle() instanceof BikeEntity bike)
                 || client.options.getCameraType() == CameraType.FIRST_PERSON) {
             return;
