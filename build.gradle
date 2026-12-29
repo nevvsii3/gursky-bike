@@ -156,7 +156,10 @@ tasks.register("verifyBikeAssets") {
         if (bmxIcon.bytes == dirtJumpIcon.bytes) {
             throw new GradleException("BMX and Dirt Jump must use separate inventory icon textures.")
         }
-        [bmxIcon, dirtJumpIcon, new File(assetsRoot, "textures/entity/bike_white.png")].each { texture ->
+        [bmxIcon, dirtJumpIcon,
+         new File(assetsRoot, "textures/entity/bike_white.png"),
+         new File(assetsRoot, "textures/entity/frame_bmx_black.png"),
+         new File(assetsRoot, "textures/entity/frame_dirt_jump_blue.png")].each { texture ->
             if (!texture.isFile()) {
                 throw new GradleException("Missing required GURSKY_BIKE texture: ${texture}")
             }
