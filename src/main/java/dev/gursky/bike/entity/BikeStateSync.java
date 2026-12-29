@@ -16,13 +16,19 @@ public final class BikeStateSync {
     private static final int TIER_BITS = 2;
     private static final long CONDITION_MASK = (1L << CONDITION_BITS) - 1L;
     private static final long TIER_MASK = (1L << TIER_BITS) - 1L;
-    private static final int PART_COUNT = BikePart.values().length;
+    private static final BikePart[] PARTS = BikePart.values();
+    private static final int PART_COUNT = PARTS.length;
     private static final int TIER_BASE_SHIFT = CONDITION_BITS * (PART_COUNT + 1);
+    private static final long PRISTINE_STATE = createPristineState();
 
     private BikeStateSync() {
     }
 
     public static long pristine() {
+        return PRISTINE_STATE;
+    }
+
+    private static long createPristineState() {
         float[] conditions = new float[PART_COUNT];
         int[] tiers = new int[PART_COUNT];
         for (int i = 0; i < PART_COUNT; i++) {
