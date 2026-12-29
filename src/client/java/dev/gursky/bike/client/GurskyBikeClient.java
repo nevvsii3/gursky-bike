@@ -548,13 +548,20 @@ public final class GurskyBikeClient implements ClientModInitializer {
                     "GURSKY_BIKE_SMOKE_CLIENT_CONTROL throttle={} steering={} riding={}",
                     throttleAxis, steeringAxis, ridingBike);
         }
-        ClientPlayNetworking.send(new BikeControlPayload(
+        BikeControlPayload controlPayload = new BikeControlPayload(
                 throttleAxis,
                 steeringAxis,
                 brake.isDown(),
                 manual.isDown(),
                 wheelie.isDown()
-        ));
+        );
+        ClientPlayNetworking.send(controlPayload);
+        if (Boolean.getBoolean("gursky_bike.smokeTest")
+                && (throttleAxis != 0.0F || steeringAxis != 0.0F)
+                && client.level.getGameTime() % 5L == 0L) {
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_CONTROL_SEND throttle={} steering={}",
+                    controlPayload.throttle(), controlPayload.steering());
+        }
         applyRiderCameraHeading(client, bike);
     }
 }
