@@ -253,6 +253,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         }
         smokeWorkshopDone = true;
         InteractionHand hand = InteractionHand.MAIN_HAND;
+        verifySmokeSpawnItemIds();
 
         boolean upgradesOk = true;
         for (BikePart part : BikePart.values()) {
@@ -342,6 +343,22 @@ public final class GurskyBikeClient implements ClientModInitializer {
             GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_FAILED");
         }
         player.setItemInHand(hand, ItemStack.EMPTY);
+    }
+
+    private static void verifySmokeSpawnItemIds() {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        boolean valid = GurskyBike.id("bmx_bike").equals(items.getKey(BikeItems.BMX_SPAWN))
+                && GurskyBike.id("dirt_jump_bike").equals(items.getKey(BikeItems.DIRT_JUMP_SPAWN))
+                && GurskyBike.id("bmx").equals(items.getKey(BikeItems.BMX_SPAWN_LEGACY))
+                && GurskyBike.id("dirt_jump").equals(items.getKey(BikeItems.DIRT_JUMP_SPAWN_LEGACY));
+        if (valid) {
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_GIVE_IDS_OK");
+        } else {
+            GurskyBike.LOGGER.error(
+                    "GURSKY_BIKE_SMOKE_GIVE_IDS_FAILED bmx={} dirtJump={} legacyBmx={} legacyDirtJump={}",
+                    items.getKey(BikeItems.BMX_SPAWN), items.getKey(BikeItems.DIRT_JUMP_SPAWN),
+                    items.getKey(BikeItems.BMX_SPAWN_LEGACY), items.getKey(BikeItems.DIRT_JUMP_SPAWN_LEGACY));
+        }
     }
 
     private static ItemStack smokeUpgradeStack(BikePart part, BikePartTier tier) {
