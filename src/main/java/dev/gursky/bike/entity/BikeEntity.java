@@ -84,6 +84,7 @@ public final class BikeEntity extends Entity {
     private float passengerLeanAngle;
     private float smoothedSteeringInput;
     private long lastSmokeSteeringLogGameTime = Long.MIN_VALUE;
+    private long lastSmokeControlPacketLogGameTime = Long.MIN_VALUE;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -397,7 +398,16 @@ public final class BikeEntity extends Entity {
      */
     public void updateControlInput(BikeControlInput input) {
         this.controlInput = input == null ? BikeControlInput.NEUTRAL : input;
-        this.lastControlInputGameTime = level().getGameTime();
+        long gameTime = level().getGameTime();
+        this.lastControlInputGameTime = gameTime;
+        if (Boolean.getBoolean("gursky_bike.smokeTest")
+                && this.controlInput.steering() != 0.0F
+                && gameTime - lastSmokeControlPacketLogGameTime >= 5L) {
+            lastSmokeControlPacketLogGameTime = gameTime;
+            GurskyBike.LOGGER.info(
+                    "GURSKY_BIKE_SMOKE_SERVER_CONTROL_PACKET steering={} throttle={}",
+                    this.controlInput.steering(), this.controlInput.throttle());
+        }
     }
 
     /** Applies a one-shot, server-validated bunny hop request. */
