@@ -34,6 +34,11 @@ public final class BikeLogicChecks {
         require(Math.abs(geometry.frontWheel().center().z()
                 - geometry.rearWheel().center().z() - geometry.wheelbase()) <= 1.0E-3F,
                 name + " wheelbase does not match axle spacing");
+        require(Math.abs(geometry.wheelRadius() - (name.equals("BMX") ? 0.255F : 0.330F)) < 1.0E-4F,
+                name + " wheel diameter does not match the real-world reference size");
+        require(Math.abs(geometry.frontWheel().center().y()) < 1.0E-5F
+                        && Math.abs(geometry.rearWheel().center().y()) < 1.0E-5F,
+                name + " axle centers must be at the ground-plane origin before wheel-radius lift");
         require(geometry.frontWheel().spokes() == 36 && geometry.rearWheel().spokes() == 36,
                 name + " must have 36 spokes per wheel");
         require(hasTube(geometry, "head_tube"), name + " has no steering pivot tube");

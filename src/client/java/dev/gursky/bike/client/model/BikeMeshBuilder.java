@@ -331,7 +331,7 @@ public final class BikeMeshBuilder {
                 Math.max(wheel.width() * 0.18F, 0.012F), 10);
         // spoke count is the total for the wheel. Alternate flanges so each
         // side receives half the spokes, with the opposite side offset by half
-        // a spoke pitch. 48 spokes gives 24 per side for a denser BMX/DJ wheel.
+        // a spoke pitch. 36 spokes gives 18 per side, the common BMX/DJ layout.
         for (int i = 0; i < wheel.spokes(); i++) {
             float angle = (float) (Math.PI * 2.0 * i / wheel.spokes());
             float y = (float) Math.cos(angle) * majorRadius;
