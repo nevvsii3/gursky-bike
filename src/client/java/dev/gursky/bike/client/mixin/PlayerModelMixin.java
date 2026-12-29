@@ -270,7 +270,7 @@ public abstract class PlayerModelMixin {
         // which is exactly the floating-head defect visible in the smoke PNG.
         // Carry the head pivot through the torso transform, then compose the
         // rider's look direction with the forward chest lean.
-        gurskyBike$followBodyRotation(model.head, model.body);
+        gurskyBike$followBodyRotation(model.head, model.body, 0.0F, 0.0F, 0.0F);
         model.head.setRotation(
                 model.head.xRot + model.body.xRot,
                 model.head.yRot + model.body.yRot,
