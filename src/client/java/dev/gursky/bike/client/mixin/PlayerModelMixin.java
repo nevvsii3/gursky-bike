@@ -139,7 +139,8 @@ public abstract class PlayerModelMixin {
         }
 
         BikeAnimationState animation = rider == client.player
-                ? GurskyBikeClient.getInterpolatedAnimationState(0.5F)
+                ? BikeAnimationState.alignSteeringToVehicle(
+                        GurskyBikeClient.getInterpolatedAnimationState(0.5F), bike, 0.5F)
                 : BikeAnimationState.fromRemoteBike(bike, 0.5F);
         BikeModelGeometry geometry = bike.getType() == BikeEntityTypes.DIRT_JUMP
                 ? BikeModelGeometry.dirtJump() : BikeModelGeometry.bmx();
