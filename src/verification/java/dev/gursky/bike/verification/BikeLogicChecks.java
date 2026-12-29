@@ -61,6 +61,12 @@ public final class BikeLogicChecks {
         require(hasTube(geometry, "head_tube"), name + " has no steering pivot tube");
         require(hasTube(geometry, "crank_spindle"), name + " has no crank pivot tube");
         verifyWheelClearance(geometry, name);
+        BikeModelGeometry.Tube saddle = geometry.seat().stream()
+                .filter(tube -> tube.partId().equals("saddle")).findFirst()
+                .orElseThrow(() -> new IllegalStateException(name + " saddle geometry is missing"));
+        require(Math.abs(saddle.end().x() - saddle.start().x()) < 1.0E-5F
+                        && Math.abs(saddle.end().z() - saddle.start().z()) > 0.18F,
+                name + " saddle must be narrow across the axle and elongated along the frame");
 
         verifyMesh(BikeMeshBuilder.buildFrame(geometry), name + " frame");
         verifyMesh(BikeMeshBuilder.buildFrameDetails(geometry), name + " frame hardware and accents");
