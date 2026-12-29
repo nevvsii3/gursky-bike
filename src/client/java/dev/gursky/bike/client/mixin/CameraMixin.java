@@ -1,0 +1,73 @@
+package dev.gursky.bike.client.mixin;
+
+import dev.gursky.bike.GurskyBike;
+import dev.gursky.bike.client.BikeSmokeState;
+import dev.gursky.bike.entity.BikeEntity;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Gives CI a deterministic side-on camera after the real third-person mouse
+ * movement has been accepted. This is smoke-test-only; normal camera movement
+ * remains entirely controlled by Minecraft.
+ */
+@Mixin(Camera.class)
+public abstract class CameraMixin {
+    @Shadow
+    protected abstract void setPosition(double x, double y, double z);
+
+    @Shadow
+    protected abstract void setRotation(float yaw, float pitch);
+
+    @Unique
+    private boolean gurskyBike$sideCameraLogged;
+
+    @Inject(method = "alignWithEntity(F)V", at = @At("TAIL"))
+    private void gurskyBike$setSmokeSideCamera(float partialTick, CallbackInfo callback) {
+        if (!Boolean.getBoolean("gursky_bike.smokeTest")
+                || !BikeSmokeState.cameraOrbitReady) {
+            return;
+        }
+
+        Minecraft client = Minecraft.getInstance();
+        if (!client.options.hideGui || client.player == null
+                || !(client.player.getVehicle() instanceof BikeEntity bike)
+                || client.options.getCameraType().isFirstPerson()) {
+            return;
+        }
+
+        double bikeYaw = Math.toRadians(bike.getYRot());
+        double sideX = Math.cos(bikeYaw);
+        double sideZ = Math.sin(bikeYaw);
+        double cameraX = bike.getX() + sideX * 3.5D;
+        double cameraY = bike.getY() + 2.2D;
+        double cameraZ = bike.getZ() + sideZ * 3.5D;
+        double targetX = bike.getX();
+        double targetY = bike.getY() + 1.0D;
+        double targetZ = bike.getZ();
+
+        double dx = targetX - cameraX;
+        double dy = targetY - cameraY;
+        double dz = targetZ - cameraZ;
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
+
+        setPosition(cameraX, cameraY, cameraZ);
+        setRotation(yaw, pitch);
+        ((Camera) (Object) this).killFrustum();
+
+        if (!gurskyBike$sideCameraLogged) {
+            gurskyBike$sideCameraLogged = true;
+            GurskyBike.LOGGER.info(
+                    "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED yaw={} pitch={} camera=({}, {}, {}) target=({}, {}, {})",
+                    yaw, pitch, cameraX, cameraY, cameraZ, targetX, targetY, targetZ);
+        }
+    }
+}
