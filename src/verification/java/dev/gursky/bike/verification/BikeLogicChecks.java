@@ -543,9 +543,9 @@ public final class BikeLogicChecks {
         Vec3 rearDepth = BikeRiderIK.toPlayerModelCoordinates(0.0D, 0.0D, -1.0D);
         require(rearDepth.z() > 0.0D,
                 "Bike rear direction must map to vanilla player-model +Z (behind rider)");
-        require(BikeRiderIK.forwardRiderLean(false) < 0.0F
+        require(BikeRiderIK.forwardRiderLean(false) < BikeRiderIK.forwardRiderLean(true)
                         && BikeRiderIK.forwardRiderLean(true) < 0.0F,
-                "Both riders must lean toward the handlebar, not backwards");
+                "BMX posture must be lower and more forward than Dirt Jump, with both riders leaning toward the handlebar");
         Vec3 rightKneeBend = BikeRiderIK.forwardKneeBendHint(-0.25D);
         Vec3 leftKneeBend = BikeRiderIK.forwardKneeBendHint(0.25D);
         require(rightKneeBend.z() < 0.0D && leftKneeBend.z() < 0.0D
