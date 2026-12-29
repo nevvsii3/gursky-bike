@@ -37,7 +37,8 @@ public final class BikeMeshBuilder {
     /** Static chassis geometry, excluding independently animated wheels. */
     public static Mesh buildFrame(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
-        addTubes(triangles, geometry.frame());
+        addTubes(triangles, geometry.frame().stream()
+                .filter(tube -> !tube.partId().contains("peg")).toList());
         addTubes(triangles, geometry.seat().stream()
                 .filter(tube -> !tube.partId().equals("saddle")).toList());
         return new Mesh(triangles);
@@ -212,10 +213,29 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
-    /** Fork legs and crown, separated so the fork can use its own finish. */
+    /** Fork lowers, crown and dropouts; suspension stanchions use polished metal. */
     public static Mesh buildFork(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
-        addTubes(triangles, geometry.fork());
+        addTubes(triangles, geometry.fork().stream()
+                .filter(tube -> !tube.partId().startsWith("fork_stanchion_")).toList());
+        return new Mesh(triangles);
+    }
+
+    /** Polished upper stanchions visible above the Dirt Jump fork lowers. */
+    public static Mesh buildForkStanchions(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        addTubes(triangles, geometry.fork().stream()
+                .filter(tube -> tube.partId().startsWith("fork_stanchion_")).toList());
+        return new Mesh(triangles);
+    }
+
+    /** Metallic BMX axle pegs, deliberately separate from the painted frame. */
+    public static Mesh buildPegs(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        List<BikeModelGeometry.Tube> pegs = new ArrayList<>();
+        geometry.frame().stream().filter(tube -> tube.partId().contains("peg")).forEach(pegs::add);
+        geometry.fork().stream().filter(tube -> tube.partId().contains("peg")).forEach(pegs::add);
+        addTubes(triangles, pegs);
         return new Mesh(triangles);
     }
 
