@@ -141,7 +141,7 @@ public final class BikeHud {
                 + bike.getDeltaMovement().z * forwardZ;
         boolean reversing = signedForwardSpeed < -0.015D;
         float speedLimitKmh = bike.getType() == dev.gursky.bike.entity.BikeEntityTypes.DIRT_JUMP
-                ? 25.0F : 20.0F;
+                ? 30.0F : 25.0F;
         boolean nearSpeedLimit = speedKmh >= speedLimitKmh * 0.90F;
 
         Component speedText = Component.literal(String.format(java.util.Locale.ROOT,
