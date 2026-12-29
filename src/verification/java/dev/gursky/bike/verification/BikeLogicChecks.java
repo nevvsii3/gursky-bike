@@ -34,8 +34,8 @@ public final class BikeLogicChecks {
         require(Math.abs(geometry.frontWheel().center().z()
                 - geometry.rearWheel().center().z() - geometry.wheelbase()) <= 1.0E-3F,
                 name + " wheelbase does not match axle spacing");
-        require(geometry.frontWheel().spokes() == 48 && geometry.rearWheel().spokes() == 48,
-                name + " must have 48 spokes per wheel");
+        require(geometry.frontWheel().spokes() == 36 && geometry.rearWheel().spokes() == 36,
+                name + " must have 36 spokes per wheel");
         require(hasTube(geometry, "head_tube"), name + " has no steering pivot tube");
         require(hasTube(geometry, "crank_spindle"), name + " has no crank pivot tube");
         verifyWheelClearance(geometry, name);
@@ -137,9 +137,9 @@ public final class BikeLogicChecks {
         for (int i = 0; i < 500; i++) {
             reverse = BikePhysics.applyRiderInput(reverse, 0.0F, reverseInput, true, profile);
         }
-        double reverseLimit = profile.maximumSpeed() * 0.20D;
+        double reverseLimit = Math.min(profile.maximumSpeed() * 0.20D, 0.06944D);
         require(-reverse.z <= reverseLimit + EPSILON,
-                name + " reverse speed exceeds 20 percent of forward maximum");
+                name + " reverse speed exceeds the 5 km/h cap");
         require(-reverse.z >= reverseLimit - EPSILON,
                 name + " reverse acceleration never reaches its configured cap");
 
@@ -207,7 +207,7 @@ public final class BikeLogicChecks {
 
     private static void verifyAnimation() {
         BikeAnimationState forward = BikeAnimationState.advance(BikeAnimationState.REST,
-                0.20D, 1.0F, false, false, true, true, 0.34F);
+                0.20D, 1.0F, false, false, true, true, 0.255F);
         BikeAnimationState reverse = BikeAnimationState.advance(BikeAnimationState.REST,
                 -0.20D, 1.0F, false, false, true, true, 0.34F);
         require(forward.steeringAngle() > 0.0F, "Forward left steering has the wrong sign");
