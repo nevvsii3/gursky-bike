@@ -230,7 +230,10 @@ public abstract class PlayerModelMixin {
     private static Vec3 rotateGrip(BikeModelGeometry geometry, BikeModelGeometry.Tube grip,
                                    BikeAnimationState animation) {
         BikeModelGeometry.Tube headTube = findTube(geometry.frame(), "head_tube");
-        BikeModelGeometry.Vec3 axisVector = headTube.end().subtract(headTube.start());
+        BikeModelGeometry.Vec3 axisVector = new BikeModelGeometry.Vec3(
+                headTube.end().x() - headTube.start().x(),
+                headTube.end().y() - headTube.start().y(),
+                headTube.end().z() - headTube.start().z());
         Vec3 axis = new Vec3(axisVector.x(), axisVector.y(), axisVector.z()).normalize();
         Vec3 pivot = new Vec3(0.0D, geometry.steeringPivotY(), geometry.steeringPivotZ());
         Vec3 point = midpoint(grip);
