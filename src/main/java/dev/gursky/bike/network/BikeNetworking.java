@@ -76,44 +76,49 @@ public final class BikeNetworking {
         });
 
         ServerPlayNetworking.registerGlobalReceiver(BikeControlPayload.TYPE, (payload, context) -> {
-            ServerPlayer player = context.player();
-            boolean smoke = Boolean.getBoolean("gursky_bike.smokeTest");
-            long gameTime = player.level().getGameTime();
-            boolean logSmokePacket = smoke
-                    && (lastSmokeControlReceiverLogTick == Long.MIN_VALUE
-                    || gameTime - lastSmokeControlReceiverLogTick >= 5L);
-            if (logSmokePacket) {
-                lastSmokeControlReceiverLogTick = gameTime;
-                GurskyBike.LOGGER.info(
-                        "GURSKY_BIKE_SMOKE_CONTROL_RECEIVER_ENTER throttle={} steering={} vehicle={} passengers={}",
-                        payload.throttle(), payload.steering(),
-                        player.getVehicle() == null ? "none" : player.getVehicle().getType(),
-                        player.getVehicle() == null ? 0 : player.getVehicle().getPassengers().size());
-            }
-
-            // Never trust a client-selected entity id: only accept the bike the player currently rides.
-            if (!(player.getVehicle() instanceof BikeEntity bike)
-                    || bike.getPassengers().size() != 1
-                    || !bike.getPassengers().contains(player)) {
+            // Fabric invokes payload receivers on the networking thread. All
+            // entity ownership checks and simulation state writes must happen
+            // on the logical server thread to make controls visible to BikeEntity.tick().
+            context.server().execute(() -> {
+                ServerPlayer player = context.player();
+                boolean smoke = Boolean.getBoolean("gursky_bike.smokeTest");
+                long gameTime = player.level().getGameTime();
+                boolean logSmokePacket = smoke
+                        && (lastSmokeControlReceiverLogTick == Long.MIN_VALUE
+                        || gameTime - lastSmokeControlReceiverLogTick >= 5L);
                 if (logSmokePacket) {
-                    GurskyBike.LOGGER.warn("GURSKY_BIKE_SMOKE_CONTROL_REJECTED riderVehicle={} passengers={}",
-                            player.getVehicle(), player.getVehicle() == null ? 0 : player.getVehicle().getPassengers().size());
+                    lastSmokeControlReceiverLogTick = gameTime;
+                    GurskyBike.LOGGER.info(
+                            "GURSKY_BIKE_SMOKE_CONTROL_RECEIVER_ENTER throttle={} steering={} vehicle={} passengers={}",
+                            payload.throttle(), payload.steering(),
+                            player.getVehicle() == null ? "none" : player.getVehicle().getType(),
+                            player.getVehicle() == null ? 0 : player.getVehicle().getPassengers().size());
                 }
-                return;
-            }
 
-            if (!Float.isFinite(payload.throttle()) || !Float.isFinite(payload.steering())) {
-                bike.updateControlInput(BikeControlInput.NEUTRAL);
-                return;
-            }
+                // Never trust a client-selected entity id: only accept the bike the player currently rides.
+                if (!(player.getVehicle() instanceof BikeEntity bike)
+                        || bike.getPassengers().size() != 1
+                        || !bike.getPassengers().contains(player)) {
+                    if (logSmokePacket) {
+                        GurskyBike.LOGGER.warn("GURSKY_BIKE_SMOKE_CONTROL_REJECTED riderVehicle={} passengers={}",
+                                player.getVehicle(), player.getVehicle() == null ? 0 : player.getVehicle().getPassengers().size());
+                    }
+                    return;
+                }
 
-            bike.updateControlInput(new BikeControlInput(
-                    payload.throttle(),
-                    payload.steering(),
-                    payload.braking(),
-                    payload.manual(),
-                    payload.wheelie()
-            ));
+                if (!Float.isFinite(payload.throttle()) || !Float.isFinite(payload.steering())) {
+                    bike.updateControlInput(BikeControlInput.NEUTRAL);
+                    return;
+                }
+
+                bike.updateControlInput(new BikeControlInput(
+                        payload.throttle(),
+                        payload.steering(),
+                        payload.braking(),
+                        payload.manual(),
+                        payload.wheelie()
+                ));
+            });
         });
     }
 }
