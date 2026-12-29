@@ -48,6 +48,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/brushed_metal.png"));
     private static boolean smokeBmxRenderLogged;
     private static boolean smokeDirtJumpRenderLogged;
+    private static boolean smokeMaterialResourcesLogged;
 
     private static final BikeModelGeometry BMX = BikeModelGeometry.bmx();
     private static final BikeModelGeometry DIRT_JUMP = BikeModelGeometry.dirtJump();
@@ -213,6 +214,34 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
                        net.minecraft.client.renderer.state.level.CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && !smokeMaterialResourcesLogged) {
+            smokeMaterialResourcesLogged = true;
+            var resources = net.minecraft.client.Minecraft.getInstance().getResourceManager();
+            String[] texturePaths = {
+                    "textures/entity/frame_bmx_black.png",
+                    "textures/entity/frame_dirt_jump_blue.png",
+                    "textures/entity/tire_black.png",
+                    "textures/entity/saddle_black.png",
+                    "textures/entity/grip_black.png",
+                    "textures/entity/brushed_metal.png",
+                    "textures/item/bike_icon.png",
+                    "textures/item/dirt_jump_icon.png"
+            };
+            boolean allLoaded = true;
+            for (String texturePath : texturePaths) {
+                Identifier textureId = Identifier.fromNamespaceAndPath("gursky_bike", texturePath);
+                boolean loaded = resources.getResource(textureId).isPresent();
+                allLoaded &= loaded;
+                if (!loaded) {
+                    dev.gursky.bike.GurskyBike.LOGGER.error(
+                            "GURSKY_BIKE_SMOKE_MATERIAL_TEXTURE_MISSING {}", textureId);
+                }
+            }
+            if (allLoaded) {
+                dev.gursky.bike.GurskyBike.LOGGER.info(
+                        "GURSKY_BIKE_SMOKE_ALL_EIGHT_MATERIAL_TEXTURES_LOADED");
+            }
+        }
         if (Boolean.getBoolean("gursky_bike.smokeTest")) {
             if (state.dirtJump && !smokeDirtJumpRenderLogged) {
                 smokeDirtJumpRenderLogged = true;
