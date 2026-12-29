@@ -85,6 +85,9 @@ jobs:
           tag @a[tag=!gursky_smoke_tick_logged] add gursky_smoke_tick_logged
           execute as @a[tag=!gursky_smoke_vision] run effect give @s minecraft:night_vision 999999 0 true
           tag @a[tag=!gursky_smoke_vision] add gursky_smoke_vision
+          execute as @a[tag=!gursky_smoke_cleared] at @s run fill ~-12 ~1 ~-12 ~12 ~26 ~12 minecraft:air
+          execute as @a[tag=!gursky_smoke_cleared] at @s run fill ~-12 ~1 ~-12 ~12 ~1 ~12 minecraft:light[level=15]
+          tag @a[tag=!gursky_smoke_cleared] add gursky_smoke_cleared
           execute as @a[tag=!gursky_smoke_placed] run tp @s -8 64 0 0 0
           tag @a[tag=!gursky_smoke_placed] add gursky_smoke_placed
           execute as @a at @s unless entity @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,distance=..8] run summon gursky_bike:bmx ~2 ~ ~ {Tags:["gursky_smoke_bike","gursky_smoke_new"]}
