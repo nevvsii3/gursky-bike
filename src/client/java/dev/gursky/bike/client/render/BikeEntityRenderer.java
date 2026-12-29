@@ -223,6 +223,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             smokeMaterialResourcesLogged = true;
             var resources = net.minecraft.client.Minecraft.getInstance().getResourceManager();
             String[] texturePaths = {
+                    "textures/entity/bike_white.png",
                     "textures/entity/frame_bmx_black.png",
                     "textures/entity/frame_dirt_jump_blue.png",
                     "textures/entity/tire_black.png",
@@ -244,7 +245,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             }
             if (allLoaded) {
                 dev.gursky.bike.GurskyBike.LOGGER.info(
-                        "GURSKY_BIKE_SMOKE_ALL_EIGHT_MATERIAL_TEXTURES_LOADED");
+                        "GURSKY_BIKE_SMOKE_ALL_NINE_MATERIAL_TEXTURES_LOADED");
             }
         }
         if (Boolean.getBoolean("gursky_bike.smokeTest")) {
