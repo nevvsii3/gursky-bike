@@ -3,7 +3,7 @@ package dev.gursky.bike.client.mixin;
 import dev.gursky.bike.entity.BikeEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * The player skin and normal model layers remain intact; only limb rotations
  * are changed while the local player is mounted on a GURSKY_BIKE bicycle.
  */
-@Mixin(PlayerModel.class)
+@Mixin(HumanoidModel.class)
 public abstract class PlayerModelMixin {
     @Shadow @Final public ModelPart rightArm;
     @Shadow @Final public ModelPart leftArm;
@@ -27,7 +27,11 @@ public abstract class PlayerModelMixin {
     @Shadow @Final public ModelPart body;
 
     @Inject(method = "setupAnim", at = @At("TAIL"))
-    private void gurskyBike$applyRidingPose(AvatarRenderState state, CallbackInfo callback) {
+    private void gurskyBike$applyRidingPose(HumanoidRenderState renderState, CallbackInfo callback) {
+        if (!((Object) this instanceof net.minecraft.client.model.player.PlayerModel)
+                || !(renderState instanceof AvatarRenderState state)) {
+            return;
+        }
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || state.id != client.player.getId()
                 || !(client.player.getVehicle() instanceof BikeEntity)) {
