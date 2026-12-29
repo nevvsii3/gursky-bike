@@ -103,14 +103,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh[] DJ_REAR_WHEEL_GROUP =
             {DJ_REAR_WHEEL, DJ_REAR_SPOKES, DJ_REAR_RIM, DJ_REAR_ROTOR};
 
-    private static final int BMX_FRAME_COLOR = 0xFF20252D;
-    private static final int BMX_ACCENT_COLOR = 0xFF778493;
-    private static final int DIRT_JUMP_FRAME_COLOR = 0xFF1684E8;
-    private static final int DIRT_JUMP_ACCENT_COLOR = 0xFF72C2FF;
+    private static final int BMX_FRAME_COLOR = 0xFF080A0F;
+    private static final int BMX_ACCENT_COLOR = 0xFF394554;
+    private static final int DIRT_JUMP_FRAME_COLOR = 0xFF0756D8;
+    private static final int DIRT_JUMP_ACCENT_COLOR = 0xFF59B7FF;
     private static final int METAL_COLOR = 0xFFD8E0E8;
     private static final int ROTOR_COLOR = 0xFF69727B;
     private static final int CALIPER_COLOR = 0xFF30343A;
-    private static final int TIRE_COLOR = 0xFF343A43;
+    private static final int TIRE_COLOR = 0xFF111318;
 
     public BikeEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
