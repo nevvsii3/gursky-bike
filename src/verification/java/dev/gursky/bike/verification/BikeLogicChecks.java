@@ -3,7 +3,7 @@ package dev.gursky.bike.verification;
 import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.client.model.BikeMeshBuilder;
 import dev.gursky.bike.client.model.BikeModelGeometry;
-import dev.gursky.bike.entity.BikeEntity;
+import dev.gursky.bike.entity.BikePassengerPose;
 import dev.gursky.bike.physics.BikeControlInput;
 import dev.gursky.bike.physics.BikeBuildModel;
 import dev.gursky.bike.physics.BikePart;
@@ -278,7 +278,7 @@ public final class BikeLogicChecks {
 
     private static void verifyPassengerAnchor() {
         Vec3 origin = Vec3.ZERO;
-        Vec3 upright = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, 0.0F, false);
+        Vec3 upright = BikePassengerPose.calculate(origin, 0.0F, 0.0F, 0.0F, false);
         Vec3 leanedLeft = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, -0.30F, false);
         Vec3 leanedRight = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, 0.30F, false);
         require(Math.abs(leanedLeft.x) > 0.10D && leanedLeft.x > 0.0D,
