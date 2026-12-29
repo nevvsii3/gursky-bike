@@ -42,7 +42,7 @@ public final class BikeEntity extends Entity {
     private static final EntityDataAccessor<Long> DATA_BIKE_STATE =
             SynchedEntityData.defineId(BikeEntity.class, EntityDataSerializers.LONG);
     private static final long INPUT_TIMEOUT_TICKS = 10L;
-    private static final BikePart[] BIKE_PARTS = BikePart.values();
+    private static final BikePart[] private static final BikePart[] BIKE_PARTS = BikePart.values(); = BIKE_PARTS;
 
     private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
     private long lastControlInputGameTime = Long.MIN_VALUE;
@@ -84,7 +84,7 @@ public final class BikeEntity extends Entity {
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
-        for (BikePart part : BikePart.values()) {
+        for (BikePart part : BIKE_PARTS) {
             partConditions.put(part, part.maximumCondition());
         }
     }
@@ -212,7 +212,7 @@ public final class BikeEntity extends Entity {
     protected void readAdditionalSaveData(ValueInput input) {
         // Rider input and active trick state are transient; physical bike condition survives reloads.
         condition = BikeConditionModel.clampCondition(input.getFloatOr("Condition", 100.0F));
-        for (BikePart part : BikePart.values()) {
+        for (BikePart part : BIKE_PARTS) {
             partConditions.put(part, BikePartConditionModel.clamp(
                     input.getFloatOr("Part" + part.name(), part.maximumCondition())));
             bikeBuild.install(part, BikePartTier.fromId(input.getIntOr("Tier" + part.name(), 0)));
@@ -223,7 +223,7 @@ public final class BikeEntity extends Entity {
     protected void addAdditionalSaveData(ValueOutput output) {
         // Persist only durable bike state, never a stale rider input or in-progress trick.
         output.putFloat("Condition", BikeConditionModel.clampCondition(condition));
-        for (BikePart part : BikePart.values()) {
+        for (BikePart part : BIKE_PARTS) {
             output.putFloat("Part" + part.name(), getPartCondition(part));
             output.putInt("Tier" + part.name(), getPartTier(part).id());
         }
@@ -257,7 +257,7 @@ public final class BikeEntity extends Entity {
      */
     private boolean hasPristineStockBuild() {
         if (condition < 99.999F) return false;
-        for (BikePart part : BikePart.values()) {
+        for (BikePart part : BIKE_PARTS) {
             if (getPartCondition(part) < part.maximumCondition() - 0.001F
                     || getPartTier(part) != BikePartTier.STOCK) {
                 return false;
@@ -291,7 +291,7 @@ public final class BikeEntity extends Entity {
         // The general repair kit services the whole bicycle, not just its
         // global durability bar. Previously worn components could remain
         // damaged while the overall condition was already at 100%.
-        for (BikePart part : BikePart.values()) {
+        for (BikePart part : BIKE_PARTS) {
             float current = getPartCondition(part);
             if (current < part.maximumCondition()) {
                 float restored = BikePartConditionModel.repair(current, 40.0F);
@@ -308,7 +308,7 @@ public final class BikeEntity extends Entity {
         float damage = BikeConditionModel.crashDamage(verticalImpact, horizontalSpeed);
         if (damage <= 0.0F) return;
         condition = BikeConditionModel.applyDamage(condition, damage);
-        for (BikePart part : BikePart.values()) {
+        for (BikePart part : BIKE_PARTS) {
             float current = getPartCondition(part);
             float wear = (float) (BikePartConditionModel.crashWear(damage, part)
                     / bikeBuild.durabilityFactor(part));
@@ -319,8 +319,8 @@ public final class BikeEntity extends Entity {
     /** Mean condition across all replaceable components, normalized to 0..100. */
     public float getAveragePartCondition() {
         float total = 0.0F;
-        for (BikePart part : BikePart.values()) total += getPartCondition(part);
-        return total / BikePart.values().length;
+        for (BikePart part : BIKE_PARTS) total += getPartCondition(part);
+        return total / BIKE_PARTS.length;
     }
 
     /** Returns the saved condition of one replaceable component. */
@@ -637,7 +637,7 @@ public final class BikeEntity extends Entity {
 
         if (player.getItemInHand(hand).is(BikeItems.REPAIR_KIT)) {
             boolean needsRepair = condition < 100.0F;
-            for (BikePart part : BikePart.values()) {
+            for (BikePart part : BIKE_PARTS) {
                 needsRepair |= getPartCondition(part) < part.maximumCondition();
             }
             if (!needsRepair) {
@@ -795,7 +795,7 @@ public final class BikeEntity extends Entity {
             // the catastrophic failure rather than leaving pristine-looking parts.
             if (hardLanding && landingImpact >= CRITICAL_LANDING_IMPACT) {
                 condition = 0.0F;
-                for (BikePart part : BikePart.values()) {
+                for (BikePart part : BIKE_PARTS) {
                     partConditions.put(part, 0.0F);
                 }
             }
