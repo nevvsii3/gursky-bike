@@ -32,6 +32,74 @@ dependencies {
 
 def modVersion = project.version
 
+/*
+ * Generate dedicated high-resolution frame paint maps at build time. The
+ * geometry projects UVs over the full frame silhouette, so these maps use a
+ * restrained diagonal finish rather than a tiny flat colour swatch.
+ */
+def bikeFrameTextureDir = file("src/main/resources/assets/gursky_bike/textures/entity")
+tasks.register("generateBikeFrameTextures") {
+    group = "build"
+    description = "Generates high-resolution black BMX and blue Dirt Jump frame textures."
+    outputs.files(
+            new File(bikeFrameTextureDir, "frame_bmx_black.png"),
+            new File(bikeFrameTextureDir, "frame_dirt_jump_blue.png")
+    )
+    doLast {
+        bikeFrameTextureDir.mkdirs()
+        def renderFrameTexture = { String filename, Color dark, Color light, Color stripe, boolean blue ->
+            int size = 128
+            def image = new java.awt.image.BufferedImage(size, size,
+                    java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def graphics = image.createGraphics()
+            graphics.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+            graphics.setPaint(new java.awt.GradientPaint(0, 0, dark, size, size, light))
+            graphics.fillRect(0, 0, size, size)
+
+            // Fine satin-metal grain keeps the paint from looking like a flat,
+            // single-colour debug mesh while remaining opaque at every pixel.
+            def random = new java.util.Random(blue ? 2604L : 2004L)
+            for (int i = 0; i < 520; i++) {
+                int x = random.nextInt(size)
+                int y = random.nextInt(size)
+                int alpha = 10 + random.nextInt(18)
+                graphics.setColor(new java.awt.Color(255, 255, 255, alpha))
+                graphics.drawLine(x, y, Math.min(size - 1, x + 1 + random.nextInt(3)), y)
+            }
+
+            // Two narrow racing pinstripes and a wider satin highlight.
+            graphics.setStroke(new java.awt.BasicStroke(5.0F,
+                    java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND))
+            graphics.setColor(new java.awt.Color(stripe.getRed(), stripe.getGreen(),
+                    stripe.getBlue(), 210))
+            graphics.drawLine(18, 110, 108, 20)
+            graphics.setStroke(new java.awt.BasicStroke(2.0F))
+            graphics.setColor(new java.awt.Color(235, 242, 250, blue ? 180 : 125))
+            graphics.drawLine(27, 116, 117, 26)
+            graphics.setColor(new java.awt.Color(8, 12, 18, blue ? 110 : 220))
+            graphics.drawLine(11, 103, 101, 13)
+
+            // A subtle lower-edge colour break reads as a painted downtube decal.
+            graphics.setStroke(new java.awt.BasicStroke(3.0F))
+            graphics.setColor(new java.awt.Color(stripe.getRed(), stripe.getGreen(),
+                    stripe.getBlue(), 185))
+            graphics.drawLine(0, 119, 128, 119)
+            graphics.dispose()
+            javax.imageio.ImageIO.write(image, "png",
+                    new File(bikeFrameTextureDir, filename))
+        }
+
+        renderFrameTexture("frame_bmx_black.png",
+                new java.awt.Color(5, 7, 11), new java.awt.Color(34, 42, 54),
+                new java.awt.Color(104, 119, 139), false)
+        renderFrameTexture("frame_dirt_jump_blue.png",
+                new java.awt.Color(3, 30, 82), new java.awt.Color(7, 91, 220),
+                new java.awt.Color(80, 190, 255), true)
+        println("Generated 128x128 opaque black BMX and blue Dirt Jump frame paint maps.")
+    }
+}
+
 processResources {
     inputs.property "version", modVersion
     filesMatching("fabric.mod.json") {
@@ -92,7 +160,7 @@ tasks.register("generateBikeSounds") {
 }
 
 tasks.named("processResources") {
-    dependsOn("generateBikeSounds")
+    dependsOn("generateBikeSounds", "generateBikeFrameTextures")
 }
 
 tasks.matching { it.name == "sourcesJar" }.configureEach {
@@ -167,6 +235,20 @@ tasks.register("verifyBikeAssets") {
             if (decoded == null || decoded.width <= 0 || decoded.height <= 0) {
                 throw new GradleException("Invalid or undecodable GURSKY_BIKE PNG: ${texture}")
             }
+            if (texture.name.startsWith("frame_") && (decoded.width < 128 || decoded.height < 128)) {
+                throw new GradleException("Frame paint maps must be at least 128x128: ${texture}")
+            }
+        }
+
+        def bmxPaint = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/frame_bmx_black.png"))
+        def djPaint = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/frame_dirt_jump_blue.png"))
+        def bmxPixel = new java.awt.Color(bmxPaint.getRGB(64, 64), true)
+        def djPixel = new java.awt.Color(djPaint.getRGB(64, 64), true)
+        if (!(bmxPixel.getRed() < 65 && bmxPixel.getGreen() < 75 && bmxPixel.getBlue() < 90)) {
+            throw new GradleException("BMX frame texture is not a dark black/graphite finish.")
+        }
+        if (!(djPixel.getBlue() > djPixel.getRed() * 2 && djPixel.getBlue() > djPixel.getGreen())) {
+            throw new GradleException("Dirt Jump frame texture is not distinctly blue.")
         }
 
         // Every registered item must have a readable name in both supported
@@ -211,7 +293,7 @@ tasks.register("verifyBikeAssets") {
 }
 
 tasks.named("verifyBikeAssets") {
-    dependsOn("generateBikeSounds")
+    dependsOn("generateBikeSounds", "generateBikeFrameTextures")
 }
 
 // A small dependency-free regression suite exercises the actual production
