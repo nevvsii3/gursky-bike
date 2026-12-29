@@ -45,6 +45,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
     private static boolean wasRidingBike;
     private static boolean smokeMountQueued;
+    private static boolean smokeBikeReady;
     private static boolean smokeMountDone;
     private static BikeAnimationState previousAnimationState = BikeAnimationState.REST;
     private static BikeAnimationState animationState = BikeAnimationState.REST;
@@ -212,8 +213,13 @@ public final class GurskyBikeClient implements ClientModInitializer {
                         if (!level.addFreshEntity(bike)) {
                             continue;
                         }
-                        // Let the entity tracker publish the spawn packet before
-                        // the following tick sends the passenger attachment.
+                        smokeBikeReady = true;
+                        // The next server tick gives the entity tracker time to
+                        // publish the spawn packet before passenger attachment.
+                        continue;
+                    }
+                    if (!smokeBikeReady) {
+                        smokeBikeReady = true;
                         continue;
                     }
                     if (serverPlayer.startRiding(bike, true, true)) {
