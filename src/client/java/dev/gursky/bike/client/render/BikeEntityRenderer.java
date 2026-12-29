@@ -214,7 +214,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         // Static chassis, chain, and rear caliper share one geometry submission.
         submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
-                new int[]{weatherColor(frameColor, state.frameWear), 0xFF858D96, CALIPER_COLOR, 0xFF171B20},
+                weatherColor(frameColor, state.frameWear), 0xFF858D96, CALIPER_COLOR, 0xFF171B20,
                 poseStack, collector, state.lightCoords);
         submitMesh(state.dirtJump ? DJ_SADDLE_RAILS : BMX_SADDLE_RAILS,
                 poseStack, collector, state.lightCoords, 0xFF9AA3AD);
@@ -241,13 +241,13 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         int forkColor = 0xFF171C23;
         int cockpitColor = 0xFF252B33;
         submitMeshes(state.dirtJump ? DJ_STEERING_GROUP : BMX_STEERING_GROUP,
-                new int[]{weatherColor(forkColor, state.forkDeformation * 0.18F),
-                        cockpitColor, CALIPER_COLOR},
+                weatherColor(forkColor, state.forkDeformation * 0.18F),
+                cockpitColor, CALIPER_COLOR, 0,
                 poseStack, collector, state.lightCoords);
         // Rubber grips keep their own dark material instead of being painted
         // in the frame color, which makes the cockpit visibly complete.
         submitMeshes(state.dirtJump ? DJ_GRIP_GROUP : BMX_GRIP_GROUP,
-                new int[]{0xFF17191D}, poseStack, collector, state.lightCoords);
+                0xFF17191D, 0, 0, 0, poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
         // Crank arms rotate around the bottom bracket (model-space pivot).
@@ -256,7 +256,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.rotate(Axis.XP, state.crankRotation);
         poseStack.translate(0.0F, -state.crankPivotY, -state.crankPivotZ);
         submitMeshes(state.dirtJump ? DJ_DRIVETRAIN_GROUP : BMX_DRIVETRAIN_GROUP,
-                new int[]{METAL_COLOR, 0xFF17191D}, poseStack, collector, state.lightCoords);
+                METAL_COLOR, 0xFF17191D, 0, 0, poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
         // Wheels spin around their X-axis hubs; the front assembly also follows fork steering.
@@ -273,10 +273,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.rotate(Axis.XP, state.frontWheelRotation);
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
         submitMeshes(state.dirtJump ? DJ_FRONT_WHEEL_GROUP : BMX_FRONT_WHEEL_GROUP,
-                new int[]{
-                        weatherColor(TIRE_COLOR, state.wheelWear),
-                        METAL_COLOR, METAL_COLOR, ROTOR_COLOR
-                }, poseStack, collector, state.lightCoords);
+                weatherColor(TIRE_COLOR, state.wheelWear),
+                METAL_COLOR, METAL_COLOR, ROTOR_COLOR,
+                poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
         poseStack.pushPose();
@@ -284,10 +283,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.rotate(Axis.XP, state.rearWheelRotation);
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
         submitMeshes(state.dirtJump ? DJ_REAR_WHEEL_GROUP : BMX_REAR_WHEEL_GROUP,
-                new int[]{
-                        weatherColor(TIRE_COLOR, state.wheelWear),
-                        METAL_COLOR, METAL_COLOR, ROTOR_COLOR
-                }, poseStack, collector, state.lightCoords);
+                weatherColor(TIRE_COLOR, state.wheelWear),
+                METAL_COLOR, METAL_COLOR, ROTOR_COLOR,
+                poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
         poseStack.popPose();
@@ -345,14 +343,21 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
      * Submit several material groups in one custom-geometry node. This keeps
      * per-part colors while avoiding five collector submissions for each wheel.
      */
-    private static void submitMeshes(BikeMeshBuilder.Mesh[] meshes, int[] colors,
+    private static void submitMeshes(BikeMeshBuilder.Mesh[] meshes,
+                                     int color0, int color1, int color2, int color3,
                                      PoseStack poseStack, SubmitNodeCollector collector, int light) {
-        if (meshes.length != colors.length) {
-            throw new IllegalArgumentException("Each bike mesh must have a matching color");
+        if (meshes.length > 4) {
+            throw new IllegalArgumentException("Bike render groups support at most four materials");
         }
         collector.submitCustomGeometry(poseStack, RENDER_TYPE, (ignoredPose, buffer) -> {
             for (int i = 0; i < meshes.length; i++) {
-                int color = colors[i];
+                int color = switch (i) {
+                    case 0 -> color0;
+                    case 1 -> color1;
+                    case 2 -> color2;
+                    case 3 -> color3;
+                    default -> throw new IllegalStateException("Unexpected bike material index " + i);
+                };
                 for (BikeMeshBuilder.Triangle triangle : meshes[i].triangles()) {
                     putVertex(buffer, ignoredPose, triangle.a(), light, color);
                     putVertex(buffer, ignoredPose, triangle.b(), light, color);
