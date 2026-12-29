@@ -450,7 +450,6 @@ public final class GurskyBikeClient implements ClientModInitializer {
             while (bunnyHop.consumeClick()) {
                 // Discard buffered presses made while not riding.
             }
-            wasVanillaJumpDown = false;
             while (hudPosition.consumeClick()) {
                 // HUD placement is only changed while riding a bike.
             }
@@ -485,9 +484,6 @@ public final class GurskyBikeClient implements ClientModInitializer {
         animationState = BikeAnimationState.advance(animationState, signedSpeed,
                 animationSteering, manual.isDown(), wheelie.isDown(),
                 throttle.isDown(), bike.onGround(), wheelRadius);
-        // Treat the vanilla jump key and the dedicated bunny-hop mapping as
-        // equivalent inputs. Both are edge-detected together, so Space works
-        // even when one mapping's click counter is consumed by vanilla input.
         // Smoke mode invokes the same physical-key handler once the bike is grounded.
         // Normal gameplay sends only from KeyboardHandlerMixin above.
         if (Boolean.getBoolean("gursky_bike.smokeTest")
