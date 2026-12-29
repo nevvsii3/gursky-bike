@@ -131,7 +131,7 @@ public final class BikeMeshBuilder {
         BikeModelGeometry.Vec3 rearB = new BikeModelGeometry.Vec3(
                 0.055F, seatTop.y() + 0.015F, seatTop.z() + 0.015F);
         BikeModelGeometry.Vec3 rearC = new BikeModelGeometry.Vec3(
-                geometry.rearWheel().width() * 0.82F,
+                -geometry.rearWheel().width() * 0.82F,
                 rearCenter.y() + geometry.rearWheel().radius() * 0.52F,
                 rearCenter.z() + 0.045F);
         addCylinder(triangles, leftLever.end(), rearA, 0.0045F, 6);
@@ -141,9 +141,9 @@ public final class BikeMeshBuilder {
         BikeModelGeometry.Vec3 frontA = new BikeModelGeometry.Vec3(
                 frontLever.x(), headTop.y() + 0.055F, headTop.z() + 0.035F);
         BikeModelGeometry.Vec3 frontB = new BikeModelGeometry.Vec3(
-                -0.075F, headTop.y() - 0.12F, headTop.z() + 0.055F);
+                0.075F, headTop.y() - 0.12F, headTop.z() + 0.055F);
         BikeModelGeometry.Vec3 frontC = new BikeModelGeometry.Vec3(
-                -geometry.frontWheel().width() * 0.82F,
+                geometry.frontWheel().width() * 0.82F,
                 frontCenter.y() + geometry.frontWheel().radius() * 0.52F,
                 frontCenter.z() - 0.045F);
         addCylinder(triangles, rightLever.end(), frontA, 0.0045F, 6);
