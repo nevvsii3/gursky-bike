@@ -494,6 +494,13 @@ public final class BikeLogicChecks {
         require(signedAngleDelta(0.0F, forward.frontWheelRotation()) > 0.0F
                         && signedAngleDelta(0.0F, reverse.frontWheelRotation()) < 0.0F,
                 "Wheel rotation does not follow signed travel speed");
+        float wrappedHeading = BikeAnimationState.smoothHeading(179.0F, -179.0F, 0.5F);
+        require(Math.abs(wrappedHeading - 180.0F) < 1.0E-3F
+                        || Math.abs(wrappedHeading + 180.0F) < 1.0E-3F,
+                "Camera heading smoothing must cross the 180-degree seam by the short path");
+        float easedHeading = BikeAnimationState.smoothHeading(10.0F, 30.0F, 0.25F);
+        require(Math.abs(easedHeading - 15.0F) < 1.0E-3F,
+                "Camera heading smoothing must apply the configured response factor");
         BikeAnimationState interpolated = BikeAnimationState.interpolate(
                 BikeAnimationState.REST, forward, 0.5F);
         require(interpolated.steeringAngle() > 0.0F
