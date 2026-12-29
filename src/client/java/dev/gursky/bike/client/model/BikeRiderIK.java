@@ -12,6 +12,12 @@ public final class BikeRiderIK {
     private BikeRiderIK() {
     }
 
+    /** Converts bike-local depth to vanilla player-model depth. */
+    public static Vec3 toPlayerModelCoordinates(double x, double y, double bikeForwardDepth) {
+        // Bike +Z points forward; vanilla player-model -Z points forward.
+        return new Vec3(x, y, -bikeForwardDepth);
+    }
+
     public static Solution solve(Vec3 origin, Vec3 target, double upperLength,
                                  double lowerLength, Vec3 bendHint) {
         if (origin == null || target == null || bendHint == null
