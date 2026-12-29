@@ -372,8 +372,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
     private static void putVertex(VertexConsumer buffer, PoseStack.Pose pose,
                                   BikeMeshBuilder.Vertex vertex, int light, int color) {
+        // Pass explicit RGBA channels. Packed integer overloads differ in
+        // channel conventions across render APIs and can turn a blue frame red.
         buffer.addVertex(pose, vertex.x(), vertex.y(), vertex.z())
-                .setColor(color)
+                .setColor((color >>> 16) & 0xFF, (color >>> 8) & 0xFF,
+                        color & 0xFF, (color >>> 24) & 0xFF)
                 .setUv(clamp((vertex.z() + 0.95F) / 1.90F, 0.0F, 1.0F),
                         clamp((vertex.y() + 0.40F) / 1.55F, 0.0F, 1.0F))
                 .setOverlay(0)
