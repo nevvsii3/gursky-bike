@@ -156,13 +156,13 @@ public final class BikeLogicChecks {
         float frontHalfWidth = geometry.frontWheel().width() * 0.5F;
         for (BikeModelGeometry.Tube tube : geometry.frame()) {
             if (tube.partId().startsWith("chainstay_")) {
-                float clearance = Math.abs(tube.start().x()) - rearHalfWidth - tube.radius() * 1.25F;
+                float clearance = Math.abs(tube.start().x()) - rearHalfWidth - tube.radius() * 1.5F;
                 require(clearance > 0.001F, name + " chainstay intersects rear tire sidewall");
             }
         }
         for (BikeModelGeometry.Tube tube : geometry.fork()) {
             if (tube.partId().startsWith("fork_")) {
-                float clearance = Math.abs(tube.start().x()) - frontHalfWidth - tube.radius() * 1.25F;
+                float clearance = Math.abs(tube.start().x()) - frontHalfWidth - tube.radius() * 1.5F;
                 require(clearance > 0.001F, name + " fork leg intersects front tire sidewall");
             }
         }
