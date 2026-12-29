@@ -223,6 +223,9 @@ public final class BikeLogicChecks {
                 name + " forward speed exceeds configured maximum");
         require(forwardSpeed >= profile.maximumSpeed() - EPSILON,
                 name + " forward acceleration never reaches configured maximum");
+        double expectedMaximumKmh = name.equals("BMX") ? 25.0D : 30.0D;
+        require(Math.abs(profile.maximumSpeed() * 72.0D - expectedMaximumKmh) < 0.05D,
+                name + " maximum speed must match the requested " + expectedMaximumKmh + " km/h cap");
 
         Vec3 reverse = Vec3.ZERO;
         BikeControlInput reverseInput = new BikeControlInput(-1.0F, 0.0F, false, false, false);
@@ -230,6 +233,8 @@ public final class BikeLogicChecks {
             reverse = BikePhysics.applyRiderInput(reverse, 0.0F, reverseInput, true, profile);
         }
         double reverseLimit = Math.min(profile.maximumSpeed() * 0.20D, 0.06944D);
+        require(reverseLimit * 72.0D <= 5.0D + 0.01D,
+                name + " reverse speed must remain limited to approximately 5 km/h");
         require(-reverse.z <= reverseLimit + EPSILON,
                 name + " reverse speed exceeds the 5 km/h cap");
         require(-reverse.z >= reverseLimit - EPSILON,
