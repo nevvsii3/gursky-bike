@@ -212,6 +212,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
                         if (!level.addFreshEntity(bike)) {
                             continue;
                         }
+                        // Let the entity tracker publish the spawn packet before
+                        // the following tick sends the passenger attachment.
+                        continue;
                     }
                     if (serverPlayer.startRiding(bike, true, true)) {
                         smokeMountDone = true;
