@@ -43,6 +43,72 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
+    /** Small visible frame details: headset rings, seat clamp and drive-side frame accents. */
+    public static Mesh buildFrameDetails(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        BikeModelGeometry.Tube head = findTube(geometry, "head_tube");
+        BikeModelGeometry.Tube seat = findTube(geometry, "seat_tube");
+        BikeModelGeometry.Tube top = findTube(geometry, "top_tube");
+        BikeModelGeometry.Tube down = findTube(geometry, "down_tube");
+        BikeModelGeometry.Tube seatPost = findTube(geometry, "seat_post");
+
+        Vector headTop = vector(head.end());
+        Vector headBottom = vector(head.start());
+        Vector seatTop = vector(seat.end());
+        Vector topStart = vector(top.start());
+        Vector topEnd = vector(top.end());
+        Vector downStart = vector(down.start());
+        Vector downEnd = vector(down.end());
+
+        // Thin headset cups and a seat-post clamp make the frame junctions read
+        // as assembled bicycle hardware instead of intersecting smooth tubes.
+        addCylinder(triangles,
+                new BikeModelGeometry.Vec3(-0.054F, headTop.y(), headTop.z()),
+                new BikeModelGeometry.Vec3(0.054F, headTop.y(), headTop.z()),
+                0.052F, 12);
+        addCylinder(triangles,
+                new BikeModelGeometry.Vec3(-0.054F, headBottom.y(), headBottom.z()),
+                new BikeModelGeometry.Vec3(0.054F, headBottom.y(), headBottom.z()),
+                0.052F, 12);
+        addCylinder(triangles,
+                new BikeModelGeometry.Vec3(-0.041F, seatTop.y() - 0.018F, seatTop.z()),
+                new BikeModelGeometry.Vec3(0.041F, seatTop.y() - 0.018F, seatTop.z()),
+                0.039F, 10);
+
+        // Painted pinstripes sit on both sides of the top and down tubes.
+        // They are separate geometry/materials, not flat overlays that vanish
+        // when the bike is viewed from the opposite side.
+        for (float side : new float[]{-1.0F, 1.0F}) {
+            addCylinder(triangles,
+                    new BikeModelGeometry.Vec3(side * 0.026F,
+                            topStart.y() + (topEnd.y() - topStart.y()) * 0.28F,
+                            topStart.z() + (topEnd.z() - topStart.z()) * 0.28F),
+                    new BikeModelGeometry.Vec3(side * 0.026F,
+                            topStart.y() + (topEnd.y() - topStart.y()) * 0.78F,
+                            topStart.z() + (topEnd.z() - topStart.z()) * 0.78F),
+                    0.006F, 6);
+            addCylinder(triangles,
+                    new BikeModelGeometry.Vec3(side * 0.032F,
+                            downStart.y() + (downEnd.y() - downStart.y()) * 0.20F,
+                            downStart.z() + (downEnd.z() - downStart.z()) * 0.20F),
+                    new BikeModelGeometry.Vec3(side * 0.032F,
+                            downStart.y() + (downEnd.y() - downStart.y()) * 0.76F,
+                            downStart.z() + (downEnd.z() - downStart.z()) * 0.76F),
+                    0.007F, 6);
+        }
+
+        // A slim post collar is visible above the seat tube.
+        Vector postStart = vector(seatPost.start());
+        Vector postEnd = vector(seatPost.end());
+        addCylinder(triangles,
+                new BikeModelGeometry.Vec3(-0.030F, postStart.y() * 0.35F + postEnd.y() * 0.65F,
+                        postStart.z() * 0.35F + postEnd.z() * 0.65F),
+                new BikeModelGeometry.Vec3(0.030F, postStart.y() * 0.35F + postEnd.y() * 0.65F,
+                        postStart.z() * 0.35F + postEnd.z() * 0.65F),
+                0.028F, 10);
+        return new Mesh(triangles);
+    }
+
     /** Padded saddle shell, separate from the painted metal chassis. */
     public static Mesh buildSaddle(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
