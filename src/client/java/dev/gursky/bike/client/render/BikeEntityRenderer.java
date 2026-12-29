@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /**
  * First in-world renderer for the procedural bicycle meshes.
@@ -124,6 +125,13 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         BikeModelGeometry.Tube crankSpindle = findTube(geometry, "crank_spindle");
         state.steeringPivotY = midpointY(headTube);
         state.steeringPivotZ = midpointZ(headTube) - geometry.wheelbase() * 0.5F;
+        float axisX = headTube.end().x() - headTube.start().x();
+        float axisY = headTube.end().y() - headTube.start().y();
+        float axisZ = headTube.end().z() - headTube.start().z();
+        float axisLength = (float) Math.sqrt(axisX * axisX + axisY * axisY + axisZ * axisZ);
+        state.steeringAxisX = axisX / axisLength;
+        state.steeringAxisY = axisY / axisLength;
+        state.steeringAxisZ = axisZ / axisLength;
         state.crankPivotY = midpointY(crankSpindle);
         state.crankPivotZ = midpointZ(crankSpindle) - geometry.wheelbase() * 0.5F;
         state.frontWheelZ = geometry.frontWheel().center().z() - geometry.wheelbase() * 0.5F;
@@ -227,7 +235,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
         poseStack.translate(0.0F, state.steeringPivotY, state.steeringPivotZ);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
+        poseStack.mulPose(new Matrix4f().rotation(new Quaternionf().rotationAxis(state.steeringAngle, state.steeringAxisX, state.steeringAxisY, state.steeringAxisZ)));
         poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         // Fork, cockpit, and front caliper move together as one assembly.
@@ -365,6 +373,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         private float wheelRadius;
         private float steeringPivotY;
         private float steeringPivotZ;
+        private float steeringAxisX;
+        private float steeringAxisY;
+        private float steeringAxisZ;
         private float crankPivotY;
         private float crankPivotZ;
         private float frontWheelZ;
