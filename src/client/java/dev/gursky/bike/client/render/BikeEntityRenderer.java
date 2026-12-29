@@ -325,7 +325,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 weatherColor(0xFFFFFFFF, state.wheelWear), TIRE_RENDER_TYPE);
         submitMeshes(state.dirtJump ? DJ_FRONT_WHEEL_GROUP : BMX_FRONT_WHEEL_GROUP,
                 METAL_COLOR, METAL_COLOR, ROTOR_COLOR, 0,
-                poseStack, collector, state.lightCoords);
+                poseStack, collector, state.lightCoords, METAL_RENDER_TYPE);
         poseStack.popPose();
 
         poseStack.pushPose();
@@ -337,7 +337,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 weatherColor(0xFFFFFFFF, state.wheelWear), TIRE_RENDER_TYPE);
         submitMeshes(state.dirtJump ? DJ_REAR_WHEEL_GROUP : BMX_REAR_WHEEL_GROUP,
                 METAL_COLOR, METAL_COLOR, ROTOR_COLOR, 0,
-                poseStack, collector, state.lightCoords);
+                poseStack, collector, state.lightCoords, METAL_RENDER_TYPE);
         poseStack.popPose();
 
         poseStack.popPose();
@@ -404,10 +404,18 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static void submitMeshes(BikeMeshBuilder.Mesh[] meshes,
                                      int color0, int color1, int color2, int color3,
                                      PoseStack poseStack, SubmitNodeCollector collector, int light) {
+        submitMeshes(meshes, color0, color1, color2, color3,
+                poseStack, collector, light, RENDER_TYPE);
+    }
+
+    private static void submitMeshes(BikeMeshBuilder.Mesh[] meshes,
+                                     int color0, int color1, int color2, int color3,
+                                     PoseStack poseStack, SubmitNodeCollector collector, int light,
+                                     RenderType renderType) {
         if (meshes.length > 4) {
             throw new IllegalArgumentException("Bike render groups support at most four materials");
         }
-        collector.submitCustomGeometry(poseStack, RENDER_TYPE, (ignoredPose, buffer) -> {
+        collector.submitCustomGeometry(poseStack, renderType, (ignoredPose, buffer) -> {
             for (int i = 0; i < meshes.length; i++) {
                 int color = switch (i) {
                     case 0 -> color0;
