@@ -159,7 +159,34 @@ public final class BikeMeshBuilder {
                 .filter(tube -> tube.partId().equals("saddle"))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Missing saddle"));
         Vector center = midpoint(saddle);
-        addEllipsoid(triangles, center, 0.145F, 0.034F, 0.092F);
+        boolean dirtJump = geometry.wheelRadius() > 0.30F;
+        // A bicycle saddle is narrow across the frame and long front-to-back.
+        // The previous dimensions made it look like a transverse cushion.
+        addEllipsoid(triangles, center,
+                dirtJump ? 0.080F : 0.075F, 0.034F,
+                dirtJump ? 0.155F : 0.135F);
+
+        // Two exposed metal rails run fore/aft beneath the shell and meet at
+        // the seat-post clamp. These details make the saddle mount read as
+        // bicycle hardware rather than a padded blob attached to a tube.
+        float railHalfWidth = dirtJump ? 0.028F : 0.025F;
+        float railY = center.y() - 0.035F;
+        float railRearZ = center.z() - (dirtJump ? 0.115F : 0.100F);
+        float railFrontZ = center.z() + (dirtJump ? 0.095F : 0.080F);
+        for (float side : new float[]{-1.0F, 1.0F}) {
+            addCylinder(triangles,
+                    new BikeModelGeometry.Vec3(side * railHalfWidth, railY, railRearZ),
+                    new BikeModelGeometry.Vec3(side * railHalfWidth, railY, railFrontZ),
+                    0.0055F, 6);
+        }
+        BikeModelGeometry.Tube seatPost = findGeometryTube(geometry, "seat_post");
+        addCylinder(triangles, seatPost.end(),
+                new BikeModelGeometry.Vec3(0.0F, railY - 0.004F, center.z()),
+                0.010F, 8);
+        addCylinder(triangles,
+                new BikeModelGeometry.Vec3(-railHalfWidth, railY, center.z()),
+                new BikeModelGeometry.Vec3(railHalfWidth, railY, center.z()),
+                0.006F, 8);
         return new Mesh(triangles);
     }
 
