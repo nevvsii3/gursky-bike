@@ -50,6 +50,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh BMX_SADDLE = BikeMeshBuilder.buildSaddle(BMX);
     private static final BikeMeshBuilder.Mesh BMX_SADDLE_RAILS = BikeMeshBuilder.buildSaddleRails(BMX);
     private static final BikeMeshBuilder.Mesh BMX_FORK = BikeMeshBuilder.buildFork(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_PEGS = BikeMeshBuilder.buildPegs(BMX);
     private static final BikeMeshBuilder.Mesh BMX_COCKPIT = BikeMeshBuilder.buildCockpit(BMX);
     private static final BikeMeshBuilder.Mesh BMX_GRIPS = BikeMeshBuilder.buildGrips(BMX);
     private static final BikeMeshBuilder.Mesh BMX_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(BMX);
@@ -72,6 +73,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh DJ_SADDLE = BikeMeshBuilder.buildSaddle(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_SADDLE_RAILS = BikeMeshBuilder.buildSaddleRails(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_FORK = BikeMeshBuilder.buildFork(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_FORK_STANCHIONS = BikeMeshBuilder.buildForkStanchions(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_COCKPIT = BikeMeshBuilder.buildCockpit(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_GRIPS = BikeMeshBuilder.buildGrips(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(DIRT_JUMP);
@@ -240,6 +242,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 poseStack, collector, state.lightCoords);
         submitMesh(state.dirtJump ? DJ_SADDLE_RAILS : BMX_SADDLE_RAILS,
                 poseStack, collector, state.lightCoords, 0xFF9AA3AD);
+        if (!state.dirtJump) {
+            submitMesh(BMX_PEGS, poseStack, collector, state.lightCoords, METAL_COLOR);
+        }
         // Headset cups, seat clamp and subtle painted tube pinstripes use
         // their own finish so the frame reads as a complete assembled bike.
         submitMesh(state.dirtJump ? DJ_FRAME_DETAILS : BMX_FRAME_DETAILS,
@@ -268,6 +273,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 weatherColor(forkColor, state.forkDeformation * 0.18F),
                 cockpitColor, CALIPER_COLOR, 0,
                 poseStack, collector, state.lightCoords);
+        if (state.dirtJump) {
+            submitMesh(DJ_FORK_STANCHIONS, poseStack, collector, state.lightCoords, METAL_COLOR);
+        }
         // Rubber grips keep their own dark material instead of being painted
         // in the frame color, which makes the cockpit visibly complete.
         submitMeshes(state.dirtJump ? DJ_GRIP_GROUP : BMX_GRIP_GROUP,
