@@ -123,7 +123,7 @@ public final class BikeEntity extends Entity {
         double saddleZ = dirtJump ? 0.310D : 0.285D;
         double pitch = Math.toRadians(getXRot());
         // Passenger position is the player's feet, while the saddle supports
-        // the pelvis. Keep the rider's hip approximately 0.68 blocks above the
+        // the pelvis. Keep the rider's hip approximately 0.90 blocks above the
         // passenger origin so the vanilla riding pose sits on the saddle rather
         // than hovering above it. The same offset is used for both bike classes.
         double riderHipOffset = 0.90D;
