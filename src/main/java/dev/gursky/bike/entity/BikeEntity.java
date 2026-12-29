@@ -532,9 +532,6 @@ public final class BikeEntity extends Entity {
             BikePart part = upgrade.part();
             BikePartTier currentTier = getPartTier(part);
             if (upgrade.tier().id() <= currentTier.id()) {
-                if (!level().isClientSide()) {
-                    
-                }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) {
@@ -546,14 +543,12 @@ public final class BikeEntity extends Entity {
             if (!player.getAbilities().instabuild) {
                 player.getItemInHand(hand).shrink(1);
             }
-            
             return InteractionResult.SUCCESS;
         }
 
         BikePart replacementPart = BikeItems.replacementPartFor(player.getItemInHand(hand).getItem());
         if (replacementPart != null) {
             if (getPartCondition(replacementPart) >= replacementPart.maximumCondition()) {
-                if (!level().isClientSide()) { /* recognized item; feedback is handled by the item effect */ }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
