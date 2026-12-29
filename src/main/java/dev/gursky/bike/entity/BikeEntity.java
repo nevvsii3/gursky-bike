@@ -82,6 +82,7 @@ public final class BikeEntity extends Entity {
     private final BikeBuildModel bikeBuild = new BikeBuildModel();
     private float passengerLeanAngle;
     private float smoothedSteeringInput;
+    private long lastSmokeSteeringLogGameTime = Long.MIN_VALUE;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -776,10 +777,25 @@ public final class BikeEntity extends Entity {
             BikeControlInput smoothInput = new BikeControlInput(
                     controlInput.throttle(), smoothedSteeringInput, controlInput.braking(),
                     controlInput.manual(), controlInput.wheelie());
+            float yawBeforeSteering = getYRot();
             float steeredYaw = BikePhysics.applySteeringYaw(
-                    getYRot(), velocity, smoothInput, onGround(), profile);
-            if (steeredYaw != getYRot()) {
+                    yawBeforeSteering, velocity, smoothInput, onGround(), profile);
+            if (steeredYaw != yawBeforeSteering) {
                 setYRot(steeredYaw);
+            }
+            // The headless client smoke test drives real W+A keyboard input.
+            // Record the authoritative response at a low rate so CI can detect
+            // a dead steering path or a one-tick yaw snap instead of only
+            // validating the pure angle helper.
+            long smokeGameTime = level().getGameTime();
+            if (Boolean.getBoolean("gursky_bike.smokeTest")
+                    && smokeGameTime - lastSmokeSteeringLogGameTime >= 5L) {
+                lastSmokeSteeringLogGameTime = smokeGameTime;
+                GurskyBike.LOGGER.info(
+                        "GURSKY_BIKE_SMOKE_STEERING_TICK yawBefore={} yawAfter={} steering={} filtered={} speed={}",
+                        yawBeforeSteering, steeredYaw, controlInput.steering(),
+                        smoothedSteeringInput,
+                        Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z));
             }
 
             velocity = BikePhysics.applyRiderInput(
