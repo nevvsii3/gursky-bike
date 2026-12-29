@@ -74,6 +74,7 @@ Progress is tracked against the complete project scope, not the number of commit
 - [x] Add separately shaded alloy rim rings and procedural chain runs to the wheel/drivetrain meshes.
 - [x] Add procedural chainring webbing and separate brake rotor meshes to the wheel assemblies.
 - [x] Add rear driver sprocket details and separate brake caliper geometry to the wheel assemblies.
+- [x] Render black composite platform pedals as a separate crank-driven mesh and verify both pedal bodies remain centered on their crank-arm ends.
 - [ ] Expand damage rendering with per-part scratches, dents, and more convincing geometry deformation.
 - [ ] Garage storage, ownership locks, and configurable limits.
 
