@@ -310,8 +310,8 @@ jobs:
           xdotool windowfocus "$window_id"
           # Try vanilla Space and the dedicated, conflict-free G mapping.
           # X11 synthetic Space can be swallowed by GLFW in headless mode.
-          xdotool key --window "$window_id" --clearmodifiers --delay 120 space
-          xdotool key --window "$window_id" --clearmodifiers --delay 120 g
+          xdotool key --clearmodifiers --delay 120 space
+          xdotool key --clearmodifiers --delay 120 g
           for attempt in $(seq 1 15); do
             if grep -q "GURSKY_BIKE_SMOKE_JUMP_PACKET_RESULT accepted=true" client-smoke.log 2>/dev/null; then
               break
