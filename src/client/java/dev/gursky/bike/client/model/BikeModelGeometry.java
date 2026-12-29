@@ -121,8 +121,8 @@ public record BikeModelGeometry(
                 ),
                 List.of(
                         new Tube("crank_spindle", bb.offset(-.035F,0,0), bb.offset(.035F,0,0), .038F),
-                        new Tube("crank_left", bb.offset(-.040F,0,0), bb.offset(-.105F,-.16F,0), .016F),
-                        new Tube("crank_right", bb.offset(.040F,0,0), bb.offset(.105F,.16F,0), .016F)
+                        new Tube("crank_left", bb.offset(-.040F,0,0), bb.offset(-.040F,-.16F,0), .016F),
+                        new Tube("crank_right", bb.offset(.040F,0,0), bb.offset(.040F,.16F,0), .016F)
                 ),
                 List.of(
                         new Tube("seat_post", seatCluster, seatTip, .023F),
@@ -186,8 +186,8 @@ public record BikeModelGeometry(
                 ),
                 List.of(
                         new Tube("crank_spindle",bb.offset(-.038F,0,0),bb.offset(.038F,0,0),.043F),
-                        new Tube("crank_left",bb.offset(-.043F,0,0),bb.offset(-.115F,-.18F,0),.018F),
-                        new Tube("crank_right",bb.offset(.043F,0,0),bb.offset(.115F,.18F,0),.018F)
+                        new Tube("crank_left",bb.offset(-.043F,0,0),bb.offset(-.043F,-.18F,0),.018F),
+                        new Tube("crank_right",bb.offset(.043F,0,0),bb.offset(.043F,.18F,0),.018F)
                 ),
                 List.of(
                         new Tube("seat_post",seatCluster,seatTip,.026F),
