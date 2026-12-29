@@ -260,7 +260,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         // Fork, cockpit, and front caliper move together as one assembly.
-        int forkColor = 0xFF171C23;
+        // The Dirt Jump gets a blue fork to carry its paint identity through
+        // the complete front triangle; BMX hardware stays black/graphite.
+        int forkColor = state.dirtJump ? 0xFF0756D8 : 0xFF090B10;
         int cockpitColor = 0xFF252B33;
         submitMeshes(state.dirtJump ? DJ_STEERING_GROUP : BMX_STEERING_GROUP,
                 weatherColor(forkColor, state.forkDeformation * 0.18F),
