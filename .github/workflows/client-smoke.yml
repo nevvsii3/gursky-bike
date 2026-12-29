@@ -402,11 +402,6 @@ jobs:
             exit 1
           fi
 
-          # Hide chat and HUD so repair messages cannot cover the bike in
-          # the visual proof frame. GameRendererMixin waits for this flag.
-          xdotool key --clearmodifiers F1
-          sleep 1
-
           # MouseHandlerMixin has already restored THIRD_PERSON_BACK after
           # the first-person lock assertion. Capture that rear riding view.
           # GameRendererMixin calls Minecraft's Screenshot API after this frame.
