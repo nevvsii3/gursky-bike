@@ -64,9 +64,12 @@ jobs:
 
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/load.mcfunction <<'EOF'
           scoreboard objectives add gursky_smoke_mounted dummy
+          say GURSKY_SMOKE_DATAPACK_LOAD
           EOF
 
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/tick.mcfunction <<'EOF'
+          execute as @a[tag=!gursky_smoke_tick_logged] run say GURSKY_SMOKE_TICK
+          tag @a[tag=!gursky_smoke_tick_logged] add gursky_smoke_tick_logged
           execute as @a at @s unless entity @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,distance=..8] run summon gursky_bike:bmx ~2 ~ ~ {Tags:["gursky_smoke_bike","gursky_smoke_new"]}
           execute as @a[tag=!gursky_smoke_mounted] at @s unless entity @e[type=gursky_bike:bmx,tag=gursky_smoke_new,distance=..8] run function gursky_smoke:mount
           tag @e[type=gursky_bike:bmx,tag=gursky_smoke_new] remove gursky_smoke_new
