@@ -116,8 +116,8 @@ public record BikeModelGeometry(
                         new Tube("bar_crossbar_pad", bar.offset(-.085F,0,0), bar.offset(.085F,0,0), .050F),
                         new Tube("grip_left", bar.offset(-.22F,0,-.039F), bar.offset(-.32F,0,-.055F), .030F),
                         new Tube("grip_right", bar.offset(.22F,0,-.039F), bar.offset(.32F,0,-.055F), .030F),
-                        new Tube("brake_lever_left", bar.offset(-.22F,0,0), bar.offset(-.24F,-.075F,.035F), .008F),
-                        new Tube("brake_lever_right", bar.offset(.22F,0,0), bar.offset(.24F,-.075F,.035F), .008F)
+                        new Tube("brake_lever_left", bar.offset(-.22F,0,-.039F), bar.offset(-.24F,-.075F,-.020F), .008F),
+                        new Tube("brake_lever_right", bar.offset(.22F,0,-.039F), bar.offset(.24F,-.075F,-.020F), .008F)
                 ),
                 List.of(
                         new Tube("crank_spindle", bb.offset(-.095F,0,0), bb.offset(.095F,0,0), .038F),
@@ -181,8 +181,8 @@ public record BikeModelGeometry(
                         new Tube("stem",headTop,bar,.041F),
                         new Tube("grip_left",bar.offset(-.25F,0,-.042F),bar.offset(-.37F,0,-.065F),.033F),
                         new Tube("grip_right",bar.offset(.25F,0,-.042F),bar.offset(.37F,0,-.065F),.033F),
-                        new Tube("brake_lever_left",bar.offset(-.25F,0,0),bar.offset(-.27F,-.09F,.04F),.009F),
-                        new Tube("brake_lever_right",bar.offset(.25F,0,0),bar.offset(.27F,-.09F,.04F),.009F)
+                        new Tube("brake_lever_left",bar.offset(-.25F,0,-.042F),bar.offset(-.27F,-.09F,-.020F),.009F),
+                        new Tube("brake_lever_right",bar.offset(.25F,0,-.042F),bar.offset(.27F,-.09F,-.020F),.009F)
                 ),
                 List.of(
                         new Tube("crank_spindle",bb.offset(-.105F,0,0),bb.offset(.105F,0,0),.043F),
