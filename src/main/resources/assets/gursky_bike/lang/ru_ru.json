@@ -55,5 +55,5 @@
   "message.gursky_bike.part_repaired": "Деталь успешно отремонтирована!",
   "message.gursky_bike.bike_not_damaged": "Велосипед не нуждается в ремонте.",
   "message.gursky_bike.bike_repaired": "Велосипед успешно отремонтирован!",
-  "message.gursky_bike.pickup_requires_stock_pristine": "Нельзя убрать повреждённый или улучшенный велосипед: сначала сохраните его состояние в мастерской."
+  "message.gursky_bike.pickup_requires_stock_pristine": "Повреждённый или улучшенный велосипед нельзя убрать в инвентарь: иначе потеряются его состояние и установленные детали."
 }
