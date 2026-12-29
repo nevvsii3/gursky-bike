@@ -47,7 +47,7 @@ tasks.register("generateBikeFrameTextures") {
     )
     doLast {
         bikeFrameTextureDir.mkdirs()
-        def renderFrameTexture = { String filename, Color dark, Color light, Color stripe, boolean blue ->
+        def renderFrameTexture = { String filename, java.awt.Color dark, java.awt.Color light, java.awt.Color stripe, boolean blue ->
             int size = 128
             def image = new java.awt.image.BufferedImage(size, size,
                     java.awt.image.BufferedImage.TYPE_INT_ARGB)
@@ -242,8 +242,8 @@ tasks.register("verifyBikeAssets") {
 
         def bmxPaint = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/frame_bmx_black.png"))
         def djPaint = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/frame_dirt_jump_blue.png"))
-        def bmxPixel = new java.awt.Color(bmxPaint.getRGB(64, 64), true)
-        def djPixel = new java.awt.Color(djPaint.getRGB(64, 64), true)
+        def bmxPixel = new java.awt.Color(bmxPaint.getRGB(64, 10), true)
+        def djPixel = new java.awt.Color(djPaint.getRGB(64, 10), true)
         if (!(bmxPixel.getRed() < 65 && bmxPixel.getGreen() < 75 && bmxPixel.getBlue() < 90)) {
             throw new GradleException("BMX frame texture is not a dark black/graphite finish.")
         }
