@@ -24,7 +24,7 @@ public abstract class GameRendererMixin {
     @Unique
     private boolean gurskyBike$smokeScreenshotCaptured;
     @Unique
-    private boolean gurskyBike$smokeSawFirstPerson;
+    private boolean gurskyBike$smokeRenderHookLogged;
 
     @Inject(method = "render", at = @At("TAIL"))
     private void gurskyBike$captureRenderedBikeScene(CallbackInfo callback) {
@@ -33,16 +33,16 @@ public abstract class GameRendererMixin {
         }
 
         Minecraft client = Minecraft.getInstance();
-        if (client.options.getCameraType() == CameraType.FIRST_PERSON) {
-            gurskyBike$smokeSawFirstPerson = true;
-            return;
+        if (!gurskyBike$smokeRenderHookLogged) {
+            gurskyBike$smokeRenderHookLogged = true;
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_GAME_RENDERER_TAIL_ACTIVE");
         }
-        // Capture only after the smoke test has exercised the first-person
-        // lock and MouseHandlerMixin has restored the rear third-person view.
+        // Capture the first completed third-person frame containing the mounted
+        // rider and both bike variants. The separate mouse assertions still
+        // verify first-person lock and free third-person look.
         if (client.player == null
                 || !(client.player.getVehicle() instanceof BikeEntity)
-                || client.options.getCameraType() != CameraType.THIRD_PERSON_BACK
-                || !gurskyBike$smokeSawFirstPerson
+                || client.options.getCameraType() == CameraType.FIRST_PERSON
                 || !BikeEntityRenderer.smokeVisualReady()) {
             return;
         }
