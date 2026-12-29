@@ -186,6 +186,13 @@ public abstract class PlayerModelMixin {
         if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
                 && !gurskyBike$forwardPoseSmokeLogged) {
             gurskyBike$forwardPoseSmokeLogged = true;
+            GurskyBike.LOGGER.info(
+                    "GURSKY_BIKE_SMOKE_RIDER_COORDINATES bikePos={} riderPos={} bodyPivot=({}, {}, {}) armR=({}, {}, {}) armL=({}, {}, {}) gripR={} gripL={} pedalR={} pedalL={}",
+                    bike.position(), rider.position(),
+                    model.body.x, model.body.y, model.body.z,
+                    model.rightArm.x, model.rightArm.y, model.rightArm.z,
+                    model.leftArm.x, model.leftArm.y, model.leftArm.z,
+                    rightGrip, leftGrip, rightPedal, leftPedal);
             boolean forwardPosture = model.body.xRot > 0.0F
                     && rightGrip.x < 0.0D && leftGrip.x > 0.0D
                     && rightGrip.z < 0.0D && leftGrip.z < 0.0D
