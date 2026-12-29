@@ -100,7 +100,9 @@ public final class BikeLogicChecks {
                 name + " swept handlebar grips must remain symmetric and backswept");
 
         verifyMesh(BikeMeshBuilder.buildFrame(geometry), name + " frame");
-        verifyMesh(BikeMeshBuilder.buildFrameDetails(geometry), name + " frame hardware and accents");
+        BikeMeshBuilder.Mesh frameDetails = BikeMeshBuilder.buildFrameDetails(geometry);
+        verifyMesh(frameDetails, name + " frame hardware and accents");
+        verifyFrameDetailFootprint(frameDetails, name);
         verifyMesh(BikeMeshBuilder.buildBrakeCables(geometry), name + " front/rear brake cables");
         verifyMesh(BikeMeshBuilder.buildSaddle(geometry), name + " padded saddle");
         verifyMesh(BikeMeshBuilder.buildSaddleRails(geometry), name + " metallic saddle rails and clamp");
@@ -259,6 +261,18 @@ public final class BikeLogicChecks {
     private static boolean hasTube(BikeModelGeometry geometry, String id) {
         return geometry.frame().stream().anyMatch(tube -> tube.partId().equals(id))
                 || geometry.drivetrain().stream().anyMatch(tube -> tube.partId().equals(id));
+    }
+
+    private static void verifyFrameDetailFootprint(BikeMeshBuilder.Mesh mesh, String name) {
+        float maximumLateralExtent = 0.0F;
+        for (BikeMeshBuilder.Triangle triangle : mesh.triangles()) {
+            for (BikeMeshBuilder.Vertex vertex : new BikeMeshBuilder.Vertex[]{
+                    triangle.a(), triangle.b(), triangle.c()}) {
+                maximumLateralExtent = Math.max(maximumLateralExtent, Math.abs(vertex.x()));
+            }
+        }
+        require(maximumLateralExtent <= 0.050F,
+                name + " headset/seat hardware must stay compact around the frame plane");
     }
 
     private static void verifyMesh(BikeMeshBuilder.Mesh mesh, String label) {
