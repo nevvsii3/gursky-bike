@@ -49,11 +49,15 @@ public abstract class CameraMixin {
         // produces a true side profile instead of looking down the frame.
         double sideX = Math.cos(bikeYaw);
         double sideZ = Math.sin(bikeYaw);
-        double cameraX = bike.getX() + sideX * 2.2D;
-        double cameraY = bike.getY() + 1.45D;
-        double cameraZ = bike.getZ() + sideZ * 2.2D;
+        // Move closer and slightly toward the front so the bike fills more of the
+        // diagnostic frame and the rider's hand-to-grip connection is readable.
+        double forwardX = -Math.sin(bikeYaw);
+        double forwardZ = Math.cos(bikeYaw);
+        double cameraX = bike.getX() + sideX * 1.65D + forwardX * 0.30D;
+        double cameraY = bike.getY() + 1.12D;
+        double cameraZ = bike.getZ() + sideZ * 1.65D + forwardZ * 0.30D;
         double targetX = bike.getX();
-        double targetY = bike.getY() + 0.88D;
+        double targetY = bike.getY() + 0.76D;
         double targetZ = bike.getZ();
 
         double dx = targetX - cameraX;
