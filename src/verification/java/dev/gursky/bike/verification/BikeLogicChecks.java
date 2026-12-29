@@ -78,6 +78,7 @@ public final class BikeLogicChecks {
                     name + " BMX must have front and rear axle pegs");
         }
         verifyWheelClearance(geometry, name);
+        verifyRiderReach(geometry, name);
         BikeModelGeometry.Tube saddle = geometry.seat().stream()
                 .filter(tube -> tube.partId().equals("saddle")).findFirst()
                 .orElseThrow(() -> new IllegalStateException(name + " saddle geometry is missing"));
@@ -162,6 +163,52 @@ public final class BikeLogicChecks {
                 name + " front-end mesh must not duplicate separately rendered rubber grips");
         require(BikeMeshBuilder.buildGrips(geometry).vertexCount() == expectedGripVertices,
                 name + " rubber grip mesh must contain only grip sleeves");
+    }
+
+    /**
+     * Ensure both bike variants place grips and pedals inside a comfortable
+     * two-segment rider reach after the real passenger-seat transform.
+     */
+    private static void verifyRiderReach(BikeModelGeometry geometry, String name) {
+        boolean dirtJump = geometry.wheelRadius() > 0.30F;
+        Vec3 passenger = BikePassengerPose.calculate(Vec3.ZERO, 0.0F, 0.0F, 0.0F, dirtJump);
+        Vec3 rightGrip = riderModelPoint(geometry, passenger, tubeMidpoint(geometry.cockpit(), "grip_left"));
+        Vec3 leftGrip = riderModelPoint(geometry, passenger, tubeMidpoint(geometry.cockpit(), "grip_right"));
+        Vec3 rightPedal = riderModelPoint(geometry, passenger, tubeEnd(geometry.drivetrain(), "crank_left"));
+        Vec3 leftPedal = riderModelPoint(geometry, passenger, tubeEnd(geometry.drivetrain(), "crank_right"));
+        require(rightGrip.distanceTo(new Vec3(-5.0D, 2.0D, 0.0D)) < 13.25D
+                        && leftGrip.distanceTo(new Vec3(5.0D, 2.0D, 0.0D)) < 13.25D,
+                name + " handlebar grips must remain inside a comfortable bent-arm reach");
+        require(rightPedal.distanceTo(new Vec3(-1.9D, 12.0D, 0.0D)) < 13.25D
+                        && leftPedal.distanceTo(new Vec3(1.9D, 12.0D, 0.0D)) < 13.25D,
+                name + " pedals must remain inside a natural bent-leg reach");
+    }
+
+    private static Vec3 riderModelPoint(BikeModelGeometry geometry, Vec3 passenger,
+                                        BikeModelGeometry.Vec3 bikePoint) {
+        Vec3 world = new Vec3(bikePoint.x(),
+                geometry.wheelRadius() + bikePoint.y(),
+                bikePoint.z() - geometry.wheelbase() * 0.5D);
+        Vec3 modelOrigin = passenger.add(0.0D, 1.5D, 0.0D);
+        Vec3 delta = world.subtract(modelOrigin);
+        return BikeRiderIK.toPlayerModelCoordinates(
+                delta.x * 16.0D, -delta.y * 16.0D, delta.z * 16.0D);
+    }
+
+    private static BikeModelGeometry.Vec3 tubeMidpoint(
+            java.util.List<BikeModelGeometry.Tube> tubes, String id) {
+        BikeModelGeometry.Tube tube = tubes.stream().filter(value -> value.partId().equals(id))
+                .findFirst().orElseThrow(() -> new IllegalStateException("Missing rider target " + id));
+        return new BikeModelGeometry.Vec3(
+                (tube.start().x() + tube.end().x()) * 0.5F,
+                (tube.start().y() + tube.end().y()) * 0.5F,
+                (tube.start().z() + tube.end().z()) * 0.5F);
+    }
+
+    private static BikeModelGeometry.Vec3 tubeEnd(
+            java.util.List<BikeModelGeometry.Tube> tubes, String id) {
+        return tubes.stream().filter(value -> value.partId().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Missing rider target " + id)).end();
     }
 
     private static void verifyWheelClearance(BikeModelGeometry geometry, String name) {
