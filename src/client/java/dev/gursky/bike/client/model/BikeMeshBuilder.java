@@ -642,7 +642,10 @@ public final class BikeMeshBuilder {
                 float rimX = center.x() + side * halfWidth * (headIn ? 0.78F : 0.70F);
                 BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(hubX, hubY, hubZ);
                 BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(rimX, rimY, rimZ);
-                addCylinder(output, hub, rim, 0.0013F, 6);
+                // Keep the spokes fine, but thick enough to survive Minecraft's
+                // gameplay-distance rasterization without disappearing into
+                // a black aliasing pattern in third-person views.
+                addCylinder(output, hub, rim, 0.0018F, 6);
             }
         }
     }
