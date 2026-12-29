@@ -186,7 +186,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
                 - (steerRight.isDown() ? 1.0F : 0.0F);
         previousAnimationState = animationState;
         float wheelRadius = bike.getType() == dev.gursky.bike.entity.BikeEntityTypes.DIRT_JUMP
-                ? 0.37F : 0.34F;
+                ? 0.330F : 0.255F;
         animationState = BikeAnimationState.advance(animationState, signedSpeed,
                 animationSteering, manual.isDown(), wheelie.isDown(),
                 throttle.isDown(), bike.onGround(), wheelRadius);
