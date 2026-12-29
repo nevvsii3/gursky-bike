@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/iron_pickaxe"
+    "layer0": "gursky_bike:item/fork_repair_kit"
   }
 }
