@@ -42,7 +42,8 @@ public abstract class GameRendererMixin {
         // rider and both bike variants. The separate mouse assertions still
         // verify first-person lock and free third-person look.
         if (client.level == null
-                || client.screen != null
+                || client.gui.screen() != null
+                || client.gui.overlay() != null
                 || client.player == null
                 || client.player.tickCount < 100
                 || !(client.player.getVehicle() instanceof BikeEntity)
