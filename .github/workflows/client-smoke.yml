@@ -231,7 +231,23 @@ jobs:
             exit 1
           fi
 
-          ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png
+          # Ask Minecraft to capture its own framebuffer. X11 root capture can
+          # stay black with a headless Vulkan swapchain even when the game is
+          # rendering correctly, while F2 reads the actual in-game frame.
+          xdotool key --clearmodifiers F2
+          screenshot=""
+          for attempt in $(seq 1 15); do
+            screenshot="$(find run/screenshots -maxdepth 1 -type f -name '*.png' -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
+            if [ -n "$screenshot" ] && [ -s "$screenshot" ]; then
+              cp "$screenshot" /tmp/gursky-bike-smoke.png
+              break
+            fi
+            sleep 1
+          done
+          if [ ! -s /tmp/gursky-bike-smoke.png ]; then
+            echo "Minecraft framebuffer screenshot was unavailable; using X11 fallback."
+            ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png
+          fi
           grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_SERVER_MOUNTED|GURSKY_BIKE_SMOKE_MOUSE_LOOK_BLOCKED" client-smoke.log
           tail -n 160 client-smoke.log
 
