@@ -97,6 +97,22 @@ public final class BikeMeshBuilder {
                     0.007F, 6);
         }
 
+        // Welded head-tube gussets give the two frame variants a solid,
+        // manufactured silhouette instead of a collection of floating rods.
+        boolean dirtJump = geometry.wheelRadius() > 0.30F;
+        float gussetX = dirtJump ? 0.043F : 0.037F;
+        BikeModelGeometry.Vec3 gussetTop = new BikeModelGeometry.Vec3(
+                0.0F, headTop.y() - 0.055F, headTop.z() - 0.045F);
+        BikeModelGeometry.Vec3 gussetNeck = new BikeModelGeometry.Vec3(
+                0.0F, headBottom.y() + 0.035F, headBottom.z() - 0.045F);
+        BikeModelGeometry.Vec3 gussetDown = new BikeModelGeometry.Vec3(
+                0.0F, downStart.y() + (downEnd.y() - downStart.y()) * 0.38F,
+                downStart.z() + (downEnd.z() - downStart.z()) * 0.38F);
+        for (float side : new float[]{-1.0F, 1.0F}) {
+            addTrianglePlate(triangles, gussetX * side,
+                    gussetTop, gussetNeck, gussetDown, side);
+        }
+
         // A slim post collar is visible above the seat tube.
         Vector postStart = vector(seatPost.start());
         Vector postEnd = vector(seatPost.end());
@@ -340,8 +356,32 @@ public final class BikeMeshBuilder {
                                 center.z() + z * rotorRadius),
                         0.0035F, 5);
             }
+            // Six fasteners on each rotor face make the brake hardware legible
+            // at normal gameplay distance instead of one flat silver ring.
+            for (int i = 0; i < 6; i++) {
+                float angle = (float) (Math.PI * 2.0 * (i + 0.5F) / 6.0);
+                float y = (float) Math.cos(angle) * rotorRadius * 0.78F;
+                float z = (float) Math.sin(angle) * rotorRadius * 0.78F;
+                addCylinder(triangles,
+                        new BikeModelGeometry.Vec3(center.x() + x - 0.003F, center.y() + y, center.z() + z),
+                        new BikeModelGeometry.Vec3(center.x() + x + 0.003F, center.y() + y, center.z() + z),
+                        0.006F, 6);
+            }
         }
         return new Mesh(triangles);
+    }
+
+    /** Thin triangular side plate, emitted with outward-facing normals on both sides. */
+    private static void addTrianglePlate(List<Triangle> output, float x,
+                                         BikeModelGeometry.Vec3 a,
+                                         BikeModelGeometry.Vec3 b,
+                                         BikeModelGeometry.Vec3 c,
+                                         float side) {
+        Vector normal = new Vector(side, 0.0F, 0.0F);
+        Vertex va = vertex(new Vector(x, a.y(), a.z()), normal);
+        Vertex vb = vertex(new Vector(x, b.y(), b.z()), normal);
+        Vertex vc = vertex(new Vector(x, c.y(), c.z()), normal);
+        addOutwardTriangle(output, va, vb, vc);
     }
 
     private static BikeModelGeometry.Tube findGeometryTube(BikeModelGeometry geometry, String partId) {
