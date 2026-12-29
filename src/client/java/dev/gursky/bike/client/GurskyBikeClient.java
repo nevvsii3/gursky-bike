@@ -56,6 +56,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static boolean smokeBikeReady;
     private static boolean smokeMountDone;
     private static boolean smokeWorkshopDone;
+    private static int smokeControlLogCooldown;
     private static BikeAnimationState previousAnimationState = BikeAnimationState.REST;
     private static BikeAnimationState animationState = BikeAnimationState.REST;
     private static boolean cameraHeadingInitialized;
@@ -520,6 +521,14 @@ public final class GurskyBikeClient implements ClientModInitializer {
         float steeringAxis = (steerLeft.isDown() ? 1.0F : 0.0F)
                 - (steerRight.isDown() ? 1.0F : 0.0F);
 
+        if (Boolean.getBoolean("gursky_bike.smokeTest")
+                && (throttleAxis != 0.0F || steeringAxis != 0.0F)
+                && smokeControlLogCooldown-- <= 0) {
+            smokeControlLogCooldown = 10;
+            GurskyBike.LOGGER.info(
+                    "GURSKY_BIKE_SMOKE_CLIENT_CONTROL throttle={} steering={} riding={}",
+                    throttleAxis, steeringAxis, ridingBike);
+        }
         ClientPlayNetworking.send(new BikeControlPayload(
                 throttleAxis,
                 steeringAxis,
