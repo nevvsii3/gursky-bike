@@ -274,17 +274,19 @@ jobs:
             exit 1
           fi
 
-          # From third-person-front, one F5 returns to first-person.
-          xdotool key --clearmodifiers F5
-          sleep 2
-          xdotool mousemove 640 360
-          sleep 1
-          xdotool mousemove 760 360
-          for attempt in $(seq 1 10); do
+          # Cycle camera modes until Minecraft reports the first-person lock.
+          # Some client configurations start the smoke scene in either rear or
+          # front third-person, so do not assume a fixed F5 count.
+          for camera_attempt in $(seq 1 3); do
+            xdotool key --clearmodifiers F5
+            sleep 1
+            xdotool mousemove 640 360
+            sleep 1
+            xdotool mousemove 760 360
+            sleep 1
             if grep -q "GURSKY_BIKE_SMOKE_FIRST_PERSON_MOUSE_LOCKED" client-smoke.log 2>/dev/null; then
               break
             fi
-            sleep 1
           done
 
           if ! grep -q "GURSKY_BIKE_SMOKE_FIRST_PERSON_MOUSE_LOCKED" client-smoke.log; then
