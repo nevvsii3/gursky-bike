@@ -30,7 +30,7 @@ import org.joml.Quaternionf;
 public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEntityRenderer.State> {
     private static final Identifier WHITE_TEXTURE =
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/bike_white.png");
-    private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(WHITE_TEXTURE);
+    private static final RenderType RENDER_TYPE = RenderTypes.entitySolid(WHITE_TEXTURE);
     private static boolean smokeBikeRenderLogged;
 
     private static final BikeModelGeometry BMX = BikeModelGeometry.bmx();
