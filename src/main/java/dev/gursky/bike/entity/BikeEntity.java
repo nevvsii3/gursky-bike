@@ -42,7 +42,7 @@ public final class BikeEntity extends Entity {
     private static final EntityDataAccessor<Long> DATA_BIKE_STATE =
             SynchedEntityData.defineId(BikeEntity.class, EntityDataSerializers.LONG);
     private static final long INPUT_TIMEOUT_TICKS = 10L;
-    private static final BikePart[] private static final BikePart[] BIKE_PARTS = BikePart.values(); = BIKE_PARTS;
+    private static final BikePart[] BIKE_PARTS = BikePart.values();
 
     private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
     private long lastControlInputGameTime = Long.MIN_VALUE;
