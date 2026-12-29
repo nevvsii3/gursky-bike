@@ -22,7 +22,9 @@ public final class BikePassengerPose {
         // vanilla player torso extends 18 model pixels above that origin; its
         // lower edge is 1.125 blocks above the feet. Anchor that lower edge to
         // the saddle so the rider's pelvis actually contacts the seat.
-        double riderHipOffset = 1.125D;
+        // The saddle mesh has a 0.041-block padded crown above its center.
+        // Anchor the pelvis to that top surface, not to the saddle's centerline.
+        double riderHipOffset = 1.084D;
         double localY = wheelRadius + saddleY;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitch = Math.toRadians(pitchDegrees);
