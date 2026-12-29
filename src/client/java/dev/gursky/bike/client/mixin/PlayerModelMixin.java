@@ -53,22 +53,22 @@ public abstract class PlayerModelMixin {
 
         // Both hands reach the grips. The wrists subtly follow the handlebar
         // angle while the torso leans with the bicycle instead of staying rigid.
-        body.xRot = 0.12F + animation.pitchAngle() * 0.28F;
-        body.zRot = -lean * 0.32F;
-        rightArm.xRot = armPitch;
-        leftArm.xRot = armPitch;
-        rightArm.yRot = -0.12F + steering * 0.22F;
-        leftArm.yRot = 0.12F + steering * 0.22F;
-        rightArm.zRot = -0.08F;
-        leftArm.zRot = 0.08F;
+        model.body.xRot = 0.12F + animation.pitchAngle() * 0.28F;
+        model.body.zRot = -lean * 0.32F;
+        model.rightArm.xRot = armPitch;
+        model.leftArm.xRot = armPitch;
+        model.rightArm.yRot = -0.12F + steering * 0.22F;
+        model.leftArm.yRot = 0.12F + steering * 0.22F;
+        model.rightArm.zRot = -0.08F;
+        model.leftArm.zRot = 0.08F;
 
         // The vanilla player model has no knee joint, so use a compact
         // alternating pedal stroke rather than leaving the legs dangling.
-        rightLeg.xRot = -1.08F + pedalSwing;
-        leftLeg.xRot = -1.08F - pedalSwing;
-        rightLeg.yRot = -0.10F;
-        leftLeg.yRot = 0.10F;
-        rightLeg.zRot = 0.015F;
-        leftLeg.zRot = -0.015F;
+        model.rightLeg.xRot = -1.08F + pedalSwing;
+        model.leftLeg.xRot = -1.08F - pedalSwing;
+        model.rightLeg.yRot = -0.10F;
+        model.leftLeg.yRot = 0.10F;
+        model.rightLeg.zRot = 0.015F;
+        model.leftLeg.zRot = -0.015F;
     }
 }
