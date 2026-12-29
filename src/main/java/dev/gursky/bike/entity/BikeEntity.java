@@ -407,7 +407,7 @@ public final class BikeEntity extends Entity {
         // A short coyote window prevents a one-tick ground-contact mismatch
         // between the rider's key press and the server's entity collision tick.
         if (!onGround() && (lastGroundedGameTime == Long.MIN_VALUE
-                || now - lastGroundedGameTime > 3L)) {
+                || now - lastGroundedGameTime > 8L)) {
             return false;
         }
         if (lastBunnyHopGameTime != Long.MIN_VALUE
