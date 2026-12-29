@@ -48,40 +48,51 @@ public final class BikeMeshBuilder {
     public static Mesh buildFrameDetails(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         BikeModelGeometry.Tube head = findGeometryTube(geometry, "head_tube");
-        BikeModelGeometry.Tube seat = findGeometryTube(geometry, "seat_tube");
         BikeModelGeometry.Tube top = findGeometryTube(geometry, "top_tube");
         BikeModelGeometry.Tube down = findGeometryTube(geometry, "down_tube");
         BikeModelGeometry.Tube seatPost = findGeometryTube(geometry, "seat_post");
 
         Vector headTop = vector(head.end());
         Vector headBottom = vector(head.start());
-        Vector seatTop = vector(seat.end());
         Vector topStart = vector(top.start());
         Vector topEnd = vector(top.end());
         Vector downStart = vector(down.start());
         Vector downEnd = vector(down.end());
 
-        // Thin headset cups and a seat-post clamp make the frame junctions read
-        // as assembled bicycle hardware instead of intersecting smooth tubes.
+        // Headset cups follow the actual head-tube axis. The previous version
+        // made two huge transverse washers across the frame, which looked like
+        // detached discs instead of compact bicycle headset hardware.
+        Vector headAxis = headTop.subtract(headBottom).normalized();
+        float headsetRadius = geometry.wheelRadius() > 0.30F ? 0.034F : 0.030F;
+        Vector upperCupEnd = headTop.add(headAxis.scale(0.018F));
+        Vector lowerCupStart = headBottom.subtract(headAxis.scale(0.018F));
         addCylinder(triangles,
-                new BikeModelGeometry.Vec3(-0.054F, headTop.y(), headTop.z()),
-                new BikeModelGeometry.Vec3(0.054F, headTop.y(), headTop.z()),
-                0.052F, 12);
+                new BikeModelGeometry.Vec3(headTop.x(), headTop.y(), headTop.z()),
+                new BikeModelGeometry.Vec3(upperCupEnd.x(), upperCupEnd.y(), upperCupEnd.z()),
+                headsetRadius, 12);
         addCylinder(triangles,
-                new BikeModelGeometry.Vec3(-0.054F, headBottom.y(), headBottom.z()),
-                new BikeModelGeometry.Vec3(0.054F, headBottom.y(), headBottom.z()),
-                0.052F, 12);
+                new BikeModelGeometry.Vec3(lowerCupStart.x(), lowerCupStart.y(), lowerCupStart.z()),
+                new BikeModelGeometry.Vec3(headBottom.x(), headBottom.y(), headBottom.z()),
+                headsetRadius, 12);
+
+        // A single narrow collar wraps the seat post near the seat cluster.
+        // Its axis follows the post rather than crossing the bicycle laterally.
+        Vector seatPostStart = vector(seatPost.start());
+        Vector seatPostEnd = vector(seatPost.end());
+        Vector seatPostAxis = seatPostEnd.subtract(seatPostStart).normalized();
+        Vector seatCollarStart = seatPostStart.add(seatPostAxis.scale(0.010F));
+        Vector seatCollarEnd = seatPostStart.add(seatPostAxis.scale(0.028F));
         addCylinder(triangles,
-                new BikeModelGeometry.Vec3(-0.041F, seatTop.y() - 0.018F, seatTop.z()),
-                new BikeModelGeometry.Vec3(0.041F, seatTop.y() - 0.018F, seatTop.z()),
-                0.039F, 10);
+                new BikeModelGeometry.Vec3(seatCollarStart.x(), seatCollarStart.y(), seatCollarStart.z()),
+                new BikeModelGeometry.Vec3(seatCollarEnd.x(), seatCollarEnd.y(), seatCollarEnd.z()),
+                0.023F, 10);
 
         // Painted pinstripes sit on both sides of the top and down tubes.
         // They are separate geometry/materials, not flat overlays that vanish
         // when the bike is viewed from the opposite side.
         for (float side : new float[]{-1.0F, 1.0F}) {
             addCylinder(triangles,
-                    new BikeModelGeometry.Vec3(side * 0.026F,
+                    new BikeModelGeometry.Vec3(side * 0.019F,
                             topStart.y() + (topEnd.y() - topStart.y()) * 0.28F,
                             topStart.z() + (topEnd.z() - topStart.z()) * 0.28F),
                     new BikeModelGeometry.Vec3(side * 0.026F,
@@ -89,7 +100,7 @@ public final class BikeMeshBuilder {
                             topStart.z() + (topEnd.z() - topStart.z()) * 0.78F),
                     0.006F, 6);
             addCylinder(triangles,
-                    new BikeModelGeometry.Vec3(side * 0.032F,
+                    new BikeModelGeometry.Vec3(side * 0.024F,
                             downStart.y() + (downEnd.y() - downStart.y()) * 0.20F,
                             downStart.z() + (downEnd.z() - downStart.z()) * 0.20F),
                     new BikeModelGeometry.Vec3(side * 0.032F,
@@ -101,7 +112,7 @@ public final class BikeMeshBuilder {
         // Welded head-tube gussets give the two frame variants a solid,
         // manufactured silhouette instead of a collection of floating rods.
         boolean dirtJump = geometry.wheelRadius() > 0.30F;
-        float gussetX = dirtJump ? 0.043F : 0.037F;
+        float gussetX = dirtJump ? 0.034F : 0.031F;
         BikeModelGeometry.Vec3 gussetTop = new BikeModelGeometry.Vec3(
                 0.0F, headTop.y() - 0.055F, headTop.z() - 0.045F);
         BikeModelGeometry.Vec3 gussetNeck = new BikeModelGeometry.Vec3(
@@ -114,15 +125,6 @@ public final class BikeMeshBuilder {
                     gussetTop, gussetNeck, gussetDown, side);
         }
 
-        // A slim post collar is visible above the seat tube.
-        Vector postStart = vector(seatPost.start());
-        Vector postEnd = vector(seatPost.end());
-        addCylinder(triangles,
-                new BikeModelGeometry.Vec3(-0.030F, postStart.y() * 0.35F + postEnd.y() * 0.65F,
-                        postStart.z() * 0.35F + postEnd.z() * 0.65F),
-                new BikeModelGeometry.Vec3(0.030F, postStart.y() * 0.35F + postEnd.y() * 0.65F,
-                        postStart.z() * 0.35F + postEnd.z() * 0.65F),
-                0.028F, 10);
         return new Mesh(triangles);
     }
 
@@ -478,7 +480,14 @@ public final class BikeMeshBuilder {
 
     private static void addTubes(List<Triangle> output, List<BikeModelGeometry.Tube> tubes) {
         for (BikeModelGeometry.Tube tube : tubes) {
-            addCylinder(output, tube.start(), tube.end(), tube.radius() * 1.5F, TUBE_SIDES);
+            // Geometry radii are authored in world-block units. A 1.5x boost
+            // made a 40 mm frame tube render over 12 cm thick. Keep frame,
+            // cockpit and drivetrain tubing close to real bicycle proportions;
+            // axle pegs and suspension lowers retain their heavier hardware.
+            float scale = tube.partId().contains("peg") ? 1.0F
+                    : tube.partId().startsWith("fork_") ? 0.65F
+                    : 0.5F;
+            addCylinder(output, tube.start(), tube.end(), tube.radius() * scale, TUBE_SIDES);
         }
     }
 
