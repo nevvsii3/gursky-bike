@@ -233,8 +233,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         // Paint the main frame from a dedicated opaque texture. This is the
         // actual in-world frame material; vertex tinting is used only for details.
+        // Apply the material colour as a vertex tint as well as a texture.
+        // This is intentional redundancy: if a resource-pack/shader path ever
+        // substitutes the paint map, the frame still cannot become red/white.
         submitMesh(state.dirtJump ? DJ_FRAME : BMX_FRAME,
-                poseStack, collector, state.lightCoords, 0xFFFFFFFF,
+                poseStack, collector, state.lightCoords, frameColor,
                 state.dirtJump ? DJ_FRAME_RENDER_TYPE : BMX_FRAME_RENDER_TYPE);
         // Chain, rear caliper and saddle retain independent metal/rubber finishes.
         submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
