@@ -5,6 +5,8 @@ on:
     branches: [development]
     paths:
       - "src/client/**"
+      - "src/main/java/dev/gursky/bike/entity/**"
+      - "src/main/java/dev/gursky/bike/physics/**"
       - "src/main/resources/fabric.mod.json"
       - "src/main/resources/gursky_bike.mixins.json"
       - ".github/workflows/client-smoke.yml"
