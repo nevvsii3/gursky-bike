@@ -127,16 +127,21 @@ public final class BikeEntity extends Entity {
         // passenger origin so the vanilla riding pose sits on the saddle rather
         // than hovering above it. The same offset is used for both bike classes.
         double riderHipOffset = 0.90D;
+        // Match the renderer's transform order: pitch around the crank axis,
+        // then lean around the bike's longitudinal axis. The old anchor only
+        // followed pitch, so the frame leaned underneath a vertically planted
+        // rider during turns.
         double localY = wheelRadius + saddleY - riderHipOffset;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitchedY = localY * Math.cos(pitch) - localZ * Math.sin(pitch);
         double pitchedZ = localY * Math.sin(pitch) + localZ * Math.cos(pitch);
+        double lean = passengerLeanAngle;
+        double leanedX = -pitchedY * Math.sin(lean);
+        double leanedY = pitchedY * Math.cos(lean);
         double yaw = -Math.toRadians(getYRot());
-        return position().add(
-                pitchedZ * Math.sin(yaw),
-                pitchedY,
-                pitchedZ * Math.cos(yaw)
-        );
+        double worldX = leanedX * Math.cos(yaw) + pitchedZ * Math.sin(yaw);
+        double worldZ = -leanedX * Math.sin(yaw) + pitchedZ * Math.cos(yaw);
+        return position().add(worldX, leanedY, worldZ);
     }
 
     /**
