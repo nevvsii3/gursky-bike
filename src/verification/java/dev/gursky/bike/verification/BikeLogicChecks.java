@@ -137,10 +137,10 @@ public final class BikeLogicChecks {
         long gripCount = geometry.cockpit().stream()
                 .filter(tube -> tube.partId().startsWith("grip_")).count();
         long cockpitTubeCount = geometry.cockpit().size() - gripCount;
-        int expectedForkVertices = Math.toIntExact(geometry.fork().size() * 48L);
-        int expectedCockpitVertices = Math.toIntExact(cockpitTubeCount * 48L);
+        int expectedForkVertices = Math.toIntExact(geometry.fork().size() * 60L);
+        int expectedCockpitVertices = Math.toIntExact(cockpitTubeCount * 60L);
         int expectedFrontEndVertices = expectedForkVertices + expectedCockpitVertices;
-        int expectedGripVertices = Math.toIntExact(gripCount * 48L);
+        int expectedGripVertices = Math.toIntExact(gripCount * 60L);
         require(BikeMeshBuilder.buildFork(geometry).vertexCount() == expectedForkVertices,
                 name + " fork finish mesh must contain only fork tubes");
         require(BikeMeshBuilder.buildCockpit(geometry).vertexCount() == expectedCockpitVertices,
