@@ -186,8 +186,24 @@ public abstract class PlayerModelMixin {
             return;
         }
 
-        // Replace the unsplit 12px vanilla limbs with matching 6px upper and
-        // 6px lower meshes while mounted, keeping rendered geometry equal to IK.
+        // A mounted rider must never inherit hidden part flags from a previous
+        // render pass (armor/skin model reuse can leave visibility toggles behind).
+        // Restore every vanilla skin part before applying the bicycle pose.
+        model.head.visible = true;
+        model.hat.visible = true;
+        model.body.visible = true;
+        model.jacket.visible = true;
+        model.rightArm.visible = true;
+        model.leftArm.visible = true;
+        model.rightSleeve.visible = true;
+        model.leftSleeve.visible = true;
+        model.rightLeg.visible = true;
+        model.leftLeg.visible = true;
+        model.rightPants.visible = true;
+        model.leftPants.visible = true;
+
+        // Hide the original 12px limbs only after restoring vanilla visibility;
+        // the replacement skinned halves are now the sole mounted limb meshes.
         model.rightArm.visible = false;
         model.leftArm.visible = false;
         model.rightLeg.visible = false;
@@ -205,29 +221,18 @@ public abstract class PlayerModelMixin {
         gurskyBike$rightUpperPants.visible = true;
         gurskyBike$leftUpperPants.visible = true;
 
-        // A mounted rider must never inherit hidden part flags from a previous
-        // render pass (armor/skin model reuse can leave visibility toggles behind).
-        // Restore every vanilla skin part before applying the bicycle pose.
-        model.head.visible = true;
-        model.hat.visible = true;
-        model.body.visible = true;
-        model.jacket.visible = true;
-        model.rightArm.visible = true;
-        model.leftArm.visible = true;
-        model.rightSleeve.visible = true;
-        model.leftSleeve.visible = true;
-        model.rightLeg.visible = true;
-        model.leftLeg.visible = true;
-        model.rightPants.visible = true;
-        model.leftPants.visible = true;
-
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokePoseLogged) {
             gurskyBike$smokePoseLogged = true;
             GurskyBike.LOGGER.info(
-                    "GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED invisible={} invisibleToViewer={} spectator={} camera={} headVisible={} bodyVisible={} armVisible={} legVisible={}",
+                    "GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED invisible={} invisibleToViewer={} spectator={} camera={} headVisible={} bodyVisible={} armSegmentsVisible={} legSegmentsVisible={} vanillaLimbsHidden={}",
                     rider.isInvisible(), rider.isInvisibleTo(client.player), rider.isSpectator(),
                     client.options.getCameraType(), model.head.visible, model.body.visible,
-                    model.rightArm.visible, model.rightLeg.visible);
+                    gurskyBike$rightUpperArm.visible && gurskyBike$leftUpperArm.visible
+                            && gurskyBike$rightForearm.visible && gurskyBike$leftForearm.visible,
+                    gurskyBike$rightUpperLeg.visible && gurskyBike$leftUpperLeg.visible
+                            && gurskyBike$rightShin.visible && gurskyBike$leftShin.visible,
+                    !model.rightArm.visible && !model.leftArm.visible
+                            && !model.rightLeg.visible && !model.leftLeg.visible);
         }
         if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
                 && !gurskyBike$syncStateSmokeLogged
