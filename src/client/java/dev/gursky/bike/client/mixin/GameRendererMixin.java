@@ -41,7 +41,10 @@ public abstract class GameRendererMixin {
         // Capture the first completed side-orbited third-person frame containing the mounted
         // rider and both bike variants. The separate mouse assertions still
         // verify first-person lock and free third-person look.
-        if (client.player == null
+        if (client.level == null
+                || client.screen != null
+                || client.player == null
+                || client.player.tickCount < 100
                 || !(client.player.getVehicle() instanceof BikeEntity)
                 || client.options.getCameraType() == CameraType.FIRST_PERSON
                 || !MouseHandlerMixin.smokeCameraOrbitReady()
@@ -49,7 +52,12 @@ public abstract class GameRendererMixin {
             return;
         }
 
+        // Do not accept the bright "Loading terrain" overlay as a valid scene.
+        // Wait until the loading screen is gone and the rider has had time to
+        // receive several ticks in the live world before capturing the frame.
         gurskyBike$smokeScreenshotCaptured = true;
+        GurskyBike.LOGGER.info(
+                "GURSKY_BIKE_SMOKE_WORLD_SCENE_READY tickCount={}", client.player.tickCount);
         GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_SCREENSHOT_GAME_DIR {}",
                 client.gameDirectory.getAbsolutePath());
         Screenshot.grab(client, false);
