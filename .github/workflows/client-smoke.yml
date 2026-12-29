@@ -412,6 +412,19 @@ jobs:
           # GameRendererMixin calls Minecraft's Screenshot API after this frame.
           mkdir -p run/screenshots
           for attempt in $(seq 1 45); do
+            if grep -q "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED" client-smoke.log 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          if ! grep -q "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED" client-smoke.log; then
+            tail -n 220 client-smoke.log
+            kill "$client_pid" 2>/dev/null || true
+            kill "$xvfb_pid" 2>/dev/null || true
+            echo "The visual test did not place the camera at the bicycle's side."
+            exit 1
+          fi
+          for attempt in $(seq 1 45); do
             if grep -q "GURSKY_BIKE_SMOKE_FRAMEBUFFER_CAPTURE_REQUESTED" client-smoke.log 2>/dev/null; then
               break
             fi
