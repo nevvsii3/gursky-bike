@@ -556,7 +556,7 @@ tasks.register("verifyBikeJarAssets") {
             requiredTextures.each { entryName ->
                 def entry = zip.getEntry(entryName)
                 if (entry == null) {
-                    throw new GradleException("Distributable JAR is missing texture: \${entryName}")
+                    throw new GradleException("Distributable JAR is missing texture: " + entryName + "")
                 }
                 def image = javax.imageio.ImageIO.read(zip.getInputStream(entry))
                 if (image == null || image.width < 128 || image.height < 128) {
@@ -564,7 +564,7 @@ tasks.register("verifyBikeJarAssets") {
                 }
             }
         }
-        println("Verified all eight 128px bike paint/material/inventory textures inside \${archive.name}.")
+        println("Verified all eight 128px bike paint/material/inventory textures inside " + archive.name + ".")
     }
 }
 
