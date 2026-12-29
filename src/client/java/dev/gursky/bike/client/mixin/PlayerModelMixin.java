@@ -18,9 +18,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Applies a local rider pose after vanilla passenger animation has been set up.
+ * Applies a bicycle rider pose after vanilla passenger animation has been set up.
  * The player skin and normal model layers remain intact; only limb rotations
- * are changed while the local player is mounted on a GURSKY_BIKE bicycle.
+ * are changed for tracked players mounted on a GURSKY_BIKE bicycle.
  */
 @Mixin(HumanoidModel.class)
 public abstract class PlayerModelMixin {
