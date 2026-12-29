@@ -114,34 +114,35 @@ public final class BikeEntity extends Entity {
     /** Place the rider above the frame, aligned with the saddle instead of inside the bike. */
     @Override
     public Vec3 getPassengerRidingPosition(Entity passenger) {
-        // Fixed saddle anchors in the exact same coordinate frame as the renderer.
-        // Never derive mount position from steering, lean history, tick count or passenger ID.
-        boolean dirtJump = getType() == BikeEntityTypes.DIRT_JUMP;
+        return calculatePassengerAnchor(position(), getYRot(), getXRot(),
+                passengerLeanAngle, getType() == BikeEntityTypes.DIRT_JUMP);
+    }
+
+    /**
+     * Pure rider-anchor transform shared with regression checks. Transform
+     * order mirrors BikeEntityRenderer: pitch, then frame lean, then world yaw.
+     */
+    public static Vec3 calculatePassengerAnchor(Vec3 bikePosition, float yawDegrees,
+                                                float pitchDegrees, float leanAngle,
+                                                boolean dirtJump) {
         double wheelRadius = dirtJump ? 0.330D : 0.255D;
         double wheelbase = dirtJump ? 1.30D : 1.12D;
         double saddleY = dirtJump ? 0.725D : 0.625D;
         double saddleZ = dirtJump ? 0.310D : 0.285D;
-        double pitch = Math.toRadians(getXRot());
-        // Passenger position is the player's feet, while the saddle supports
-        // the pelvis. Keep the rider's hip approximately 0.90 blocks above the
-        // passenger origin so the vanilla riding pose sits on the saddle rather
-        // than hovering above it. The same offset is used for both bike classes.
+        // Passenger position is the player's feet; this offset places the
+        // pelvis on the saddle for the vanilla riding pose.
         double riderHipOffset = 0.90D;
-        // Match the renderer's transform order: pitch around the crank axis,
-        // then lean around the bike's longitudinal axis. The old anchor only
-        // followed pitch, so the frame leaned underneath a vertically planted
-        // rider during turns.
         double localY = wheelRadius + saddleY - riderHipOffset;
         double localZ = saddleZ - wheelbase * 0.5D;
+        double pitch = Math.toRadians(pitchDegrees);
         double pitchedY = localY * Math.cos(pitch) - localZ * Math.sin(pitch);
         double pitchedZ = localY * Math.sin(pitch) + localZ * Math.cos(pitch);
-        double lean = passengerLeanAngle;
-        double leanedX = -pitchedY * Math.sin(lean);
-        double leanedY = pitchedY * Math.cos(lean);
-        double yaw = -Math.toRadians(getYRot());
+        double leanedX = -pitchedY * Math.sin(leanAngle);
+        double leanedY = pitchedY * Math.cos(leanAngle);
+        double yaw = -Math.toRadians(yawDegrees);
         double worldX = leanedX * Math.cos(yaw) + pitchedZ * Math.sin(yaw);
         double worldZ = -leanedX * Math.sin(yaw) + pitchedZ * Math.cos(yaw);
-        return position().add(worldX, leanedY, worldZ);
+        return bikePosition.add(worldX, leanedY, worldZ);
     }
 
     /**
