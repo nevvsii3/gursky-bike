@@ -129,6 +129,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final int DIRT_JUMP_FRAME_COLOR = 0xFF0756D8;
     private static final int DIRT_JUMP_ACCENT_COLOR = 0xFF59B7FF;
     private static final int METAL_COLOR = 0xFFD8E0E8;
+    private static final int WHEEL_SPOKE_COLOR = 0xFFF2F5F8;
     private static final int ROTOR_COLOR = 0xFF69727B;
     private static final int CALIPER_COLOR = 0xFF30343A;
     private static final int TIRE_COLOR = 0xFF111318;
@@ -352,7 +353,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 poseStack, collector, state.lightCoords,
                 weatherColor(0xFFFFFFFF, state.wheelWear), TIRE_RENDER_TYPE);
         submitMeshes(state.dirtJump ? DJ_FRONT_WHEEL_GROUP : BMX_FRONT_WHEEL_GROUP,
-                METAL_COLOR, METAL_COLOR, ROTOR_COLOR, 0,
+                WHEEL_SPOKE_COLOR, WHEEL_SPOKE_COLOR, ROTOR_COLOR, 0,
                 poseStack, collector, state.lightCoords, METAL_RENDER_TYPE);
         poseStack.popPose();
 
@@ -364,7 +365,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 poseStack, collector, state.lightCoords,
                 weatherColor(0xFFFFFFFF, state.wheelWear), TIRE_RENDER_TYPE);
         submitMeshes(state.dirtJump ? DJ_REAR_WHEEL_GROUP : BMX_REAR_WHEEL_GROUP,
-                METAL_COLOR, METAL_COLOR, ROTOR_COLOR, 0,
+                WHEEL_SPOKE_COLOR, WHEEL_SPOKE_COLOR, ROTOR_COLOR, 0,
                 poseStack, collector, state.lightCoords, METAL_RENDER_TYPE);
         poseStack.popPose();
 
