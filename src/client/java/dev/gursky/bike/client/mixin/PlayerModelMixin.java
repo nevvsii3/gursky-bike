@@ -279,7 +279,8 @@ public abstract class PlayerModelMixin {
         // mixing current entity coordinates with interpolated model transforms
         // can leave the rendered player floating while the IK math still passes.
         Vec3 riderRenderPosition = new Vec3(state.x, state.y, state.z);
-        Vec3 bikeRenderPosition = bike.getPosition(state.partialTick);
+        float renderPartialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 bikeRenderPosition = bike.getPosition(renderPartialTick);
         Vec3 rightGrip = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
                 bike, bikeRenderPosition, geometry,
                 rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation));
