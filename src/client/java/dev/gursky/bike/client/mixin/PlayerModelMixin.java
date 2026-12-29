@@ -174,11 +174,10 @@ public abstract class PlayerModelMixin {
         model.body.zRot = -animation.leanAngle() * 0.32F;
         gurskyBike$anchorBodyAtSaddle(model.body);
 
-        // The corrected saddle anchor puts hands and feet at the actual grip
-        // and pedal targets. Those targets require up to ~13.34 model pixels
-        // from the vanilla shoulder/hip pivots, so scale both six-pixel limb
-        // segments by 1.12 and solve with their matching 6.7px lengths.
-        final float segmentScale = 1.12F;
+        // With the passenger anchor compensated for vanilla's extra riding
+        // offset, the grip and pedal targets sit within the natural 6px + 6px
+        // reach of the un-stretched player limbs.
+        final float segmentScale = 1.0F;
         model.rightArm.yScale = segmentScale;
         model.leftArm.yScale = segmentScale;
         model.rightLeg.yScale = segmentScale;
@@ -236,13 +235,13 @@ public abstract class PlayerModelMixin {
         }
 
         double rightArmReachError = applyLimb(model.rightArm, model.rightSleeve, gurskyBike$rightForearm,
-                gurskyBike$rightForearmSleeve, rightGrip, new Vec3(-1.0D, 0.0D, 0.18D), 6.7D);
+                gurskyBike$rightForearmSleeve, rightGrip, new Vec3(-1.0D, 0.0D, 0.18D), 6.0D);
         double leftArmReachError = applyLimb(model.leftArm, model.leftSleeve, gurskyBike$leftForearm,
-                gurskyBike$leftForearmSleeve, leftGrip, new Vec3(1.0D, 0.0D, 0.18D), 6.7D);
+                gurskyBike$leftForearmSleeve, leftGrip, new Vec3(1.0D, 0.0D, 0.18D), 6.0D);
         double rightLegReachError = applyLimb(model.rightLeg, model.rightPants, gurskyBike$rightShin,
-                gurskyBike$rightShinPants, rightPedal, BikeRiderIK.forwardKneeBendHint(-0.25D), 6.7D);
+                gurskyBike$rightShinPants, rightPedal, BikeRiderIK.forwardKneeBendHint(-0.25D), 6.0D);
         double leftLegReachError = applyLimb(model.leftLeg, model.leftPants, gurskyBike$leftShin,
-                gurskyBike$leftShinPants, leftPedal, BikeRiderIK.forwardKneeBendHint(0.25D), 6.7D);
+                gurskyBike$leftShinPants, leftPedal, BikeRiderIK.forwardKneeBendHint(0.25D), 6.0D);
 
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$ikReachSmokeLogged) {
             gurskyBike$ikReachSmokeLogged = true;
