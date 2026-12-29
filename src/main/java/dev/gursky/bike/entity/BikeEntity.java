@@ -71,6 +71,7 @@ public final class BikeEntity extends Entity {
     private final Map<BikePart, Float> partConditions = new EnumMap<>(BikePart.class);
     private final BikeBuildModel bikeBuild = new BikeBuildModel();
     private float passengerLeanAngle;
+    private float smoothedSteeringInput;
 
     public BikeEntity(EntityType<? extends BikeEntity> type, Level level) {
         super(type, level);
@@ -684,8 +685,15 @@ public final class BikeEntity extends Entity {
             if (isBroken()) {
                 controlInput = BikeControlInput.NEUTRAL;
             }
+            // Filter packet-level steering changes on the authoritative simulation.
+            // This prevents one-tick left/right key edges from snapping the chassis.
+            smoothedSteeringInput += (controlInput.steering() - smoothedSteeringInput) * 0.24F;
+            if (Math.abs(smoothedSteeringInput) < 0.012F) smoothedSteeringInput = 0.0F;
+            BikeControlInput smoothInput = new BikeControlInput(
+                    controlInput.throttle(), smoothedSteeringInput, controlInput.braking(),
+                    controlInput.manual(), controlInput.wheelie());
             float steeredYaw = BikePhysics.applySteeringYaw(
-                    getYRot(), velocity, controlInput, onGround(), profile);
+                    getYRot(), velocity, smoothInput, onGround(), profile);
             if (steeredYaw != getYRot()) {
                 setYRot(steeredYaw);
             }
@@ -699,6 +707,7 @@ public final class BikeEntity extends Entity {
             );
         } else {
             controlInput = BikeControlInput.NEUTRAL;
+            smoothedSteeringInput += (0.0F - smoothedSteeringInput) * 0.24F;
             lastControlInputGameTime = Long.MIN_VALUE;
         }
 
@@ -773,7 +782,7 @@ public final class BikeEntity extends Entity {
         trickBalance = BikeBalanceModel.tick(
                 trickBalance,
                 holdingBalanceTrick,
-                controlInput.steering(),
+                smoothedSteeringInput,
                 Math.sqrt(speedSquared)
         );
 

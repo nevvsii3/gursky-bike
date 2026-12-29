@@ -36,6 +36,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeModelGeometry DIRT_JUMP = BikeModelGeometry.dirtJump();
 
     private static final BikeMeshBuilder.Mesh BMX_FRAME = BikeMeshBuilder.buildFrame(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_SADDLE = BikeMeshBuilder.buildSaddle(BMX);
     private static final BikeMeshBuilder.Mesh BMX_FRONT_END = BikeMeshBuilder.buildFrontEnd(BMX);
     private static final BikeMeshBuilder.Mesh BMX_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(BMX);
     private static final BikeMeshBuilder.Mesh BMX_CHAIN = BikeMeshBuilder.buildChain(BMX);
@@ -51,6 +52,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh BMX_REAR_CALIPER = BikeMeshBuilder.buildBrakeCaliper(BMX.rearWheel());
 
     private static final BikeMeshBuilder.Mesh DJ_FRAME = BikeMeshBuilder.buildFrame(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_SADDLE = BikeMeshBuilder.buildSaddle(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_FRONT_END = BikeMeshBuilder.buildFrontEnd(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_CHAIN = BikeMeshBuilder.buildChain(DIRT_JUMP);
@@ -68,9 +70,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     // Reuse immutable mesh groups instead of allocating mesh arrays for every
     // bike on every render frame. This also reduces custom-geometry submissions.
     private static final BikeMeshBuilder.Mesh[] BMX_STATIC_FRAME_GROUP =
-            {BMX_FRAME, BMX_CHAIN, BMX_REAR_CALIPER};
+            {BMX_FRAME, BMX_CHAIN, BMX_REAR_CALIPER, BMX_SADDLE};
     private static final BikeMeshBuilder.Mesh[] DJ_STATIC_FRAME_GROUP =
-            {DJ_FRAME, DJ_CHAIN, DJ_REAR_CALIPER};
+            {DJ_FRAME, DJ_CHAIN, DJ_REAR_CALIPER, DJ_SADDLE};
     private static final BikeMeshBuilder.Mesh[] BMX_STEERING_GROUP =
             {BMX_FRONT_END, BMX_FRONT_CALIPER};
     private static final BikeMeshBuilder.Mesh[] DJ_STEERING_GROUP =
@@ -219,7 +221,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         // Static chassis, chain, and rear caliper share one geometry submission.
         submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
-                new int[]{weatherColor(frameColor, state.frameWear), 0xFF858D96, CALIPER_COLOR},
+                new int[]{weatherColor(frameColor, state.frameWear), 0xFF858D96, CALIPER_COLOR, 0xFF171B20},
                 poseStack, collector, state.lightCoords);
 
         // The fork and cockpit pivot together around the steering axis.

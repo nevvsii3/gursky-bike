@@ -62,7 +62,7 @@ public record BikeModelGeometry(
         Vec3 seatTip = new Vec3(0.0F, 0.91F, 0.20F);
 
         return new BikeModelGeometry(
-                1.18F, 0.34F, 0.085F, 48,
+                1.18F, 0.34F, 0.10F, 48,
                 List.of(
                         new Tube("top_tube", seatCluster, headTop, 0.035F),
                         new Tube("down_tube", bottomBracket, headBottom, 0.040F),
@@ -79,6 +79,10 @@ public record BikeModelGeometry(
                                 rearAxle.offset(-0.0425F, 0.0F, 0.0F), 0.025F),
                         new Tube("rear_dropout_right", rearAxle.offset(0.075F, 0.0F, 0.0F),
                                 rearAxle.offset(0.0425F, 0.0F, 0.0F), 0.025F),
+                        new Tube("rear_peg_left", rearAxle.offset(-0.075F, 0.0F, 0.0F),
+                                rearAxle.offset(-0.23F, 0.0F, 0.0F), 0.018F),
+                        new Tube("rear_peg_right", rearAxle.offset(0.075F, 0.0F, 0.0F),
+                                rearAxle.offset(0.23F, 0.0F, 0.0F), 0.018F),
                         new Tube("head_tube", headBottom, headTop, 0.052F)
                 ),
                 List.of(
@@ -94,7 +98,15 @@ public record BikeModelGeometry(
                 List.of(
                         new Tube("handlebar", handlebar.offset(-0.34F, 0.0F, 0.0F),
                                 handlebar.offset(0.34F, 0.0F, 0.0F), 0.022F),
-                        new Tube("stem", headTop, handlebar, 0.035F)
+                        new Tube("stem", headTop, handlebar, 0.035F),
+                        new Tube("grip_left", handlebar.offset(-0.22F, 0.0F, 0.0F),
+                                handlebar.offset(-0.36F, 0.0F, 0.0F), 0.032F),
+                        new Tube("grip_right", handlebar.offset(0.22F, 0.0F, 0.0F),
+                                handlebar.offset(0.36F, 0.0F, 0.0F), 0.032F),
+                        new Tube("brake_lever_left", handlebar.offset(-0.22F, 0.0F, 0.0F),
+                                handlebar.offset(-0.24F, -0.10F, 0.045F), 0.009F),
+                        new Tube("brake_lever_right", handlebar.offset(0.22F, 0.0F, 0.0F),
+                                handlebar.offset(0.24F, -0.10F, 0.045F), 0.009F)
                 ),
                 List.of(
                         new Tube("crank_spindle", bottomBracket.offset(-0.10F, 0.0F, 0.0F),
@@ -126,7 +138,7 @@ public record BikeModelGeometry(
         Vec3 seatTip = new Vec3(0.0F, 0.97F, 0.22F);
 
         return new BikeModelGeometry(
-                1.34F, 0.37F, 0.09F, 48,
+                1.34F, 0.37F, 0.105F, 48,
                 List.of(
                         new Tube("top_tube", seatCluster, headTop, 0.039F),
                         new Tube("down_tube", bottomBracket, headBottom, 0.046F),
@@ -143,6 +155,10 @@ public record BikeModelGeometry(
                                 rearAxle.offset(-0.045F, 0.0F, 0.0F), 0.027F),
                         new Tube("rear_dropout_right", rearAxle.offset(0.078F, 0.0F, 0.0F),
                                 rearAxle.offset(0.045F, 0.0F, 0.0F), 0.027F),
+                        new Tube("rear_peg_left", rearAxle.offset(-0.078F, 0.0F, 0.0F),
+                                rearAxle.offset(-0.24F, 0.0F, 0.0F), 0.020F),
+                        new Tube("rear_peg_right", rearAxle.offset(0.078F, 0.0F, 0.0F),
+                                rearAxle.offset(0.24F, 0.0F, 0.0F), 0.020F),
                         new Tube("head_tube", headBottom, headTop, 0.057F)
                 ),
                 List.of(
@@ -158,7 +174,15 @@ public record BikeModelGeometry(
                 List.of(
                         new Tube("handlebar", handlebar.offset(-0.38F, 0.0F, 0.0F),
                                 handlebar.offset(0.38F, 0.0F, 0.0F), 0.025F),
-                        new Tube("stem", headTop, handlebar, 0.039F)
+                        new Tube("stem", headTop, handlebar, 0.039F),
+                        new Tube("grip_left", handlebar.offset(-0.25F, 0.0F, 0.0F),
+                                handlebar.offset(-0.40F, 0.0F, 0.0F), 0.035F),
+                        new Tube("grip_right", handlebar.offset(0.25F, 0.0F, 0.0F),
+                                handlebar.offset(0.40F, 0.0F, 0.0F), 0.035F),
+                        new Tube("brake_lever_left", handlebar.offset(-0.25F, 0.0F, 0.0F),
+                                handlebar.offset(-0.27F, -0.11F, 0.05F), 0.010F),
+                        new Tube("brake_lever_right", handlebar.offset(0.25F, 0.0F, 0.0F),
+                                handlebar.offset(0.27F, -0.11F, 0.05F), 0.010F)
                 ),
                 List.of(
                         new Tube("crank_spindle", bottomBracket.offset(-0.11F, 0.0F, 0.0F),

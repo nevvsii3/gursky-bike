@@ -37,7 +37,19 @@ public final class BikeMeshBuilder {
     public static Mesh buildFrame(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.frame());
-        addTubes(triangles, geometry.seat());
+        addTubes(triangles, geometry.seat().stream()
+                .filter(tube -> !tube.partId().equals("saddle")).toList());
+        return new Mesh(triangles);
+    }
+
+    /** Padded saddle shell, separate from the painted metal chassis. */
+    public static Mesh buildSaddle(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        BikeModelGeometry.Tube saddle = geometry.seat().stream()
+                .filter(tube -> tube.partId().equals("saddle"))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Missing saddle"));
+        Vector center = midpoint(saddle);
+        addEllipsoid(triangles, center, 0.145F, 0.034F, 0.092F);
         return new Mesh(triangles);
     }
 
@@ -251,6 +263,36 @@ public final class BikeMeshBuilder {
             Vertex e1 = vertex(vector(end).add(n1.scale(radius)), n1);
             quad(output, s0, s1, e1, e0);
         }
+    }
+
+    private static void addEllipsoid(List<Triangle> output, Vector center,
+                                     float radiusX, float radiusY, float radiusZ) {
+        final int rings = 10;
+        final int segments = 20;
+        for (int ring = 0; ring < rings; ring++) {
+            float theta0 = (float) (Math.PI * ring / rings);
+            float theta1 = (float) (Math.PI * (ring + 1) / rings);
+            for (int segment = 0; segment < segments; segment++) {
+                float phi0 = (float) (Math.PI * 2.0 * segment / segments);
+                float phi1 = (float) (Math.PI * 2.0 * (segment + 1) / segments);
+                Vertex a = ellipsoidVertex(center, radiusX, radiusY, radiusZ, theta0, phi0);
+                Vertex b = ellipsoidVertex(center, radiusX, radiusY, radiusZ, theta1, phi0);
+                Vertex c = ellipsoidVertex(center, radiusX, radiusY, radiusZ, theta1, phi1);
+                Vertex d = ellipsoidVertex(center, radiusX, radiusY, radiusZ, theta0, phi1);
+                quad(output, a, b, c, d);
+            }
+        }
+    }
+
+    private static Vertex ellipsoidVertex(Vector center, float rx, float ry, float rz,
+                                          float theta, float phi) {
+        float sinTheta = (float) Math.sin(theta);
+        float nx = sinTheta * (float) Math.cos(phi);
+        float ny = (float) Math.cos(theta);
+        float nz = sinTheta * (float) Math.sin(phi);
+        Vector normal = new Vector(nx / rx, ny / ry, nz / rz).normalized();
+        Vector position = center.add(new Vector(nx * rx, ny * ry, nz * rz));
+        return vertex(position, normal);
     }
 
     private static void addTire(List<Triangle> output, BikeModelGeometry.Wheel wheel) {
