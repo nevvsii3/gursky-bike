@@ -126,9 +126,29 @@ public abstract class PlayerModelMixin {
             return;
         }
 
+        // A mounted rider must never inherit hidden part flags from a previous
+        // render pass (armor/skin model reuse can leave visibility toggles behind).
+        // Restore every vanilla skin part before applying the bicycle pose.
+        model.head.visible = true;
+        model.hat.visible = true;
+        model.body.visible = true;
+        model.jacket.visible = true;
+        model.rightArm.visible = true;
+        model.leftArm.visible = true;
+        model.rightSleeve.visible = true;
+        model.leftSleeve.visible = true;
+        model.rightLeg.visible = true;
+        model.leftLeg.visible = true;
+        model.rightPants.visible = true;
+        model.leftPants.visible = true;
+
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokePoseLogged) {
             gurskyBike$smokePoseLogged = true;
-            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED");
+            GurskyBike.LOGGER.info(
+                    "GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED invisible={} invisibleToViewer={} spectator={} camera={} headVisible={} bodyVisible={} armVisible={} legVisible={}",
+                    rider.isInvisible(), rider.isInvisibleTo(client.player), rider.isSpectator(),
+                    client.options.getCameraType(), model.head.visible, model.body.visible,
+                    model.rightArm.visible, model.rightLeg.visible);
         }
         if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
                 && !gurskyBike$syncStateSmokeLogged
