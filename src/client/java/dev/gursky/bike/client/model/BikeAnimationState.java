@@ -28,6 +28,18 @@ public record BikeAnimationState(
     );
 
     /**
+     * Camera yaw that follows the front wheel. Minecraft yaw increases toward
+     * -X from a +Z heading, while a positive model steering angle points the
+     * handlebar toward +X, so the smoothed steering angle is subtracted.
+     */
+    public static float cameraYaw(float chassisYawDegrees, float steeringAngleRadians) {
+        if (!Float.isFinite(chassisYawDegrees) || !Float.isFinite(steeringAngleRadians)) {
+            return Float.isFinite(chassisYawDegrees) ? chassisYawDegrees : 0.0F;
+        }
+        return chassisYawDegrees - (float) Math.toDegrees(steeringAngleRadians);
+    }
+
+    /**
      * Interpolates presentation values between the previous and current client
      * tick. Rotational channels use the shortest angular path across wraparound.
      */
