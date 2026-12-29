@@ -94,9 +94,10 @@ The canonical IDs work too:
 ## Handling and trick controls
 
 The current handling profiles use Minecraft's 20-tick-per-second movement scale:
-- BMX forward limit: 0.2778 blocks/tick (about 20 km/h).
-- Dirt Jump forward limit: 0.3472 blocks/tick (about 25 km/h).
-- Reverse is limited to 20% of the forward limit (about 4 km/h BMX / 5 km/h Dirt Jump).
+- BMX forward limit: 0.3472 blocks/tick (25 km/h).
+- Dirt Jump forward limit: 0.4167 blocks/tick (30 km/h).
+- Reverse is capped at 0.06944 blocks/tick (5 km/h) for both bikes.
+- BMX wheels use a 20-inch reference diameter; Dirt Jump wheels use a 26-inch reference diameter.
 - Ground steering rate is reduced to make direction changes less abrupt.
 
 Default trick controls:
