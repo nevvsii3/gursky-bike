@@ -1,6 +1,7 @@
 package dev.gursky.bike.entity;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -126,7 +127,7 @@ public final class BikeEntity extends Entity {
         // the pelvis. Keep the rider's hip approximately 0.68 blocks above the
         // passenger origin so the vanilla riding pose sits on the saddle rather
         // than hovering above it. The same offset is used for both bike classes.
-        double riderHipOffset = 0.68D;
+        double riderHipOffset = 0.90D;
         double localY = wheelRadius + saddleY - riderHipOffset;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitchedY = localY * Math.cos(pitch) - localZ * Math.sin(pitch);
@@ -532,67 +533,64 @@ public final class BikeEntity extends Entity {
             BikePart part = upgrade.part();
             BikePartTier currentTier = getPartTier(part);
             if (upgrade.tier().id() <= currentTier.id()) {
-                return InteractionResult.FAIL;
+                if (!level().isClientSide()) {
+                    player.displayClientMessage(Component.literal("На этой детали уже установлено такое или лучшее улучшение."), true);
+                }
+                return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) {
                 return InteractionResult.SUCCESS;
             }
             if (!installPartTier(part, upgrade.tier())) {
-                return InteractionResult.FAIL;
+                return InteractionResult.SUCCESS;
             }
             if (!player.getAbilities().instabuild) {
                 player.getItemInHand(hand).shrink(1);
             }
+            player.displayClientMessage(Component.literal("Улучшение установлено: " + part.name() + " / " + upgrade.tier().name()), true);
             return InteractionResult.SUCCESS;
         }
 
         BikePart replacementPart = BikeItems.replacementPartFor(player.getItemInHand(hand).getItem());
         if (replacementPart != null) {
             if (getPartCondition(replacementPart) >= replacementPart.maximumCondition()) {
-                return InteractionResult.FAIL;
-            }
-            if (level().isClientSide()) {
+                if (!level().isClientSide()) player.displayClientMessage(
+                        Component.literal("Эта деталь не повреждена — замена не требуется."), true);
                 return InteractionResult.SUCCESS;
             }
-            if (!replacePart(replacementPart)) {
-                return InteractionResult.FAIL;
-            }
-            if (!player.getAbilities().instabuild) {
-                player.getItemInHand(hand).shrink(1);
-            }
+            if (level().isClientSide()) return InteractionResult.SUCCESS;
+            if (!replacePart(replacementPart)) return InteractionResult.SUCCESS;
+            if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
+            player.displayClientMessage(Component.literal("Деталь заменена: " + replacementPart.name()), true);
             return InteractionResult.SUCCESS;
         }
 
         BikePart repairPart = BikeItems.repairPartFor(player.getItemInHand(hand).getItem());
         if (repairPart != null) {
             if (getPartCondition(repairPart) >= repairPart.maximumCondition()) {
-                return InteractionResult.FAIL;
-            }
-            if (level().isClientSide()) {
+                if (!level().isClientSide()) player.displayClientMessage(
+                        Component.literal("Эта деталь уже полностью исправна."), true);
                 return InteractionResult.SUCCESS;
             }
-            if (!repairPart(repairPart, 40.0F)) {
-                return InteractionResult.FAIL;
-            }
-            if (!player.getAbilities().instabuild) {
-                player.getItemInHand(hand).shrink(1);
-            }
+            if (level().isClientSide()) return InteractionResult.SUCCESS;
+            if (!repairPart(repairPart, 40.0F)) return InteractionResult.SUCCESS;
+            if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
+            player.displayClientMessage(Component.literal("Деталь отремонтирована: " + repairPart.name()
+                    + " (" + Math.round(getPartCondition(repairPart)) + "%)"), true);
             return InteractionResult.SUCCESS;
         }
 
         if (player.getItemInHand(hand).is(BikeItems.REPAIR_KIT)) {
             if (condition >= 100.0F) {
-                return InteractionResult.FAIL;
-            }
-            if (level().isClientSide()) {
+                if (!level().isClientSide()) player.displayClientMessage(
+                        Component.literal("Велосипед уже полностью исправен."), true);
                 return InteractionResult.SUCCESS;
             }
-            if (!repair()) {
-                return InteractionResult.FAIL;
-            }
-            if (!player.getAbilities().instabuild) {
-                player.getItemInHand(hand).shrink(1);
-            }
+            if (level().isClientSide()) return InteractionResult.SUCCESS;
+            if (!repair()) return InteractionResult.SUCCESS;
+            if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
+            player.displayClientMessage(Component.literal("Велосипед отремонтирован: "
+                    + Math.round(condition) + "%"), true);
             return InteractionResult.SUCCESS;
         }
 
