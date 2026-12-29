@@ -114,7 +114,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
      * relying on vanilla's jump click counter, which can be consumed by vehicle input.
      */
     public static void handleJumpKey(int key, int action) {
-        if (action != org.lwjgl.glfw.GLFW.GLFW_PRESS || bunnyHop == null) {
+        if (action != 1 || bunnyHop == null) {
             return;
         }
         Minecraft client = Minecraft.getInstance();
@@ -490,8 +490,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         if (Boolean.getBoolean("gursky_bike.smokeTest")
                 && !smokeJumpInputInjected && bike.onGround()) {
             smokeJumpInputInjected = true;
-            handleJumpKey(org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE,
-                    org.lwjgl.glfw.GLFW.GLFW_PRESS);
+            handleJumpKey(InputConstants.KEY_SPACE, 1);
         }
         int spinDirection = steerLeft.isDown() && !steerRight.isDown() ? -1 : 1;
         while (spin180.consumeClick()) {
