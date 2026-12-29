@@ -18,6 +18,16 @@ public final class BikeRiderIK {
         return new Vec3(x, y, -bikeForwardDepth);
     }
 
+    /** Forward chest lean in vanilla player-model space (forward is -Z). */
+    public static float forwardRiderLean(boolean dirtJump) {
+        return dirtJump ? -0.36F : -0.30F;
+    }
+
+    /** Knees bend toward the handlebar/front wheel, never behind the cranks. */
+    public static Vec3 forwardKneeBendHint(double lateral) {
+        return new Vec3(lateral, 0.0D, -1.0D);
+    }
+
     public static Solution solve(Vec3 origin, Vec3 target, double upperLength,
                                  double lowerLength, Vec3 bendHint) {
         if (origin == null || target == null || bendHint == null
