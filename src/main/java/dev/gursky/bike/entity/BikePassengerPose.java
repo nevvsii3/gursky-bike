@@ -18,9 +18,11 @@ public final class BikePassengerPose {
         double wheelbase = dirtJump ? 1.30D : 1.12D;
         double saddleY = dirtJump ? 0.725D : 0.625D;
         double saddleZ = dirtJump ? 0.310D : 0.285D;
-        // Transform the saddle/pelvis target with the bicycle first, then
-        // subtract the vanilla player model's hip pivot height in world Y.
-        double riderHipOffset = 0.75D;
+        // The passenger position is the player's feet, not the pelvis. The
+        // vanilla player torso extends 18 model pixels above that origin; its
+        // lower edge is 1.125 blocks above the feet. Anchor that lower edge to
+        // the saddle so the rider's pelvis actually contacts the seat.
+        double riderHipOffset = 1.125D;
         double localY = wheelRadius + saddleY;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitch = Math.toRadians(pitchDegrees);
