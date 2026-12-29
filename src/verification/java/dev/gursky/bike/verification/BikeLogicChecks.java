@@ -92,6 +92,15 @@ public final class BikeLogicChecks {
         verifyMesh(BikeMeshBuilder.buildSaddle(geometry), name + " padded saddle");
         verifyMesh(BikeMeshBuilder.buildSaddleRails(geometry), name + " metallic saddle rails and clamp");
         verifyMesh(BikeMeshBuilder.buildFork(geometry), name + " fork finish");
+        if (geometry.wheelRadius() > 0.30F) {
+            verifyMesh(BikeMeshBuilder.buildForkStanchions(geometry), name + " polished fork stanchions");
+            require(BikeMeshBuilder.buildPegs(geometry).vertexCount() == 0,
+                    name + " must not render BMX axle pegs");
+        } else {
+            verifyMesh(BikeMeshBuilder.buildPegs(geometry), name + " polished axle pegs");
+            require(BikeMeshBuilder.buildForkStanchions(geometry).vertexCount() == 0,
+                    name + " rigid BMX fork must not render suspension stanchions");
+        }
         verifyMesh(BikeMeshBuilder.buildCockpit(geometry), name + " cockpit finish");
         verifyMesh(BikeMeshBuilder.buildFrontEnd(geometry), name + " fork/cockpit");
         verifyMesh(BikeMeshBuilder.buildGrips(geometry), name + " rubber grips");
@@ -151,7 +160,9 @@ public final class BikeLogicChecks {
         long gripCount = geometry.cockpit().stream()
                 .filter(tube -> tube.partId().startsWith("grip_")).count();
         long cockpitTubeCount = geometry.cockpit().size() - gripCount;
-        int expectedForkVertices = Math.toIntExact(geometry.fork().size() * 120L);
+        long paintedForkTubeCount = geometry.fork().stream()
+                .filter(tube -> !tube.partId().startsWith("fork_stanchion_")).count();
+        int expectedForkVertices = Math.toIntExact(paintedForkTubeCount * 120L);
         int expectedCockpitVertices = Math.toIntExact(cockpitTubeCount * 120L);
         int expectedFrontEndVertices = expectedForkVertices + expectedCockpitVertices;
         int expectedGripVertices = Math.toIntExact(gripCount * 120L);
