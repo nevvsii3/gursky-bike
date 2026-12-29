@@ -259,11 +259,11 @@ public final class BikeLogicChecks {
     private static void verifyPassengerAnchor() {
         Vec3 origin = Vec3.ZERO;
         Vec3 upright = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, 0.0F, false);
-        Vec3 leanedLeft = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, 0.30F, false);
-        Vec3 leanedRight = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, -0.30F, false);
-        require(Math.abs(leanedLeft.x) > 0.10D && leanedLeft.x < 0.0D,
+        Vec3 leanedLeft = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, -0.30F, false);
+        Vec3 leanedRight = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, 0.30F, false);
+        require(Math.abs(leanedLeft.x) > 0.10D && leanedLeft.x > 0.0D,
                 "A left-leaning BMX must move the rider anchor with the saddle");
-        require(Math.abs(leanedRight.x) > 0.10D && leanedRight.x > 0.0D,
+        require(Math.abs(leanedRight.x) > 0.10D && leanedRight.x < 0.0D,
                 "A right-leaning BMX must mirror the rider anchor");
         require(Math.abs(upright.x) <= EPSILON,
                 "An upright bicycle must not add lateral rider-anchor offset");
