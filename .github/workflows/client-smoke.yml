@@ -66,12 +66,19 @@ jobs:
 
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/load.mcfunction <<'EOF'
           scoreboard objectives add gsmount dummy
+          time set day
+          weather clear
+          setworldspawn 0 64 0
+          fill -16 63 -16 16 63 16 minecraft:grass_block
+          fill -16 64 -16 16 90 16 minecraft:air
           say GURSKY_SMOKE_DATAPACK_LOAD
           EOF
 
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/tick.mcfunction <<'EOF'
           execute as @a[tag=!gursky_smoke_tick_logged] run say GURSKY_SMOKE_TICK
           tag @a[tag=!gursky_smoke_tick_logged] add gursky_smoke_tick_logged
+          execute as @a[tag=!gursky_smoke_placed] run tp @s 0 64 0 0 0
+          tag @a[tag=!gursky_smoke_placed] add gursky_smoke_placed
           execute as @a at @s unless entity @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,distance=..8] run summon gursky_bike:bmx ~2 ~ ~ {Tags:["gursky_smoke_bike","gursky_smoke_new"]}
           execute as @a[tag=!gursky_smoke_mounted] at @s unless entity @e[type=gursky_bike:bmx,tag=gursky_smoke_new,distance=..8] run function gursky_smoke:mount
           tag @e[type=gursky_bike:bmx,tag=gursky_smoke_new] remove gursky_smoke_new
