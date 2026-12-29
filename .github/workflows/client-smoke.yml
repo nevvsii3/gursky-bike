@@ -150,13 +150,13 @@ jobs:
 
           window_id=""
           for attempt in $(seq 1 90); do
-            # GLFW can create an X11 window with an empty title in a headless
-            # runner. Select the largest visible top-level window instead of
-            # depending on the localized/empty Minecraft title.
-            for candidate in $(xdotool search --onlyvisible --name '.*' 2>/dev/null || true); do
-              geometry="$(xwininfo -id "$candidate" 2>/dev/null || true)"
-              width="$(printf '%s\n' "$geometry" | awk '/Width:/{print $2; exit}')"
-              height="$(printf '%s\n' "$geometry" | awk '/Height:/{print $2; exit}')"
+            # GLFW's X11 window can be created unmapped and with an empty
+            # title. Search all windows, inspect geometry through xdotool,
+            # then map the largest Minecraft-sized window explicitly.
+            for candidate in $(xdotool search --name '.*' 2>/dev/null || true); do
+              geometry="$(xdotool getwindowgeometry --shell "$candidate" 2>/dev/null || true)"
+              width="$(printf '%s\n' "$geometry" | awk -F= '/^WIDTH=/{print $2; exit}')"
+              height="$(printf '%s\n' "$geometry" | awk -F= '/^HEIGHT=/{print $2; exit}')"
               if [ -n "$width" ] && [ -n "$height" ] && [ "$width" -ge 800 ] && [ "$height" -ge 600 ]; then
                 window_id="$candidate"
                 break
@@ -172,19 +172,23 @@ jobs:
           done
 
           if [ -z "$window_id" ]; then
-            echo "X11 window tree:"
-            xwininfo -root -tree 2>/dev/null || true
+            echo "X11 windows:"
+            xdotool search --name '.*' 2>/dev/null | while read -r candidate; do
+              xdotool getwindowgeometry --shell "$candidate" 2>/dev/null || true
+              xdotool getwindowname "$candidate" 2>/dev/null || true
+            done
             ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || true
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
-            echo "Could not find a visible Minecraft-sized X11 window."
+            echo "Could not find a Minecraft-sized X11 window."
             exit 1
           fi
 
           xdotool windowmap "$window_id"
           xdotool windowraise "$window_id"
           xdotool windowfocus "$window_id"
+          sleep 2
           xdotool key --clearmodifiers F5
           sleep 3
 
