@@ -3,7 +3,8 @@
   "package": "dev.gursky.bike.client.mixin",
   "client": [
     "PlayerModelMixin",
-    "MouseHandlerMixin"
+    "MouseHandlerMixin",
+    "KeyboardHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
