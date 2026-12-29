@@ -23,6 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GameRendererMixin {
     @Unique
     private boolean gurskyBike$smokeScreenshotCaptured;
+    @Unique
+    private boolean gurskyBike$smokeSawFirstPerson;
 
     @Inject(method = "render", at = @At("TAIL"))
     private void gurskyBike$captureRenderedBikeScene(CallbackInfo callback) {
@@ -31,9 +33,16 @@ public abstract class GameRendererMixin {
         }
 
         Minecraft client = Minecraft.getInstance();
+        if (client.options.getCameraType() == CameraType.FIRST_PERSON) {
+            gurskyBike$smokeSawFirstPerson = true;
+            return;
+        }
+        // Capture only after the smoke test has exercised the first-person
+        // lock and MouseHandlerMixin has restored the rear third-person view.
         if (client.player == null
                 || !(client.player.getVehicle() instanceof BikeEntity)
-                || client.options.getCameraType() == CameraType.FIRST_PERSON
+                || client.options.getCameraType() != CameraType.THIRD_PERSON_BACK
+                || !gurskyBike$smokeSawFirstPerson
                 || !BikeEntityRenderer.smokeVisualReady()) {
             return;
         }
