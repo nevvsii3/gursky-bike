@@ -2,6 +2,7 @@ package dev.gursky.bike.verification;
 
 import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.client.model.BikeMeshBuilder;
+import dev.gursky.bike.client.model.BikeRiderIK;
 import dev.gursky.bike.client.model.BikeModelGeometry;
 import dev.gursky.bike.entity.BikePassengerPose;
 import dev.gursky.bike.entity.BikeStateSync;
@@ -34,6 +35,7 @@ public final class BikeLogicChecks {
         verifyControlInput();
         verifyCollisionResponse();
         verifyAnimation();
+        verifyRiderInverseKinematics();
         verifyPassengerAnchor();
         verifyBikeStateSync();
         verifyWorkshopModels();
@@ -389,6 +391,53 @@ public final class BikeLogicChecks {
                         && BikeStateSync.partCondition(clamped, BikePart.FRAME) == 0.0F
                         && BikeStateSync.partCondition(clamped, BikePart.FORK) == 100.0F,
                 "Synchronized conditions must clamp out-of-range and non-finite values safely");
+    }
+
+    private static void verifyRiderInverseKinematics() {
+        Vec3 shoulder = new Vec3(-5.0D, 2.0D, 0.0D);
+        Vec3 grip = new Vec3(-4.6D, 8.0D, 9.5D);
+        BikeRiderIK.Solution arm = BikeRiderIK.solve(
+                shoulder, grip, 6.5D, 6.5D, new Vec3(-1.0D, 0.0D, 0.15D));
+        require(Math.abs(arm.joint().distance(shoulder) - 6.5D) < 1.0E-4D,
+                "Rider upper arm IK must preserve its segment length");
+        require(Math.abs(arm.reachableTarget().distance(arm.joint()) - 6.5D) < 1.0E-4D,
+                "Rider forearm IK must preserve its segment length");
+        require(arm.reachableTarget().distance(grip) < 1.0E-4D,
+                "Handlebar grip target must remain reachable without stretching");
+        verifyIkAngles(arm.upperDirection(), "upper arm");
+        verifyIkAngles(arm.lowerDirection(), "forearm");
+
+        Vec3 hip = new Vec3(1.9D, 12.0D, 0.0D);
+        Vec3 pedal = new Vec3(1.7D, 6.5D, 0.9D);
+        BikeRiderIK.Solution leg = BikeRiderIK.solve(
+                hip, pedal, 6.5D, 6.5D, new Vec3(0.35D, 0.0D, 1.0D));
+        require(leg.reachableTarget().distance(pedal) < 1.0E-4D,
+                "Pedal target must remain reachable through a bent knee");
+        verifyIkAngles(leg.upperDirection(), "thigh");
+        verifyIkAngles(leg.lowerDirection(), "shin");
+
+        BikeRiderIK.Solution extended = BikeRiderIK.solve(
+                Vec3.ZERO, new Vec3(0.0D, 0.0D, 30.0D),
+                6.5D, 6.5D, new Vec3(1.0D, 0.0D, 0.0D));
+        require(Math.abs(extended.reachableTarget().length() - 12.9999D) < 1.0E-3D,
+                "Unreachable rider targets must clamp to the maximum limb reach");
+        BikeRiderIK.Solution collapsed = BikeRiderIK.solve(
+                Vec3.ZERO, Vec3.ZERO, 6.5D, 6.5D, Vec3.ZERO);
+        verifyIkAngles(collapsed.upperDirection(), "collapsed IK upper segment");
+        verifyIkAngles(collapsed.lowerDirection(), "collapsed IK lower segment");
+    }
+
+    private static void verifyIkAngles(Vec3 direction, String name) {
+        BikeRiderIK.Angles angles = BikeRiderIK.angles(direction);
+        require(Float.isFinite(angles.pitch()) && Float.isFinite(angles.yaw()),
+                name + " IK angles must stay finite");
+        double horizontal = Math.sqrt(direction.x() * direction.x() + direction.z() * direction.z());
+        Vec3 reconstructed = new Vec3(
+                Math.sin(angles.yaw()) * Math.sin(angles.pitch()),
+                Math.cos(angles.pitch()),
+                Math.cos(angles.yaw()) * Math.sin(angles.pitch()));
+        require(reconstructed.distance(direction.normalize()) < 1.0E-4D,
+                name + " IK angles must reconstruct the solved segment direction");
     }
 
     private static void verifyPassengerAnchor() {
