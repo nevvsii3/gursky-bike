@@ -6,8 +6,6 @@ import dev.gursky.bike.entity.BikeEntityTypes;
 import dev.gursky.bike.client.GurskyBikeClient;
 import dev.gursky.bike.client.model.BikeAnimationState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.player.Player;
@@ -36,13 +34,10 @@ public abstract class PlayerModelMixin {
     @Shadow @Final public ModelPart body;
 
     @Inject(method = "setupAnim", at = @At("TAIL"))
-    private void gurskyBike$applyRidingPose(HumanoidRenderState renderState, CallbackInfo callback) {
+    private void gurskyBike$applyRidingPose(AvatarRenderState state, CallbackInfo callback) {
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$setupAnimSmokeLogged) {
             gurskyBike$setupAnimSmokeLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM");
-        }
-        if (!(renderState instanceof AvatarRenderState state)) {
-            return;
         }
         Minecraft client = Minecraft.getInstance();
         if (client.level == null
