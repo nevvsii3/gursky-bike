@@ -297,6 +297,7 @@ jobs:
           name: gursky-bike-in-game-smoke
           path: |
             /tmp/gursky-bike-smoke.png
+            run/options.txt
             smoke-server.log
             client-smoke.log
           if-no-files-found: warn
