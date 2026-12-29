@@ -191,7 +191,12 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                 remoteSteering = clamp((float) (-yawDelta / turnRate * 0.55D), -0.55F, 0.55F);
             }
             float speedFactor = clamp((float) (Math.abs(signedSpeed) / 0.42D), 0.0F, 1.0F);
-            float remoteLean = 0.0F;
+            // Remote viewers do not have the rider's key state. Reconstruct
+            // the same lean from the synchronized steering response instead
+            // of leaving every remotely viewed bicycle perfectly upright.
+            float remoteLean = entity.onGround()
+                    ? -remoteSteering * (0.32F / 0.55F) * speedFactor
+                    : 0.0F;
             float interpolatedPitch = entity.xRotO
                     + (entity.getXRot() - entity.xRotO) * renderAlpha;
             float remotePitch = (float) Math.toRadians(interpolatedPitch);
