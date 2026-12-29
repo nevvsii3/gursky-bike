@@ -44,6 +44,10 @@ tasks.register("generateBikeFrameTextures") {
     outputs.files(
             new File(bikeFrameTextureDir, "frame_bmx_black.png"),
             new File(bikeFrameTextureDir, "frame_dirt_jump_blue.png"),
+            new File(bikeFrameTextureDir, "tire_black.png"),
+            new File(bikeFrameTextureDir, "saddle_black.png"),
+            new File(bikeFrameTextureDir, "grip_black.png"),
+            new File(bikeFrameTextureDir, "brushed_metal.png"),
             new File("src/main/resources/assets/gursky_bike/textures/item/bike_icon.png"),
             new File("src/main/resources/assets/gursky_bike/textures/item/dirt_jump_icon.png")
     )
@@ -101,6 +105,67 @@ tasks.register("generateBikeFrameTextures") {
         renderFrameTexture("frame_dirt_jump_blue.png",
                 new java.awt.Color(3, 30, 82), new java.awt.Color(7, 91, 220),
                 new java.awt.Color(80, 190, 255), true)
+
+        // Separate physically readable finishes for the parts that are not
+        // painted frame tubes: knurled rubber, treaded tyre sidewalls, saddle
+        // micro-perforation and brushed alloy. All maps are fully opaque.
+        def renderMaterial = { String filename, java.awt.Color base, java.awt.Color highlight, String pattern ->
+            int size = 128
+            def image = new java.awt.image.BufferedImage(size, size,
+                    java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def g = image.createGraphics()
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+            g.setPaint(new java.awt.GradientPaint(0, 0, base, size, size, highlight))
+            g.fillRect(0, 0, size, size)
+            def random = new java.util.Random(filename.hashCode())
+            if (pattern == "tire") {
+                g.setStroke(new java.awt.BasicStroke(2.0F, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND))
+                for (int y = -128; y < 256; y += 12) {
+                    for (int x = -128; x < 256; x += 16) {
+                        int offset = ((y / 12) % 2 == 0) ? 0 : 8
+                        g.setColor(new java.awt.Color(42, 48, 57, 170))
+                        g.drawLine(x + offset, y, x + offset + 8, y + 8)
+                        g.setColor(new java.awt.Color(0, 0, 0, 180))
+                        g.drawLine(x + offset + 8, y + 8, x + offset + 16, y)
+                    }
+                }
+            } else if (pattern == "saddle") {
+                for (int i = 0; i < 900; i++) {
+                    int x = random.nextInt(size), y = random.nextInt(size)
+                    g.setColor(new java.awt.Color(120, 128, 138, 18 + random.nextInt(28)))
+                    g.fillOval(x, y, 1 + random.nextInt(2), 1 + random.nextInt(2))
+                }
+                g.setStroke(new java.awt.BasicStroke(2.0F))
+                g.setColor(new java.awt.Color(155, 164, 176, 120))
+                g.drawRoundRect(9, 9, 110, 110, 24, 24)
+            } else if (pattern == "grip") {
+                g.setStroke(new java.awt.BasicStroke(3.0F))
+                for (int x = -128; x < 256; x += 8) {
+                    g.setColor(new java.awt.Color(85, 94, 105, 95))
+                    g.drawLine(x, 0, x + 128, 128)
+                }
+            } else {
+                for (int y = 0; y < size; y++) {
+                    int alpha = 18 + random.nextInt(24)
+                    g.setColor(new java.awt.Color(255, 255, 255, alpha))
+                    g.drawLine(0, y, size, y)
+                }
+                g.setStroke(new java.awt.BasicStroke(1.0F))
+                g.setColor(new java.awt.Color(18, 22, 28, 120))
+                for (int x = 8; x < size; x += 24) g.drawLine(x, 0, x, size)
+            }
+            g.dispose()
+            javax.imageio.ImageIO.write(image, "png", new File(bikeFrameTextureDir, filename))
+        }
+        renderMaterial("tire_black.png", new java.awt.Color(5, 7, 10),
+                new java.awt.Color(25, 30, 37), "tire")
+        renderMaterial("saddle_black.png", new java.awt.Color(8, 10, 14),
+                new java.awt.Color(38, 43, 51), "saddle")
+        renderMaterial("grip_black.png", new java.awt.Color(9, 11, 14),
+                new java.awt.Color(35, 40, 47), "grip")
+        renderMaterial("brushed_metal.png", new java.awt.Color(72, 82, 94),
+                new java.awt.Color(190, 201, 214), "metal")
 
         // Dedicated transparent inventory sprites. The old 48px assets were
         // only six-colour silhouettes and, worse, showed BMX blue / DJ orange.
@@ -351,7 +416,11 @@ tasks.register("verifyBikeAssets") {
         [bmxIcon, dirtJumpIcon,
          new File(assetsRoot, "textures/entity/bike_white.png"),
          new File(assetsRoot, "textures/entity/frame_bmx_black.png"),
-         new File(assetsRoot, "textures/entity/frame_dirt_jump_blue.png")].each { texture ->
+         new File(assetsRoot, "textures/entity/frame_dirt_jump_blue.png"),
+         new File(assetsRoot, "textures/entity/tire_black.png"),
+         new File(assetsRoot, "textures/entity/saddle_black.png"),
+         new File(assetsRoot, "textures/entity/grip_black.png"),
+         new File(assetsRoot, "textures/entity/brushed_metal.png")].each { texture ->
             if (!texture.isFile()) {
                 throw new GradleException("Missing required GURSKY_BIKE texture: ${texture}")
             }
