@@ -536,16 +536,23 @@ public final class BikeEntity extends Entity {
         BikeHandlingProfile base = getType() == BikeEntityTypes.DIRT_JUMP
                 ? BikeHandlingProfile.DIRT_JUMP
                 : BikeHandlingProfile.BMX;
+        double drivetrainTier = getPartTier(BikePart.DRIVETRAIN).performance();
+        double wheelTier = getPartTier(BikePart.WHEELS).performance();
+        double brakeTier = getPartTier(BikePart.BRAKES).performance();
+        double forkTier = getPartTier(BikePart.FORK).performance();
+        double frameTier = getPartTier(BikePart.FRAME).performance();
+        // Read grades through the synchronized accessors so client-side
+        // remote-bike steering reconstruction uses the installed build too.
         double drivetrain = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.DRIVETRAIN))
-                * bikeBuild.accelerationFactor();
+                * drivetrainTier;
         double wheels = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.WHEELS));
         double brakes = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.BRAKES))
-                * bikeBuild.brakingFactor();
+                * brakeTier;
         double fork = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.FORK));
         double frame = BikePartConditionModel.handlingFactor(getPartCondition(BikePart.FRAME));
-        double buildSpeed = bikeBuild.speedFactor();
-        double buildSteering = bikeBuild.steeringFactor();
-        double buildAirControl = bikeBuild.airControlFactor();
+        double buildSpeed = wheelTier * drivetrainTier;
+        double buildSteering = wheelTier * frameTier;
+        double buildAirControl = forkTier * frameTier;
         return new BikeHandlingProfile(
                 base.gravity(), base.airDrag(), base.groundDrag(),
                 Math.min(base.maximumSpeed(),
