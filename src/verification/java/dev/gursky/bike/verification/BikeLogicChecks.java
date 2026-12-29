@@ -263,6 +263,12 @@ public final class BikeLogicChecks {
                 -0.20D, 1.0F, false, false, true, true, 0.34F);
         require(forward.steeringAngle() > 0.0F, "Forward left steering has the wrong sign");
         require(reverse.steeringAngle() < 0.0F, "Reverse left steering is not mirrored");
+        require(BikeAnimationState.cameraYaw(0.0F, forward.steeringAngle()) < 0.0F,
+                "Camera heading must follow the front wheel into a forward left turn");
+        require(BikeAnimationState.cameraYaw(0.0F, reverse.steeringAngle()) > 0.0F,
+                "Camera heading must mirror the handlebar direction while reversing");
+        require(Math.abs(BikeAnimationState.cameraYaw(90.0F, 0.0F) - 90.0F) <= EPSILON,
+                "A centered handlebar must keep the camera aligned with the chassis");
         require(forward.leanAngle() < 0.0F,
                 "A forward left turn must lean the bicycle into the turn");
         require(reverse.leanAngle() > 0.0F,
