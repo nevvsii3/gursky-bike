@@ -42,7 +42,6 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static KeyMapping spin360;
     private static KeyMapping hudPosition;
 
-    private static int sendCooldown;
     private static boolean wasRidingBike;
     private static BikeAnimationState previousAnimationState = BikeAnimationState.REST;
     private static BikeAnimationState animationState = BikeAnimationState.REST;
@@ -145,7 +144,6 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static void tickControls(Minecraft client) {
         if (client.player == null || client.level == null || client.getConnection() == null) {
             wasRidingBike = false;
-            sendCooldown = 0;
             BikeHud.reset();
             resetAnimationState();
             return;
@@ -163,7 +161,6 @@ public final class GurskyBikeClient implements ClientModInitializer {
                 ClientPlayNetworking.send(new BikeControlPayload(0.0F, 0.0F, false, false, false));
             }
             wasRidingBike = false;
-            sendCooldown = 0;
             BikeHud.reset();
             resetAnimationState();
             return;
@@ -200,11 +197,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         while (spin360.consumeClick()) {
             ClientPlayNetworking.send(new BikeSpinPayload(360, spinDirection));
         }
-        if (sendCooldown-- > 0) {
-            return;
-        }
-        sendCooldown = 1;
-
+        // Send the held control state every client tick (20 Hz). The previous
+        // 2-tick throttle fed the server only 10 Hz input, so acceleration and
+        // steering were applied in visible steps instead of continuously.
         float throttleAxis = (throttle.isDown() ? 1.0F : 0.0F)
                 - (reverse.isDown() ? 1.0F : 0.0F);
         float steeringAxis = (steerLeft.isDown() ? 1.0F : 0.0F)
