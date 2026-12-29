@@ -67,9 +67,9 @@ public record BikeModelGeometry(
                         new Tube("top_tube", seatCluster, headTop, 0.035F),
                         new Tube("down_tube", bottomBracket, headBottom, 0.040F),
                         new Tube("seat_tube", bottomBracket, seatCluster, 0.034F),
-                        new Tube("chainstay_left", rearAxle.offset(-0.075F, 0.0F, 0.0F),
+                        new Tube("chainstay_left", rearAxle.offset(-0.085F, 0.0F, 0.0F),
                                 bottomBracket.offset(-0.075F, 0.0F, 0.0F), 0.018F),
-                        new Tube("chainstay_right", rearAxle.offset(0.075F, 0.0F, 0.0F),
+                        new Tube("chainstay_right", rearAxle.offset(0.085F, 0.0F, 0.0F),
                                 bottomBracket.offset(0.075F, 0.0F, 0.0F), 0.018F),
                         new Tube("seatstay_left", rearAxle.offset(-0.075F, 0.0F, 0.0F),
                                 seatCluster.offset(-0.075F, 0.0F, 0.0F), 0.016F),
@@ -86,14 +86,14 @@ public record BikeModelGeometry(
                         new Tube("head_tube", headBottom, headTop, 0.052F)
                 ),
                 List.of(
-                        new Tube("fork_left", headBottom.offset(-0.075F, 0.0F, 0.0F),
-                                frontAxle.offset(-0.075F, 0.0F, 0.0F), 0.022F),
-                        new Tube("fork_right", headBottom.offset(0.075F, 0.0F, 0.0F),
-                                frontAxle.offset(0.075F, 0.0F, 0.0F), 0.022F),
+                        new Tube("fork_left", headBottom.offset(-0.09F, 0.0F, 0.0F),
+                                frontAxle.offset(-0.09F, 0.0F, 0.0F), 0.022F),
+                        new Tube("fork_right", headBottom.offset(0.09F, 0.0F, 0.0F),
+                                frontAxle.offset(0.09F, 0.0F, 0.0F), 0.022F),
                         new Tube("front_dropout_left", frontAxle.offset(-0.075F, 0.0F, 0.0F),
-                                frontAxle.offset(-0.0425F, 0.0F, 0.0F), 0.025F),
+                                frontAxle.offset(-0.05F, 0.0F, 0.0F), 0.025F),
                         new Tube("front_dropout_right", frontAxle.offset(0.075F, 0.0F, 0.0F),
-                                frontAxle.offset(0.0425F, 0.0F, 0.0F), 0.025F)
+                                frontAxle.offset(0.05F, 0.0F, 0.0F), 0.025F)
                 ),
                 List.of(
                         new Tube("handlebar", handlebar.offset(-0.34F, 0.0F, 0.0F),
@@ -143,9 +143,9 @@ public record BikeModelGeometry(
                         new Tube("top_tube", seatCluster, headTop, 0.039F),
                         new Tube("down_tube", bottomBracket, headBottom, 0.046F),
                         new Tube("seat_tube", bottomBracket, seatCluster, 0.038F),
-                        new Tube("chainstay_left", rearAxle.offset(-0.078F, 0.0F, 0.0F),
+                        new Tube("chainstay_left", rearAxle.offset(-0.085F, 0.0F, 0.0F),
                                 bottomBracket.offset(-0.078F, 0.0F, 0.0F), 0.020F),
-                        new Tube("chainstay_right", rearAxle.offset(0.078F, 0.0F, 0.0F),
+                        new Tube("chainstay_right", rearAxle.offset(0.085F, 0.0F, 0.0F),
                                 bottomBracket.offset(0.078F, 0.0F, 0.0F), 0.020F),
                         new Tube("seatstay_left", rearAxle.offset(-0.078F, 0.0F, 0.0F),
                                 seatCluster.offset(-0.078F, 0.0F, 0.0F), 0.018F),
@@ -162,14 +162,14 @@ public record BikeModelGeometry(
                         new Tube("head_tube", headBottom, headTop, 0.057F)
                 ),
                 List.of(
-                        new Tube("fork_left", headBottom.offset(-0.078F, 0.0F, 0.0F),
-                                frontAxle.offset(-0.078F, 0.0F, 0.0F), 0.024F),
-                        new Tube("fork_right", headBottom.offset(0.078F, 0.0F, 0.0F),
-                                frontAxle.offset(0.078F, 0.0F, 0.0F), 0.024F),
+                        new Tube("fork_left", headBottom.offset(-0.09F, 0.0F, 0.0F),
+                                frontAxle.offset(-0.09F, 0.0F, 0.0F), 0.024F),
+                        new Tube("fork_right", headBottom.offset(0.09F, 0.0F, 0.0F),
+                                frontAxle.offset(0.09F, 0.0F, 0.0F), 0.024F),
                         new Tube("front_dropout_left", frontAxle.offset(-0.078F, 0.0F, 0.0F),
-                                frontAxle.offset(-0.045F, 0.0F, 0.0F), 0.027F),
+                                frontAxle.offset(-0.0525F, 0.0F, 0.0F), 0.027F),
                         new Tube("front_dropout_right", frontAxle.offset(0.078F, 0.0F, 0.0F),
-                                frontAxle.offset(0.045F, 0.0F, 0.0F), 0.027F)
+                                frontAxle.offset(0.0525F, 0.0F, 0.0F), 0.027F)
                 ),
                 List.of(
                         new Tube("handlebar", handlebar.offset(-0.38F, 0.0F, 0.0F),
