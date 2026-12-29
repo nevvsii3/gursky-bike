@@ -37,6 +37,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeModelGeometry DIRT_JUMP = BikeModelGeometry.dirtJump();
 
     private static final BikeMeshBuilder.Mesh BMX_FRAME = BikeMeshBuilder.buildFrame(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_FRAME_DETAILS = BikeMeshBuilder.buildFrameDetails(BMX);
     private static final BikeMeshBuilder.Mesh BMX_SADDLE = BikeMeshBuilder.buildSaddle(BMX);
     private static final BikeMeshBuilder.Mesh BMX_FRONT_END = BikeMeshBuilder.buildFrontEnd(BMX);
     private static final BikeMeshBuilder.Mesh BMX_GRIPS = BikeMeshBuilder.buildGrips(BMX);
@@ -54,6 +55,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh BMX_REAR_CALIPER = BikeMeshBuilder.buildBrakeCaliper(BMX.rearWheel());
 
     private static final BikeMeshBuilder.Mesh DJ_FRAME = BikeMeshBuilder.buildFrame(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_FRAME_DETAILS = BikeMeshBuilder.buildFrameDetails(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_SADDLE = BikeMeshBuilder.buildSaddle(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_FRONT_END = BikeMeshBuilder.buildFrontEnd(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_GRIPS = BikeMeshBuilder.buildGrips(DIRT_JUMP);
@@ -92,7 +94,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             {DJ_REAR_WHEEL, DJ_REAR_SPOKES, DJ_REAR_RIM, DJ_REAR_ROTOR};
 
     private static final int BMX_FRAME_COLOR = 0xFF20252D;
+    private static final int BMX_ACCENT_COLOR = 0xFF778493;
     private static final int DIRT_JUMP_FRAME_COLOR = 0xFF1684E8;
+    private static final int DIRT_JUMP_ACCENT_COLOR = 0xFF72C2FF;
     private static final int METAL_COLOR = 0xFFD8E0E8;
     private static final int ROTOR_COLOR = 0xFF69727B;
     private static final int CALIPER_COLOR = 0xFF30343A;
@@ -243,6 +247,12 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // Static chassis, chain, and rear caliper share one geometry submission.
         submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
                 new int[]{weatherColor(frameColor, state.frameWear), 0xFF858D96, CALIPER_COLOR, 0xFF171B20},
+                poseStack, collector, state.lightCoords);
+        // Headset cups, seat clamp and subtle painted tube pinstripes use
+        // their own finish so the frame reads as a complete assembled bike.
+        submitMesh(state.dirtJump ? DJ_FRAME_DETAILS : BMX_FRAME_DETAILS,
+                weatherColor(state.dirtJump ? DIRT_JUMP_ACCENT_COLOR : BMX_ACCENT_COLOR,
+                        state.frameWear * 0.35F),
                 poseStack, collector, state.lightCoords);
 
         // The fork and cockpit pivot together around the steering axis.
