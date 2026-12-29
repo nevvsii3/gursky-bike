@@ -575,7 +575,6 @@ public final class BikeEntity extends Entity {
         BikePart repairPart = BikeItems.repairPartFor(player.getItemInHand(hand).getItem());
         if (repairPart != null) {
             if (getPartCondition(repairPart) >= repairPart.maximumCondition()) {
-                if (!level().isClientSide()) { /* recognized item; feedback is handled by the item effect */ }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
