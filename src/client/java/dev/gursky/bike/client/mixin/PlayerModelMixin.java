@@ -49,11 +49,12 @@ public abstract class PlayerModelMixin {
         float lean = animation.leanAngle();
         float pedalPhase = animation.crankRotation();
         float pedalSwing = (float) Math.sin(pedalPhase) * 0.24F;
-        float armPitch = bike.getType() == BikeEntityTypes.DIRT_JUMP ? -1.25F : -1.30F;
+        float armPitch = bike.getType() == BikeEntityTypes.DIRT_JUMP ? -0.98F : -0.90F;
+        float torsoPitch = bike.getType() == BikeEntityTypes.DIRT_JUMP ? 0.34F : 0.28F;
 
         // Both hands reach the grips. The wrists subtly follow the handlebar
         // angle while the torso leans with the bicycle instead of staying rigid.
-        model.body.xRot = 0.12F + animation.pitchAngle() * 0.28F;
+        model.body.xRot = torsoPitch + animation.pitchAngle() * 0.28F;
         model.body.zRot = -lean * 0.32F;
         model.rightArm.xRot = armPitch;
         model.leftArm.xRot = armPitch;
@@ -64,8 +65,8 @@ public abstract class PlayerModelMixin {
 
         // The vanilla player model has no knee joint, so use a compact
         // alternating pedal stroke rather than leaving the legs dangling.
-        model.rightLeg.xRot = -1.08F + pedalSwing;
-        model.leftLeg.xRot = -1.08F - pedalSwing;
+        model.rightLeg.xRot = -0.76F + pedalSwing;
+        model.leftLeg.xRot = -0.76F - pedalSwing;
         model.rightLeg.yRot = -0.10F;
         model.leftLeg.yRot = 0.10F;
         model.rightLeg.zRot = 0.015F;
