@@ -64,6 +64,14 @@ public final class BikeLogicChecks {
                 name + " must have 36 spokes per wheel");
         require(hasTube(geometry, "head_tube"), name + " has no steering pivot tube");
         require(hasTube(geometry, "crank_spindle"), name + " has no crank pivot tube");
+        if (geometry.wheelRadius() > 0.30F) {
+            require(geometry.fork().stream().anyMatch(tube -> tube.partId().equals("fork_stanchion_left"))
+                            && geometry.fork().stream().anyMatch(tube -> tube.partId().equals("fork_arch")),
+                    name + " must have a modeled suspension fork with stanchions and arch");
+        } else {
+            require(geometry.cockpit().stream().anyMatch(tube -> tube.partId().equals("bar_crossbar_pad")),
+                    name + " BMX cockpit must include its padded crossbar");
+        }
         verifyWheelClearance(geometry, name);
         BikeModelGeometry.Tube saddle = geometry.seat().stream()
                 .filter(tube -> tube.partId().equals("saddle")).findFirst()
