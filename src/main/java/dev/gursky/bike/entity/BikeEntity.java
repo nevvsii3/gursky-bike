@@ -526,8 +526,8 @@ public final class BikeEntity extends Entity {
             BikePartTier currentTier = getPartTier(part);
             if (upgrade.tier().id() <= currentTier.id()) {
                 if (!level().isClientSide()) {
-                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                            "message.gursky_bike.upgrade_not_needed"), true);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.gursky_bike.upgrade_not_needed"));
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -540,8 +540,8 @@ public final class BikeEntity extends Entity {
             if (!player.getAbilities().instabuild) {
                 player.getItemInHand(hand).shrink(1);
             }
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.gursky_bike.upgrade_installed"), true);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.gursky_bike.upgrade_installed"));
             return InteractionResult.SUCCESS;
         }
 
@@ -549,16 +549,16 @@ public final class BikeEntity extends Entity {
         if (replacementPart != null) {
             if (getPartCondition(replacementPart) >= replacementPart.maximumCondition()) {
                 if (!level().isClientSide()) {
-                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                            "message.gursky_bike.part_not_damaged"), true);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.gursky_bike.part_not_damaged"));
                 }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
             if (!replacePart(replacementPart)) return InteractionResult.SUCCESS;
             if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.gursky_bike.part_replaced"), true);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.gursky_bike.part_replaced"));
             return InteractionResult.SUCCESS;
         }
 
@@ -566,16 +566,16 @@ public final class BikeEntity extends Entity {
         if (repairPart != null) {
             if (getPartCondition(repairPart) >= repairPart.maximumCondition()) {
                 if (!level().isClientSide()) {
-                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                            "message.gursky_bike.part_not_damaged"), true);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.gursky_bike.part_not_damaged"));
                 }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
             if (!repairPart(repairPart, 40.0F)) return InteractionResult.SUCCESS;
             if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.gursky_bike.part_repaired"), true);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.gursky_bike.part_repaired"));
             return InteractionResult.SUCCESS;
         }
 
@@ -586,16 +586,16 @@ public final class BikeEntity extends Entity {
             }
             if (!needsRepair) {
                 if (!level().isClientSide()) {
-                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                            "message.gursky_bike.bike_not_damaged"), true);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.gursky_bike.bike_not_damaged"));
                 }
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
             if (!repair()) return InteractionResult.SUCCESS;
             if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.gursky_bike.bike_repaired"), true);
+            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.gursky_bike.bike_repaired"));
             return InteractionResult.SUCCESS;
         }
 
