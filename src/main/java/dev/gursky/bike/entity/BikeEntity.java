@@ -47,6 +47,7 @@ public final class BikeEntity extends Entity {
     private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
     private long lastControlInputGameTime = Long.MIN_VALUE;
     private long lastBunnyHopGameTime = Long.MIN_VALUE;
+    private long lastGroundedGameTime = Long.MIN_VALUE;
     private boolean bunnyHopPending;
     private int manualHoldTicks;
     private int wheelieHoldTicks;
@@ -399,10 +400,16 @@ public final class BikeEntity extends Entity {
 
     /** Applies a one-shot, server-validated bunny hop request. */
     public boolean tryBunnyHop() {
-        if (level().isClientSide() || isPassenger() || getPassengers().size() != 1 || !onGround()) {
+        if (level().isClientSide() || isPassenger() || getPassengers().size() != 1) {
             return false;
         }
         long now = level().getGameTime();
+        // A short coyote window prevents a one-tick ground-contact mismatch
+        // between the rider's key press and the server's entity collision tick.
+        if (!onGround() && (lastGroundedGameTime == Long.MIN_VALUE
+                || now - lastGroundedGameTime > 3L)) {
+            return false;
+        }
         if (lastBunnyHopGameTime != Long.MIN_VALUE
                 && now - lastBunnyHopGameTime < BUNNY_HOP_COOLDOWN_TICKS) {
             return false;
@@ -737,6 +744,9 @@ public final class BikeEntity extends Entity {
         // and synchronized workshop state, but never run a second simulation.
         if (level().isClientSide()) {
             return;
+        }
+        if (onGround()) {
+            lastGroundedGameTime = level().getGameTime();
         }
         if (isNoGravity() || isPassenger()) {
             syncBikeState();
