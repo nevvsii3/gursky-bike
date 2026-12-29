@@ -174,7 +174,12 @@ public abstract class PlayerModelMixin {
         model.body.zRot = -animation.leanAngle() * 0.32F;
         gurskyBike$anchorBodyAtSaddle(model.body);
 
-        final float segmentScale = 0.5F;
+        // The IK solver uses two real six-pixel segments. Scaling vanilla upper
+        // arms/legs to 0.5 made their actual reach only 9px (3px + 6px), while
+        // the solver assumed 12px; with the corrected saddle anchor the hands
+        // then stopped short of the grips. Keep both upper and lower segments
+        // at their authored six-pixel length so the visible limbs match IK.
+        final float segmentScale = 1.0F;
         model.rightArm.yScale = segmentScale;
         model.leftArm.yScale = segmentScale;
         model.rightLeg.yScale = segmentScale;
