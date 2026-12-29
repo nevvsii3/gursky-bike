@@ -44,7 +44,7 @@ jobs:
 
           timeout 150s xvfb-run -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
             env LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 VK_ICD_FILENAMES="$vulkan_icd" \
-            JAVA_TOOL_OPTIONS="-Dmixin.debug.verbose=true" gradle runClient --no-daemon > client-smoke.log 2>&1
+            ALSOFT_DRIVERS=null JAVA_TOOL_OPTIONS="-Dmixin.debug.verbose=true" gradle runClient --no-daemon > client-smoke.log 2>&1
           launch_status=$?
           set -e
 
@@ -69,6 +69,8 @@ jobs:
             echo "The player riding-pose mixin was not applied."
             exit 1
           fi
+
+          grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin" client-smoke.log
 
           if [ "$launch_status" -ne 0 ] && [ "$launch_status" -ne 124 ]; then
             echo "Minecraft client exited unexpectedly with status $launch_status."
