@@ -120,6 +120,7 @@ public abstract class PlayerModelMixin {
                 || !(client.level.getEntity(state.id) instanceof Player rider)
                 || !(rider.getVehicle() instanceof BikeEntity bike)) {
             gurskyBike$resetVanillaLimbScale(model);
+            model.body.setPos(0.0F, 0.0F, 0.0F);
             gurskyBike$hideArticulatedParts();
             return;
         }
@@ -145,6 +146,7 @@ public abstract class PlayerModelMixin {
         model.body.xRot = (bike.getType() == BikeEntityTypes.DIRT_JUMP ? 0.34F : 0.28F)
                 + animation.pitchAngle() * 0.28F;
         model.body.zRot = -animation.leanAngle() * 0.32F;
+        gurskyBike$anchorBodyAtSaddle(model.body);
 
         final float segmentScale = 6.75F / 12.0F;
         model.rightArm.yScale = segmentScale;
@@ -196,6 +198,22 @@ public abstract class PlayerModelMixin {
                         rightArmReachError, leftArmReachError, rightLegReachError, leftLegReachError);
             }
         }
+    }
+
+    @Unique
+    private static void gurskyBike$anchorBodyAtSaddle(ModelPart body) {
+        // Pivot the torso around its lower edge (pelvis), not its center.
+        // Without this compensation the torso rotates off the saddle even
+        // though the passenger entity itself is correctly positioned.
+        double pivotY = 6.0D;
+        double cosX = Math.cos(body.xRot);
+        double sinX = Math.sin(body.xRot);
+        double cosZ = Math.cos(body.zRot);
+        double sinZ = Math.sin(body.zRot);
+        double rotatedX = -pivotY * cosX * sinZ;
+        double rotatedY = pivotY * cosX * cosZ;
+        double rotatedZ = pivotY * sinX;
+        body.setPos((float) -rotatedX, (float) (pivotY - rotatedY), (float) -rotatedZ);
     }
 
     @Unique
