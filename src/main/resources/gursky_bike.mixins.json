@@ -5,7 +5,8 @@
     "PlayerModelMixin",
     "MouseHandlerMixin",
     "KeyboardHandlerMixin",
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "CameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1
