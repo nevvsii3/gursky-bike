@@ -55,6 +55,17 @@ jobs:
           }
           EOF
 
+
+          cat > run/smoke/datapacks/gursky_smoke/data/minecraft/tags/function/load.json <<'EOF'
+          {
+            "values": ["gursky_smoke:load"]
+          }
+          EOF
+
+          cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/load.mcfunction <<'EOF'
+          scoreboard objectives add gursky_smoke_mounted dummy
+          EOF
+
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/tick.mcfunction <<'EOF'
           execute as @a at @s unless entity @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,distance=..8] run summon gursky_bike:bmx ~2 ~ ~ {Tags:["gursky_smoke_bike","gursky_smoke_new"]}
           execute as @a[tag=!gursky_smoke_mounted] at @s unless entity @e[type=gursky_bike:bmx,tag=gursky_smoke_new,distance=..8] run function gursky_smoke:mount
@@ -62,8 +73,8 @@ jobs:
           EOF
 
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/mount.mcfunction <<'EOF'
-          execute as @a[tag=!gursky_smoke_mounted] at @s run ride @s mount @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,limit=1,sort=nearest]
-          tag @a[tag=!gursky_smoke_mounted] add gursky_smoke_mounted
+          execute store success score @s gursky_smoke_mounted at @s run ride @s mount @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,limit=1,sort=nearest]
+          execute if score @s gursky_smoke_mounted matches 1.. run tag @s add gursky_smoke_mounted
           EOF
 
           printf 'eula=true\n' > run/eula.txt
