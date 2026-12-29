@@ -611,22 +611,37 @@ public final class BikeMeshBuilder {
         Vector center = vector(wheel.center());
         float halfWidth = wheel.width() * 0.5F;
         float majorRadius = wheel.radius() * 0.88F;
+        float flangeRadius = wheel.radius() * 0.11F;
         // Hub and spokes use metal, never the rubber tire material.
         addCylinder(output,
                 new BikeModelGeometry.Vec3(center.x() - halfWidth, center.y(), center.z()),
                 new BikeModelGeometry.Vec3(center.x() + halfWidth, center.y(), center.z()),
                 Math.max(wheel.width() * 0.18F, 0.012F), 10);
-        // spoke count is the total for the wheel. Alternate flanges so each
-        // side receives half the spokes, with the opposite side offset by half
-        // a spoke pitch. 36 spokes gives 18 per side, the common BMX/DJ layout.
-        for (int i = 0; i < wheel.spokes(); i++) {
-            float angle = (float) (Math.PI * 2.0 * i / wheel.spokes());
-            float y = (float) Math.cos(angle) * majorRadius;
-            float z = (float) Math.sin(angle) * majorRadius;
-            float side = (i & 1) == 0 ? -halfWidth * 0.78F : halfWidth * 0.78F;
-            BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(center.x() + side, center.y(), center.z());
-            BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(center.x() + side, center.y() + y, center.z() + z);
-            addCylinder(output, hub, rim, 0.0075F, 6);
+
+        // 36 spokes are laced three-cross: 18 per side, with opposite lacing
+        // directions on the two hub flanges. Alternating head-in/head-out
+        // offsets separate crossing spokes in 3D instead of drawing 36 radial
+        // lines in one flat plane. 1.3 mm radius gives a realistic ~2.6 mm spoke.
+        int spokesPerSide = wheel.spokes() / 2;
+        for (int sideIndex = 0; sideIndex < 2; sideIndex++) {
+            float side = sideIndex == 0 ? -1.0F : 1.0F;
+            float crossDirection = sideIndex == 0 ? 1.0F : -1.0F;
+            for (int i = 0; i < spokesPerSide; i++) {
+                float hubAngle = (float) (Math.PI * 2.0 * i / spokesPerSide);
+                float rimAngle = hubAngle
+                        + crossDirection * (float) (Math.PI * 2.0 * 3.0D / spokesPerSide);
+                float hubY = center.y() + (float) Math.cos(hubAngle) * flangeRadius;
+                float hubZ = center.z() + (float) Math.sin(hubAngle) * flangeRadius;
+                float rimY = center.y() + (float) Math.cos(rimAngle) * majorRadius;
+                float rimZ = center.z() + (float) Math.sin(rimAngle) * majorRadius;
+
+                boolean headIn = (i & 1) == 0;
+                float hubX = center.x() + side * halfWidth * (headIn ? 0.42F : 0.60F);
+                float rimX = center.x() + side * halfWidth * (headIn ? 0.78F : 0.70F);
+                BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(hubX, hubY, hubZ);
+                BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(rimX, rimY, rimZ);
+                addCylinder(output, hub, rim, 0.0013F, 6);
+            }
         }
     }
 
