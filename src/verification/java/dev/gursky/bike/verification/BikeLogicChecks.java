@@ -4,6 +4,10 @@ import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.client.model.BikeMeshBuilder;
 import dev.gursky.bike.client.model.BikeModelGeometry;
 import dev.gursky.bike.physics.BikeControlInput;
+import dev.gursky.bike.physics.BikeBuildModel;
+import dev.gursky.bike.physics.BikePart;
+import dev.gursky.bike.physics.BikePartConditionModel;
+import dev.gursky.bike.physics.BikePartTier;
 import dev.gursky.bike.physics.BikeHandlingProfile;
 import dev.gursky.bike.physics.BikePhysics;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +31,7 @@ public final class BikeLogicChecks {
         verifySteering(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
         verifyCollisionResponse();
         verifyAnimation();
+        verifyWorkshopModels();
         System.out.println("GURSKY_BIKE logic verification passed: geometry, meshes, speed limits, braking, reverse, and animation.");
     }
 
@@ -235,6 +240,23 @@ public final class BikeLogicChecks {
         require(interpolated.steeringAngle() > 0.0F
                         && interpolated.steeringAngle() < forward.steeringAngle(),
                 "Steering interpolation is not smooth");
+    }
+
+    private static void verifyWorkshopModels() {
+        float repairedPart = BikePartConditionModel.repair(35.0F, 40.0F);
+        require(Math.abs(repairedPart - 75.0F) < 1.0E-5F,
+                "A component repair kit must restore 40 condition points");
+        require(Math.abs(BikePartConditionModel.repair(95.0F, 40.0F) - 100.0F) < 1.0E-5F,
+                "Component repairs must clamp to pristine condition");
+
+        BikeBuildModel build = new BikeBuildModel();
+        double stockSpeed = build.speedFactor();
+        build.install(BikePart.WHEELS, BikePartTier.PRO);
+        require(build.speedFactor() > stockSpeed,
+                "A PRO wheel upgrade must improve the bicycle speed factor");
+        build.install(BikePart.DRIVETRAIN, BikePartTier.SPORT);
+        require(build.accelerationFactor() > 1.0D,
+                "A SPORT drivetrain upgrade must improve acceleration");
     }
 
     private static float signedAngleDelta(float from, float to) {
