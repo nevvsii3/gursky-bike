@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.sound.BikeSounds;
 import dev.gursky.bike.entity.BikeEntity;
+import dev.gursky.bike.entity.BikeEntityTypes;
 import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.client.render.BikeEntityRenderer;
 import dev.gursky.bike.network.BikeControlPayload;
@@ -43,6 +44,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static KeyMapping hudPosition;
 
     private static boolean wasRidingBike;
+    private static boolean smokeMountQueued;
+    private static boolean smokeMountDone;
     private static BikeAnimationState previousAnimationState = BikeAnimationState.REST;
     private static BikeAnimationState animationState = BikeAnimationState.REST;
 
@@ -80,6 +83,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         );
 
         ClientTickEvents.START_CLIENT_TICK.register(GurskyBikeClient::lockRiderCamera);
+        ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickSmokeMount);
         ClientTickEvents.END_CLIENT_TICK.register(GurskyBikeClient::tickControls);
         GurskyBike.LOGGER.info("GURSKY_BIKE rider key mappings registered.");
     }
@@ -164,6 +168,61 @@ public final class GurskyBikeClient implements ClientModInitializer {
         client.player.setYRot(BikeAnimationState.cameraYaw(
                 bike.getYRot(), getInterpolatedAnimationState(1.0F).steeringAngle()));
         client.player.setXRot(0.0F);
+    }
+
+    /**
+     * Test-only integrated-server harness. The datapack can create the bike,
+     * but vanilla /ride does not exercise the same forced mount handshake used
+     * by BikeEntity.interact. This path calls that exact startRiding overload
+     * only when the smoke-test JVM property is explicitly enabled.
+     */
+    private static void tickSmokeMount(Minecraft client) {
+        if (!Boolean.getBoolean("gursky_bike.smokeTest") || smokeMountDone || smokeMountQueued) {
+            return;
+        }
+        var server = client.getSingleplayerServer();
+        if (server == null) {
+            return;
+        }
+        smokeMountQueued = true;
+        server.execute(() -> {
+            try {
+                for (var serverPlayer : server.getPlayerList().getPlayers()) {
+                    if (serverPlayer.getVehicle() instanceof BikeEntity) {
+                        smokeMountDone = true;
+                        return;
+                    }
+                    if (serverPlayer.getVehicle() != null) {
+                        continue;
+                    }
+                    var level = serverPlayer.level();
+                    BikeEntity bike = level.getEntitiesOfClass(
+                                    BikeEntity.class, serverPlayer.getBoundingBox().inflate(5.0D))
+                            .stream()
+                            .filter(candidate -> candidate.getPassengers().isEmpty())
+                            .findFirst()
+                            .orElse(null);
+                    if (bike == null) {
+                        bike = BikeEntityTypes.BMX.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                        if (bike == null) {
+                            continue;
+                        }
+                        bike.setPos(serverPlayer.getX() + 2.0D, serverPlayer.getY(), serverPlayer.getZ());
+                        bike.setYRot(serverPlayer.getYRot());
+                        if (!level.addFreshEntity(bike)) {
+                            continue;
+                        }
+                    }
+                    if (serverPlayer.startRiding(bike, true, true)) {
+                        smokeMountDone = true;
+                        GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_SERVER_MOUNTED");
+                        return;
+                    }
+                }
+            } finally {
+                smokeMountQueued = false;
+            }
+        });
     }
 
     private static void tickControls(Minecraft client) {
