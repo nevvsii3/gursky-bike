@@ -118,8 +118,8 @@ public record BikeModelGeometry(
                 ),
                 List.of(
                         new Tube("seat_post", seatCluster, seatTip, .023F),
-                        new Tube("saddle", seatTip.offset(-.125F,.025F,-.035F),
-                                seatTip.offset(.125F,.025F,-.035F), .045F)
+                        new Tube("saddle", seatTip.offset(-.075F,.025F,-.13F),
+                                seatTip.offset(.075F,.025F,.06F), .045F)
                 ),
                 new Wheel(front,.255F,.092F,36), new Wheel(rear,.255F,.092F,36)
         );
@@ -174,8 +174,8 @@ public record BikeModelGeometry(
                 ),
                 List.of(
                         new Tube("seat_post",seatCluster,seatTip,.026F),
-                        new Tube("saddle",seatTip.offset(-.14F,.025F,-.04F),
-                                seatTip.offset(.14F,.025F,-.04F),.052F)
+                        new Tube("saddle",seatTip.offset(-.080F,.025F,-.15F),
+                                seatTip.offset(.080F,.025F,.07F),.052F)
                 ),
                 new Wheel(front,.330F,.105F,36),new Wheel(rear,.330F,.105F,36)
         );
