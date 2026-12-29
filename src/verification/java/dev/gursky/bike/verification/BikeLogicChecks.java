@@ -109,8 +109,8 @@ public final class BikeLogicChecks {
     /** Ensure both black platform pedals are centered on their crank-arm ends. */
     private static void verifyPedalPlacement(BikeModelGeometry geometry, String name) {
         BikeMeshBuilder.Mesh pedals = BikeMeshBuilder.buildPedals(geometry);
-        // Two 8-sided cylinders produce 2 * 8 quads * 2 triangles * 3 vertices.
-        require(pedals.vertexCount() == 96,
+        // Two capped 8-sided cylinders each produce side quads and two end caps.
+        require(pedals.vertexCount() == 192,
                 name + " must render exactly two independent 8-sided platform pedals");
 
         float expectedMinX = Float.POSITIVE_INFINITY;
@@ -145,10 +145,10 @@ public final class BikeLogicChecks {
         long gripCount = geometry.cockpit().stream()
                 .filter(tube -> tube.partId().startsWith("grip_")).count();
         long cockpitTubeCount = geometry.cockpit().size() - gripCount;
-        int expectedForkVertices = Math.toIntExact(geometry.fork().size() * 60L);
-        int expectedCockpitVertices = Math.toIntExact(cockpitTubeCount * 60L);
+        int expectedForkVertices = Math.toIntExact(geometry.fork().size() * 120L);
+        int expectedCockpitVertices = Math.toIntExact(cockpitTubeCount * 120L);
         int expectedFrontEndVertices = expectedForkVertices + expectedCockpitVertices;
-        int expectedGripVertices = Math.toIntExact(gripCount * 60L);
+        int expectedGripVertices = Math.toIntExact(gripCount * 120L);
         require(BikeMeshBuilder.buildFork(geometry).vertexCount() == expectedForkVertices,
                 name + " fork finish mesh must contain only fork tubes");
         require(BikeMeshBuilder.buildCockpit(geometry).vertexCount() == expectedCockpitVertices,
@@ -465,10 +465,10 @@ public final class BikeLogicChecks {
                 "A right-leaning BMX must mirror the rider anchor");
         require(Math.abs(upright.x) <= EPSILON,
                 "An upright bicycle must not add lateral rider-anchor offset");
-        require(Math.abs(upright.y + 1.125D - 0.921D) <= EPSILON,
+        require(Math.abs(upright.y + 0.75D - 0.921D) <= EPSILON,
                 "BMX rider pelvis must contact the saddle while passenger feet stay below the axle");
         Vec3 dirtJumpSeat = BikePassengerPose.calculate(origin, 0.0F, 0.0F, 0.0F, true);
-        require(Math.abs(dirtJumpSeat.y + 1.125D - 1.096D) <= EPSILON
+        require(Math.abs(dirtJumpSeat.y + 0.75D - 1.096D) <= EPSILON
                         && dirtJumpSeat.y > upright.y,
                 "Dirt Jump pelvis must contact its taller saddle above the BMX seat");
         Vec3 turned = BikePassengerPose.calculate(origin, 90.0F, 0.0F, 0.30F, false);
