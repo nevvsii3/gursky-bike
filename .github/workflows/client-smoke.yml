@@ -241,11 +241,19 @@ jobs:
             exit 1
           fi
 
-          if ! grep -q "GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK" client-smoke.log; then
+          if ! grep -q "GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK|GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED" client-smoke.log; then
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
             echo "The repair kit did not restore bike condition and consume its item."
+            exit 1
+          fi
+
+          if ! grep -q "GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED" client-smoke.log; then
+            tail -n 220 client-smoke.log
+            kill "$client_pid" 2>/dev/null || true
+            kill "$xvfb_pid" 2>/dev/null || true
+            echo "Workshop condition and upgrade data did not synchronize to the client."
             exit 1
           fi
 
