@@ -238,6 +238,14 @@ jobs:
             exit 1
           fi
 
+          if ! grep -q "armSegmentsVisible=true legSegmentsVisible=true vanillaLimbsHidden=true" client-smoke.log; then
+            tail -n 220 client-smoke.log
+            kill "$client_pid" 2>/dev/null || true
+            kill "$xvfb_pid" 2>/dev/null || true
+            echo "The rider's articulated arm/leg segments are not all visible or vanilla limbs remain enabled."
+            exit 1
+          fi
+
           for attempt in $(seq 1 30); do
             if grep -Eq "GURSKY_BIKE_SMOKE_IK_REACH_(OK|FAILED)" client-smoke.log 2>/dev/null; then
               break
