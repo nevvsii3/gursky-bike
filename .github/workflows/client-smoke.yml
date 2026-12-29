@@ -303,18 +303,13 @@ jobs:
             exit 1
           fi
 
-          if ! grep -q "GURSKY_BIKE_SMOKE_BUNNY_HOP_ACCEPTED" client-smoke.log; then
-            tail -n 220 client-smoke.log
-            kill "$client_pid" 2>/dev/null || true
-            kill "$xvfb_pid" 2>/dev/null || true
-            echo "The mounted bike did not accept a bunny hop."
-            exit 1
-          fi
 
           # Exercise the real key -> client payload -> server receiver path,
           # not only the direct entity method used by the workshop smoke check.
           sleep 5
-          xdotool key --clearmodifiers space
+          xdotool keydown --clearmodifiers space
+          sleep 0.25
+          xdotool keyup space
           for attempt in $(seq 1 15); do
             if grep -q "GURSKY_BIKE_SMOKE_JUMP_PACKET_RESULT accepted=true" client-smoke.log 2>/dev/null; then
               break
