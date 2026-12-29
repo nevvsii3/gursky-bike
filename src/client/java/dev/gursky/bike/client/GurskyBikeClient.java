@@ -211,13 +211,11 @@ public final class GurskyBikeClient implements ClientModInitializer {
             smoothedCameraHeading = targetHeading;
             cameraHeadingInitialized = true;
         } else {
-            float difference = (targetHeading - smoothedCameraHeading) % 360.0F;
-            if (difference > 180.0F) difference -= 360.0F;
-            if (difference < -180.0F) difference += 360.0F;
             // Smooth the first-person view across discrete server rotation
             // updates. Setting raw entity yaw here bypassed renderer
             // interpolation and was a direct source of camera snapping.
-            smoothedCameraHeading += difference * 0.42F;
+            smoothedCameraHeading = BikeAnimationState.smoothHeading(
+                    smoothedCameraHeading, targetHeading, 0.42F);
         }
         client.player.setYRot(smoothedCameraHeading);
         client.player.setXRot(0.0F);
