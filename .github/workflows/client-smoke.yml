@@ -77,6 +77,7 @@ jobs:
 
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/mount.mcfunction <<'EOF'
           execute store success score @s gsmount at @s run ride @s mount @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,limit=1,sort=nearest]
+          execute if score @s gsmount matches 1.. run say GURSKY_SMOKE_MOUNT_SUCCESS
           execute if score @s gsmount matches 1.. run tag @s add gursky_smoke_mounted
           EOF
 
