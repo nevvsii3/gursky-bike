@@ -104,7 +104,10 @@ public record BikeAnimationState(
         float nextSteering = approach(current.steeringAngle, steeringTarget, 0.16F);
 
         float speedFactor = clamp(Math.abs(speed) / 0.42F, 0.0F, 1.0F);
-        float leanTarget = 0.0F;
+        // Lean into the turn only while the tires are on the ground. Reverse
+        // travel mirrors the steering axis above, so the rider and frame lean
+        // into the actual direction of the turn instead of leaning outward.
+        float leanTarget = grounded ? -travelSteering * MAX_LEAN_ANGLE * speedFactor : 0.0F;
         float nextLean = approach(current.leanAngle, leanTarget, 0.16F);
 
         // Positive X rotation tips the +Z front wheel downward; lift the nose
