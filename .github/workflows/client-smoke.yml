@@ -281,7 +281,7 @@ jobs:
           # remain free there; only first-person riding view is locked.
           xdotool mousemove 640 360
           sleep 1
-          xdotool mousemove 760 360
+          xdotool mousemove 840 360
           for attempt in $(seq 1 10); do
             if grep -q "GURSKY_BIKE_SMOKE_THIRD_PERSON_LOOK_ALLOWED" client-smoke.log 2>/dev/null; then
               break
