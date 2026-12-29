@@ -270,8 +270,8 @@ public final class BikeMeshBuilder {
         final int rings = 10;
         final int segments = 20;
         for (int ring = 0; ring < rings; ring++) {
-            float theta0 = (float) (Math.PI * ring / rings);
-            float theta1 = (float) (Math.PI * (ring + 1) / rings);
+            float theta0 = (float) (Math.PI * (ring == 0 ? 0.03D : (double) ring / rings));
+            float theta1 = (float) (Math.PI * (ring == rings - 1 ? 0.97D : (double) (ring + 1) / rings));
             for (int segment = 0; segment < segments; segment++) {
                 float phi0 = (float) (Math.PI * 2.0 * segment / segments);
                 float phi1 = (float) (Math.PI * 2.0 * (segment + 1) / segments);
