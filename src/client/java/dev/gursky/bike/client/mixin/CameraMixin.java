@@ -53,8 +53,8 @@ public abstract class CameraMixin {
         // diagnostic frame and the rider's hand-to-grip connection is readable.
         double forwardX = -Math.sin(bikeYaw);
         double forwardZ = Math.cos(bikeYaw);
-        double cameraX = bike.getX() + sideX * 1.65D + forwardX * 0.30D;
-        double cameraY = bike.getY() + 1.12D;
+        double cameraX = bike.getX() + sideX * 1.55D + forwardX * 0.58D;
+        double cameraY = bike.getY() + 1.04D;
         double cameraZ = bike.getZ() + sideZ * 1.65D + forwardZ * 0.30D;
         double targetX = bike.getX();
         double targetY = bike.getY() + 0.76D;
