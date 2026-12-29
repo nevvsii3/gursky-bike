@@ -29,6 +29,46 @@ public record BikeModelGeometry(
             throw new IllegalArgumentException("Wheel assemblies must match the chassis specification");
     }
 
+
+    /**
+     * All pivots below are expressed in the original rear-axle model space.
+     * BikeEntityRenderer applies the centering translation exactly once at
+     * the root; subtracting half the wheelbase here would double-offset them.
+     */
+    public float frontWheelPivotZ() {
+        return frontWheel.center().z();
+    }
+
+    public float rearWheelPivotZ() {
+        return rearWheel.center().z();
+    }
+
+    public float steeringPivotY() {
+        return (headTube().start().y() + headTube().end().y()) * 0.5F;
+    }
+
+    public float steeringPivotZ() {
+        return (headTube().start().z() + headTube().end().z()) * 0.5F;
+    }
+
+    public float crankPivotY() {
+        return (crankSpindle().start().y() + crankSpindle().end().y()) * 0.5F;
+    }
+
+    public float crankPivotZ() {
+        return (crankSpindle().start().z() + crankSpindle().end().z()) * 0.5F;
+    }
+
+    private Tube headTube() {
+        return frame.stream().filter(t -> t.partId().equals("head_tube")).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Missing head tube"));
+    }
+
+    private Tube crankSpindle() {
+        return drivetrain.stream().filter(t -> t.partId().equals("crank_spindle")).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Missing crank spindle"));
+    }
+
     /** 20-inch BMX: short, compact rear triangle, low pivotal saddle and high-rise bars. */
     public static BikeModelGeometry bmx() {
         Vec3 rear = new Vec3(0, 0, 0), front = new Vec3(0, 0, 1.12F);
