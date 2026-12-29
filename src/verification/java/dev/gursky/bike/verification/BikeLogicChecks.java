@@ -95,9 +95,15 @@ public final class BikeLogicChecks {
     private static void verifyFrontEndGripSeparation(BikeModelGeometry geometry, String name) {
         long gripCount = geometry.cockpit().stream()
                 .filter(tube -> tube.partId().startsWith("grip_")).count();
-        long nonGripCount = geometry.fork().size() + geometry.cockpit().size() - gripCount;
-        int expectedFrontEndVertices = Math.toIntExact(nonGripCount * 48L);
+        long cockpitTubeCount = geometry.cockpit().size() - gripCount;
+        int expectedForkVertices = Math.toIntExact(geometry.fork().size() * 48L);
+        int expectedCockpitVertices = Math.toIntExact(cockpitTubeCount * 48L);
+        int expectedFrontEndVertices = expectedForkVertices + expectedCockpitVertices;
         int expectedGripVertices = Math.toIntExact(gripCount * 48L);
+        require(BikeMeshBuilder.buildFork(geometry).vertexCount() == expectedForkVertices,
+                name + " fork finish mesh must contain only fork tubes");
+        require(BikeMeshBuilder.buildCockpit(geometry).vertexCount() == expectedCockpitVertices,
+                name + " cockpit finish mesh must exclude rubber grip sleeves");
         require(BikeMeshBuilder.buildFrontEnd(geometry).vertexCount() == expectedFrontEndVertices,
                 name + " front-end mesh must not duplicate separately rendered rubber grips");
         require(BikeMeshBuilder.buildGrips(geometry).vertexCount() == expectedGripVertices,
