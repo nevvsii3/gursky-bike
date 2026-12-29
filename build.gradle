@@ -127,7 +127,7 @@ tasks.register("generateBikeFrameTextures") {
             // Wheels: thick tyres, machined rims, hub caps and crossed spokes.
             [rearX, frontX].each { cx ->
                 g.setColor(tire)
-                g.setStroke(new java.awt.BasicStroke(8.0F, java.awt.BasicStroke.CAP_ROUND))
+                g.setStroke(new java.awt.BasicStroke(8.0F, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND))
                 g.drawOval(cx - radius, axleY - radius, radius * 2, radius * 2)
                 g.setColor(rim)
                 g.setStroke(new java.awt.BasicStroke(2.4F))
@@ -170,13 +170,13 @@ tasks.register("generateBikeFrameTextures") {
             g.drawLine(seatX, seatY, seatX + 1, seatY - 12) // seatpost
             g.drawLine(seatX - 9, seatY - 13, seatX + 12, seatY - 13) // saddle
             g.setColor(highlight)
-            g.setStroke(new java.awt.BasicStroke(2.0F, java.awt.BasicStroke.CAP_ROUND))
+            g.setStroke(new java.awt.BasicStroke(2.0F, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND))
             g.drawLine(seatX + 4, seatY - 4, headTopX - 3, headTopY + 2)
             g.drawLine(bbX + 2, bbY - 2, headBottomX - 2, headBottomY + 2)
 
             // Distinct front end: BMX rigid fork / pegs; DJ fork lowers / arch.
             g.setColor(dirtJump ? new java.awt.Color(28, 35, 45) : frame)
-            g.setStroke(new java.awt.BasicStroke(4.0F, java.awt.BasicStroke.CAP_ROUND))
+            g.setStroke(new java.awt.BasicStroke(4.0F, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND))
             if (dirtJump) {
                 g.drawLine(headBottomX - 3, headBottomY, frontX - 3, axleY)
                 g.drawLine(headBottomX + 3, headBottomY, frontX + 3, axleY)
@@ -191,7 +191,7 @@ tasks.register("generateBikeFrameTextures") {
 
             // Crank, chainring, chain and platform pedals.
             g.setColor(metal)
-            g.setStroke(new java.awt.BasicStroke(2.5F, java.awt.BasicStroke.CAP_ROUND))
+            g.setStroke(new java.awt.BasicStroke(2.5F, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND))
             g.drawOval(bbX - 7, bbY - 7, 14, 14)
             g.drawLine(bbX, bbY, bbX - 5, bbY + 10)
             g.drawLine(bbX, bbY, bbX + 6, bbY - 9)
@@ -204,7 +204,7 @@ tasks.register("generateBikeFrameTextures") {
             // Hardware accents and BMX axle pegs remain visible at icon scale.
             if (!dirtJump) {
                 g.setColor(metal)
-                g.setStroke(new java.awt.BasicStroke(3.0F, java.awt.BasicStroke.CAP_ROUND))
+                g.setStroke(new java.awt.BasicStroke(3.0F, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND))
                 g.drawLine(rearX - 11, axleY, rearX - 20, axleY)
                 g.drawLine(frontX + 11, axleY, frontX + 20, axleY)
             }
