@@ -223,6 +223,22 @@ public final class BikeEntity extends Entity {
         return condition <= 0.0F;
     }
 
+    /**
+     * Pickup items currently encode only the bicycle variant, not its workshop
+     * state. Refuse pickup of worn or upgraded bikes rather than silently
+     * deleting condition and installed component grades.
+     */
+    private boolean hasPristineStockBuild() {
+        if (condition < 99.999F) return false;
+        for (BikePart part : BikePart.values()) {
+            if (getPartCondition(part) < part.maximumCondition() - 0.001F
+                    || getPartTier(part) != BikePartTier.STOCK) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Discrete overall damage band, derived from the current bike condition. */
     public BikeDamageStage getDamageStage() {
         return BikeDamageStage.fromCondition(condition);
@@ -606,6 +622,13 @@ public final class BikeEntity extends Entity {
             double pickupSpeedSquared = pickupVelocity.x * pickupVelocity.x
                     + pickupVelocity.z * pickupVelocity.z;
             if (!onGround() || pickupSpeedSquared > 0.0036D) {
+                return InteractionResult.FAIL;
+            }
+            if (!hasPristineStockBuild()) {
+                if (!level().isClientSide()) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.gursky_bike.pickup_requires_stock_pristine"));
+                }
                 return InteractionResult.FAIL;
             }
             if (level().isClientSide()) {
