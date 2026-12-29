@@ -241,7 +241,7 @@ jobs:
             exit 1
           fi
 
-          if ! grep -q "GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK|GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED" client-smoke.log; then
+          if ! grep -q "GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK" client-smoke.log; then
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
