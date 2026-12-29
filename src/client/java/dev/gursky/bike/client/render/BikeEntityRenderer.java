@@ -254,11 +254,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         // Wheels spin around their X-axis hubs; the front assembly also follows fork steering.
         poseStack.pushPose();
-        // Steer the complete front assembly around the head-tube axis first.
+        // Use the exact same inclined steering-axis quaternion as the fork and cockpit.
         // Rotating only the wheel around its own hub leaves it detached from the
         // fork as the handlebar turns, creating a visible gap at larger angles.
         poseStack.translate(0.0F, state.steeringPivotY, state.steeringPivotZ);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotation(state.steeringAngle)));
+        poseStack.mulPose(new Matrix4f().rotation(new Quaternionf().rotationAxis(state.steeringAngle, state.steeringAxisX, state.steeringAxisY, state.steeringAxisZ)));
         poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         poseStack.translate(wheelWobbleOffset(state.frontWheelRotation, state.wheelWobble),
