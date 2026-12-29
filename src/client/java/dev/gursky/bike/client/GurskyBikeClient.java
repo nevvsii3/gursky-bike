@@ -362,7 +362,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         BikeEntity dirtJump = BikeEntityTypes.DIRT_JUMP.create(
                 player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         if (dirtJump != null) {
-            dirtJump.setPos(bike.getX() + 2.4D, bike.getY(), bike.getZ());
+            double smokeYaw = Math.toRadians(bike.getYRot());
+            dirtJump.setPos(bike.getX() - Math.sin(smokeYaw) * 2.4D,
+                    bike.getY(), bike.getZ() + Math.cos(smokeYaw) * 2.4D);
             dirtJump.setYRot(bike.getYRot());
             if (player.level().addFreshEntity(dirtJump)) {
                 GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_DIRT_JUMP_SPAWNED");
