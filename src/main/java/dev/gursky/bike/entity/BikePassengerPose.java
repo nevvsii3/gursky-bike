@@ -18,12 +18,12 @@ public final class BikePassengerPose {
         double wheelbase = dirtJump ? 1.30D : 1.12D;
         double saddleY = dirtJump ? 0.725D : 0.625D;
         double saddleZ = dirtJump ? 0.310D : 0.285D;
-        // Entity passenger coordinates are the player's feet, while the
-        // vanilla PlayerRenderer places the model origin 1.5 blocks above
-        // those feet. Subtract the full feet-to-model-origin distance so the
-        // pelvis/torso is evaluated around the saddle instead of floating
-        // above it. This offset is applied once, here, to the passenger anchor.
-        double riderHipOffset = 1.50D;
+        // Minecraft applies an additional -0.60 block passenger riding offset
+        // after getPassengerRidingPosition. PlayerRenderer then places the
+        // model origin 1.50 blocks above the resulting feet position. Compensate
+        // both transforms here so the final model origin lands at the saddle:
+        // localY - 0.90 - 0.60 + 1.50 == localY.
+        double riderHipOffset = 0.90D;
         double localY = wheelRadius + saddleY + 0.041D;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitch = Math.toRadians(pitchDegrees);
