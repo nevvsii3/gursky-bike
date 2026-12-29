@@ -1,5 +1,8 @@
 package dev.gursky.bike.client.model;
 
+import dev.gursky.bike.entity.BikeEntity;
+import dev.gursky.bike.entity.BikeEntityTypes;
+
 /**
  * Smooth client-side presentation state for a bicycle.
  *
@@ -37,6 +40,55 @@ public record BikeAnimationState(
             return Float.isFinite(chassisYawDegrees) ? chassisYawDegrees : 0.0F;
         }
         return chassisYawDegrees - (float) Math.toDegrees(steeringAngleRadians);
+    }
+
+    /**
+     * Reconstructs presentation angles for a bike whose rider input is not
+     * available to this client (for example, another player's bike).
+     */
+    public static BikeAnimationState fromRemoteBike(BikeEntity bike, float partialTick) {
+        if (bike == null) {
+            return REST;
+        }
+        float alpha = finiteClamp(partialTick, 0.0F, 1.0F);
+        float wheelRadius = bike.getType() == BikeEntityTypes.DIRT_JUMP ? 0.330F : BMX_WHEEL_RADIUS;
+
+        double yawRadians = Math.toRadians(bike.getYRot());
+        double forwardX = -Math.sin(yawRadians);
+        double forwardZ = Math.cos(yawRadians);
+        double signedSpeed = bike.getDeltaMovement().x * forwardX
+                + bike.getDeltaMovement().z * forwardZ;
+        float spin = (float) ((bike.tickCount + alpha) * signedSpeed / wheelRadius);
+
+        float yawDelta = bike.getYRot() - bike.yRotO;
+        yawDelta %= 360.0F;
+        if (yawDelta > 180.0F) yawDelta -= 360.0F;
+        if (yawDelta < -180.0F) yawDelta += 360.0F;
+
+        double horizontalSpeed = Math.sqrt(
+                bike.getDeltaMovement().x * bike.getDeltaMovement().x
+                        + bike.getDeltaMovement().z * bike.getDeltaMovement().z);
+        var handling = bike.getHandlingProfile();
+        double steeringSpeedFactor = Math.min(1.0D, horizontalSpeed / 0.24D);
+        double steeringAuthority = bike.onGround() ? 1.0D : handling.airControl();
+        double turnRate = handling.steeringRate()
+                * (0.22D + 0.78D * steeringSpeedFactor) * steeringAuthority;
+
+        float remoteSteering = 0.0F;
+        if (turnRate > 1.0E-4D && Math.abs(yawDelta) <= turnRate * 1.75D) {
+            remoteSteering = clamp((float) (-yawDelta / turnRate * 0.55D), -0.55F, 0.55F);
+        }
+        float speedFactor = clamp((float) (Math.abs(signedSpeed) / 0.42D), 0.0F, 1.0F);
+        float remoteLean = bike.onGround()
+                ? -remoteSteering * (MAX_LEAN_ANGLE / 0.55F) * speedFactor
+                : 0.0F;
+        float interpolatedPitch = bike.xRotO + (bike.getXRot() - bike.xRotO) * alpha;
+        float remotePitch = (float) Math.toRadians(interpolatedPitch);
+
+        return new BikeAnimationState(
+                spin, spin, spin * PEDAL_TO_WHEEL_RATIO,
+                remoteSteering, remoteLean, remotePitch
+        );
     }
 
     /**
