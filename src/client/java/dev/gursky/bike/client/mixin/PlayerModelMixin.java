@@ -1,5 +1,6 @@
 package dev.gursky.bike.client.mixin;
 
+import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.entity.BikeEntityTypes;
 import dev.gursky.bike.client.GurskyBikeClient;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,6 +26,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(HumanoidModel.class)
 public abstract class PlayerModelMixin {
+    @Unique private static boolean gurskyBike$smokePoseLogged;
+
     @Shadow @Final public ModelPart rightArm;
     @Shadow @Final public ModelPart leftArm;
     @Shadow @Final public ModelPart rightLeg;
@@ -41,6 +45,10 @@ public abstract class PlayerModelMixin {
                 || !(client.level.getEntity(state.id) instanceof Player rider)
                 || !(rider.getVehicle() instanceof BikeEntity bike)) {
             return;
+        }
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokePoseLogged) {
+            gurskyBike$smokePoseLogged = true;
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED");
         }
         BikeAnimationState animation = rider == client.player
                 ? GurskyBikeClient.getInterpolatedAnimationState(0.5F)
