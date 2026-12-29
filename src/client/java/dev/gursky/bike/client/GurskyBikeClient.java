@@ -161,9 +161,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
      * Minecraft's yaw convention without allowing raw mouse-look to drift.
      */
     private static void applyRiderCameraHeading(Minecraft client, BikeEntity bike) {
-        float steeringYaw = (float) Math.toDegrees(
-                getInterpolatedAnimationState(1.0F).steeringAngle());
-        client.player.setYRot(bike.getYRot() - steeringYaw);
+        client.player.setYRot(BikeAnimationState.cameraYaw(
+                bike.getYRot(), getInterpolatedAnimationState(1.0F).steeringAngle()));
         client.player.setXRot(0.0F);
     }
 
