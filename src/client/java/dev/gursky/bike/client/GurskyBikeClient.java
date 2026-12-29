@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Registry;
@@ -50,6 +51,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static KeyMapping hudPosition;
 
     private static boolean wasRidingBike;
+    private static boolean wasVanillaJumpDown;
     private static boolean smokeMountQueued;
     private static boolean smokeBikeReady;
     private static boolean smokeMountDone;
@@ -163,7 +165,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         if (client.player == null || !(client.player.getVehicle() instanceof BikeEntity bike)) {
             return;
         }
-        applyRiderCameraHeading(client, bike);
+        if (client.options.getCameraType() == CameraType.FIRST_PERSON) {
+            applyRiderCameraHeading(client, bike);
+        }
     }
 
     /**
@@ -173,6 +177,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
      * Minecraft's yaw convention without allowing raw mouse-look to drift.
      */
     private static void applyRiderCameraHeading(Minecraft client, BikeEntity bike) {
+        if (client.options.getCameraType() != CameraType.FIRST_PERSON) {
+            return;
+        }
         client.player.setYRot(BikeAnimationState.cameraYaw(
                 bike.getYRot(), getInterpolatedAnimationState(1.0F).steeringAngle()));
         client.player.setXRot(0.0F);
@@ -405,6 +412,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
             while (bunnyHop.consumeClick()) {
                 // Discard buffered presses made while not riding.
             }
+            wasVanillaJumpDown = false;
             while (hudPosition.consumeClick()) {
                 // HUD placement is only changed while riding a bike.
             }
@@ -439,6 +447,11 @@ public final class GurskyBikeClient implements ClientModInitializer {
         animationState = BikeAnimationState.advance(animationState, signedSpeed,
                 animationSteering, manual.isDown(), wheelie.isDown(),
                 throttle.isDown(), bike.onGround(), wheelRadius);
+        boolean vanillaJumpDown = client.options.keyJump.isDown();
+        if (vanillaJumpDown && !wasVanillaJumpDown) {
+            ClientPlayNetworking.send(new BikeJumpPayload());
+        }
+        wasVanillaJumpDown = vanillaJumpDown;
         while (bunnyHop.consumeClick()) {
             ClientPlayNetworking.send(new BikeJumpPayload());
         }
