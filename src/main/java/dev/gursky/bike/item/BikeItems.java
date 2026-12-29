@@ -24,11 +24,11 @@ public final class BikeItems {
     public static final Item BMX_SPAWN_LEGACY = registerAlias("bmx", BikeEntityTypes.BMX);
     public static final Item DIRT_JUMP_SPAWN_LEGACY = registerAlias("dirt_jump", BikeEntityTypes.DIRT_JUMP);
     public static final Item REPAIR_KIT = registerSimple("repair_kit");
-    public static final Item FRAME_REPAIR_KIT = registerSimple("frame_repair_kit");
-    public static final Item FORK_REPAIR_KIT = registerSimple("fork_repair_kit");
-    public static final Item WHEELS_REPAIR_KIT = registerSimple("wheels_repair_kit");
-    public static final Item BRAKES_REPAIR_KIT = registerSimple("brakes_repair_kit");
-    public static final Item DRIVETRAIN_REPAIR_KIT = registerSimple("drivetrain_repair_kit");
+    public static final Item FRAME_REPAIR_KIT = registerRepairKit("frame_repair_kit", BikePart.FRAME);
+    public static final Item FORK_REPAIR_KIT = registerRepairKit("fork_repair_kit", BikePart.FORK);
+    public static final Item WHEELS_REPAIR_KIT = registerRepairKit("wheels_repair_kit", BikePart.WHEELS);
+    public static final Item BRAKES_REPAIR_KIT = registerRepairKit("brakes_repair_kit", BikePart.BRAKES);
+    public static final Item DRIVETRAIN_REPAIR_KIT = registerRepairKit("drivetrain_repair_kit", BikePart.DRIVETRAIN);
 
     public static final Item FRAME_REPLACEMENT = registerReplacement("frame_replacement", BikePart.FRAME);
     public static final Item FORK_REPLACEMENT = registerReplacement("fork_replacement", BikePart.FORK);
@@ -73,6 +73,12 @@ public final class BikeItems {
         return Registry.register(BuiltInRegistries.ITEM, key, item);
     }
 
+    private static Item registerRepairKit(String path, BikePart part) {
+        var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(path));
+        return Registry.register(BuiltInRegistries.ITEM, key,
+                new BikePartRepairKitItem(new Item.Properties().setId(key).stacksTo(16), part));
+    }
+
     private static Item registerReplacement(String path, BikePart part) {
         var key = ResourceKey.create(Registries.ITEM, GurskyBike.id(path));
         return Registry.register(BuiltInRegistries.ITEM, key,
@@ -91,23 +97,14 @@ public final class BikeItems {
                 new Item(new Item.Properties().setId(key).stacksTo(16)));
     }
 
-    /** Returns the component serviced by an item, or null for non-component tools. */
+    /** Returns the component serviced by a typed repair kit, or null for other items. */
     public static BikePart repairPartFor(Item item) {
-        if (item == FRAME_REPAIR_KIT) return BikePart.FRAME;
-        if (item == FORK_REPAIR_KIT) return BikePart.FORK;
-        if (item == WHEELS_REPAIR_KIT) return BikePart.WHEELS;
-        if (item == BRAKES_REPAIR_KIT) return BikePart.BRAKES;
-        if (item == DRIVETRAIN_REPAIR_KIT) return BikePart.DRIVETRAIN;
-        return null;
+        return item instanceof BikePartRepairKitItem kit ? kit.part() : null;
     }
 
+    /** Returns the component restored by a typed replacement part, or null for other items. */
     public static BikePart replacementPartFor(Item item) {
-        if (item == FRAME_REPLACEMENT) return BikePart.FRAME;
-        if (item == FORK_REPLACEMENT) return BikePart.FORK;
-        if (item == WHEELS_REPLACEMENT) return BikePart.WHEELS;
-        if (item == BRAKES_REPLACEMENT) return BikePart.BRAKES;
-        if (item == DRIVETRAIN_REPLACEMENT) return BikePart.DRIVETRAIN;
-        return null;
+        return item instanceof BikePartReplacementItem replacement ? replacement.part() : null;
     }
 
     public static void initialize() {
