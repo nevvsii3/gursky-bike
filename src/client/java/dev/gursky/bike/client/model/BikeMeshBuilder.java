@@ -46,11 +46,11 @@ public final class BikeMeshBuilder {
     /** Small visible frame details: headset rings, seat clamp and drive-side frame accents. */
     public static Mesh buildFrameDetails(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
-        BikeModelGeometry.Tube head = findTube(geometry, "head_tube");
-        BikeModelGeometry.Tube seat = findTube(geometry, "seat_tube");
-        BikeModelGeometry.Tube top = findTube(geometry, "top_tube");
-        BikeModelGeometry.Tube down = findTube(geometry, "down_tube");
-        BikeModelGeometry.Tube seatPost = findTube(geometry, "seat_post");
+        BikeModelGeometry.Tube head = findGeometryTube(geometry, "head_tube");
+        BikeModelGeometry.Tube seat = findGeometryTube(geometry, "seat_tube");
+        BikeModelGeometry.Tube top = findGeometryTube(geometry, "top_tube");
+        BikeModelGeometry.Tube down = findGeometryTube(geometry, "down_tube");
+        BikeModelGeometry.Tube seatPost = findGeometryTube(geometry, "seat_post");
 
         Vector headTop = vector(head.end());
         Vector headBottom = vector(head.start());
@@ -250,6 +250,17 @@ public final class BikeMeshBuilder {
             }
         }
         return new Mesh(triangles);
+    }
+
+    private static BikeModelGeometry.Tube findGeometryTube(BikeModelGeometry geometry, String partId) {
+        for (List<BikeModelGeometry.Tube> group : List.of(
+                geometry.frame(), geometry.fork(), geometry.cockpit(),
+                geometry.drivetrain(), geometry.seat())) {
+            for (BikeModelGeometry.Tube tube : group) {
+                if (tube.partId().equals(partId)) return tube;
+            }
+        }
+        throw new IllegalArgumentException("Bike geometry is missing part: " + partId);
     }
 
     private static BikeModelGeometry.Tube findTube(BikeModelGeometry geometry, String partId) {
