@@ -181,6 +181,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         if (!Boolean.getBoolean("gursky_bike.smokeTest") || smokeMountDone || smokeMountQueued) {
             return;
         }
+        // Force a real third-person render in CI; F5 key events are unreliable
+        // in headless X11 and first-person never invokes PlayerModel.setupAnim.
+        client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
         var server = client.getSingleplayerServer();
         if (server == null) {
             return;
