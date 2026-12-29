@@ -198,13 +198,11 @@ public final class BikeEntity extends Entity {
         if (level().isClientSide()) {
             return;
         }
-        float[] conditions = new float[BikePart.values().length];
-        int[] tiers = new int[BikePart.values().length];
-        for (BikePart part : BikePart.values()) {
-            conditions[part.ordinal()] = partConditions.getOrDefault(part, part.maximumCondition());
-            tiers[part.ordinal()] = bikeBuild.tier(part).id();
+        for (BikePart part : BIKE_PARTS) {
+            syncPartConditions[part.ordinal()] = partConditions.getOrDefault(part, part.maximumCondition());
+            syncPartTiers[part.ordinal()] = bikeBuild.tier(part).id();
         }
-        long packed = BikeStateSync.pack(condition, conditions, tiers);
+        long packed = BikeStateSync.pack(condition, syncPartConditions, syncPartTiers);
         if (!entityData.get(DATA_BIKE_STATE).equals(packed)) {
             entityData.set(DATA_BIKE_STATE, packed);
         }
