@@ -294,10 +294,10 @@ public abstract class PlayerModelMixin {
         // PlayerModel renders the torso as a separately rotated part. Move the
         // shoulder and hip pivots through that same transform before solving IK;
         // otherwise the limbs originate from the un-leaned vanilla skeleton.
-        gurskyBike$followBodyRotation(model.rightArm, model.body);
-        gurskyBike$followBodyRotation(model.leftArm, model.body);
-        gurskyBike$followBodyRotation(model.rightLeg, model.body);
-        gurskyBike$followBodyRotation(model.leftLeg, model.body);
+        gurskyBike$followBodyRotation(model.rightArm, model.body, -5.0F, 2.0F, 0.0F);
+        gurskyBike$followBodyRotation(model.leftArm, model.body, 5.0F, 2.0F, 0.0F);
+        gurskyBike$followBodyRotation(model.rightLeg, model.body, -2.0F, 12.0F, 0.0F);
+        gurskyBike$followBodyRotation(model.leftLeg, model.body, 2.0F, 12.0F, 0.0F);
 
         // The replacement upper segments must inherit the vanilla shoulder and
         // hip anchor positions before IK is solved. Their default constructor
@@ -415,10 +415,16 @@ public abstract class PlayerModelMixin {
     }
 
     @Unique
-    private static void gurskyBike$followBodyRotation(ModelPart limb, ModelPart body) {
-        double x = limb.x - body.x;
-        double y = limb.y - body.y;
-        double z = limb.z - body.z;
+    private static void gurskyBike$followBodyRotation(ModelPart limb, ModelPart body,
+                                                       float baseX, float baseY, float baseZ) {
+        // Limb pivots are authored in the vanilla, untransformed player skeleton.
+        // Do NOT subtract body.x/y/z here: body has already been translated to
+        // preserve its pelvis pivot, while limb.x/y/z are still skeleton-local.
+        // Subtracting the translated body origin moved the shoulders and hips
+        // several pixels away from the torso and made the IK stretch off-target.
+        double x = baseX;
+        double y = baseY;
+        double z = baseZ;
 
         // ModelPart applies X, then Y, then Z rotations to a point in its local
         // space (the resulting matrix is Rz * Ry * Rx).
