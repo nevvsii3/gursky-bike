@@ -97,11 +97,11 @@ public record BikeModelGeometry(
                 ),
                 List.of(
                         new Tube("steerer", headBottom, headTop, .026F),
-                        new Tube("crown_crossbar", headBottom.offset(-.078F,0,0), headBottom.offset(.078F,0,0), .026F),
-                        new Tube("fork_left", headBottom.offset(-.078F,0,0), front.offset(-.078F,0,0), .020F),
-                        new Tube("fork_right", headBottom.offset(.078F,0,0), front.offset(.078F,0,0), .020F),
-                        new Tube("front_dropout_left", front.offset(-.078F,0,0), front.offset(-.046F,0,0), .022F),
-                        new Tube("front_dropout_right", front.offset(.078F,0,0), front.offset(.046F,0,0), .022F)
+                        new Tube("crown_crossbar", headBottom.offset(-.085F,0,0), headBottom.offset(.085F,0,0), .026F),
+                        new Tube("fork_left", headBottom.offset(-.085F,0,0), front.offset(-.085F,0,0), .020F),
+                        new Tube("fork_right", headBottom.offset(.085F,0,0), front.offset(.085F,0,0), .020F),
+                        new Tube("front_dropout_left", front.offset(-.085F,0,0), front.offset(-.046F,0,0), .022F),
+                        new Tube("front_dropout_right", front.offset(.085F,0,0), front.offset(.046F,0,0), .022F)
                 ),
                 List.of(
                         new Tube("handlebar", bar.offset(-.31F,0,0), bar.offset(.31F,0,0), .020F),
@@ -153,11 +153,11 @@ public record BikeModelGeometry(
                 ),
                 List.of(
                         new Tube("steerer",headBottom,headTop,.030F),
-                        new Tube("crown_crossbar",headBottom.offset(-.088F,0,0),headBottom.offset(.088F,0,0),.030F),
-                        new Tube("fork_left",headBottom.offset(-.088F,0,0),front.offset(-.088F,0,0),.023F),
-                        new Tube("fork_right",headBottom.offset(.088F,0,0),front.offset(.088F,0,0),.023F),
-                        new Tube("front_dropout_left",front.offset(-.088F,0,0),front.offset(-.0525F,0,0),.025F),
-                        new Tube("front_dropout_right",front.offset(.088F,0,0),front.offset(.0525F,0,0),.025F)
+                        new Tube("crown_crossbar",headBottom.offset(-.095F,0,0),headBottom.offset(.095F,0,0),.030F),
+                        new Tube("fork_left",headBottom.offset(-.095F,0,0),front.offset(-.095F,0,0),.023F),
+                        new Tube("fork_right",headBottom.offset(.095F,0,0),front.offset(.095F,0,0),.023F),
+                        new Tube("front_dropout_left",front.offset(-.095F,0,0),front.offset(-.0525F,0,0),.025F),
+                        new Tube("front_dropout_right",front.offset(.095F,0,0),front.offset(.0525F,0,0),.025F)
                 ),
                 List.of(
                         new Tube("handlebar",bar.offset(-.36F,0,0),bar.offset(.36F,0,0),.023F),
