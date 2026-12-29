@@ -47,5 +47,12 @@
   "itemGroup.gursky_bike.bikes": "Bikes",
   "itemGroup.gursky_bike.workshop": "Workshop",
   "item.gursky_bike.bmx": "BMX Bike",
-  "item.gursky_bike.dirt_jump": "Dirt Jump Bike"
+  "item.gursky_bike.dirt_jump": "Dirt Jump Bike",
+  "message.gursky_bike.upgrade_not_needed": "This upgrade is already installed or is not better than the current one.",
+  "message.gursky_bike.upgrade_installed": "Upgrade installed successfully!",
+  "message.gursky_bike.part_not_damaged": "This component is not damaged.",
+  "message.gursky_bike.part_replaced": "Component replaced successfully!",
+  "message.gursky_bike.part_repaired": "Component repaired successfully!",
+  "message.gursky_bike.bike_not_damaged": "This bicycle does not need repairs.",
+  "message.gursky_bike.bike_repaired": "Bicycle repaired successfully!"
 }
