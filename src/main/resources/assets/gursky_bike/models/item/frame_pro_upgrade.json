@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/diamond"
+    "layer0": "gursky_bike:item/frame_pro_upgrade"
   }
 }

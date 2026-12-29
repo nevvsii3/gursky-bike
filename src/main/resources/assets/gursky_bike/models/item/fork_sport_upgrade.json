@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/gold_pickaxe"
+    "layer0": "gursky_bike:item/fork_sport_upgrade"
   }
 }
