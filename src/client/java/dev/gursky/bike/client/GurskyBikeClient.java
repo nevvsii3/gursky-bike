@@ -118,9 +118,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
             return;
         }
         Minecraft client = Minecraft.getInstance();
-        int vanillaJumpKey = client.options.keyJump.getKey().getValue();
-        int customJumpKey = bunnyHop.getKey().getValue();
-        if (key != vanillaJumpKey && key != customJumpKey) {
+        // Space is vanilla jump; G is the dedicated conflict-free bike hop key.
+        if (key != InputConstants.KEY_SPACE && key != InputConstants.KEY_G) {
             return;
         }
         if (client.player == null || !(client.player.getVehicle() instanceof BikeEntity)) {
