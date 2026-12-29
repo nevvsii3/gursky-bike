@@ -68,9 +68,14 @@ public final class BikeLogicChecks {
             require(geometry.fork().stream().anyMatch(tube -> tube.partId().equals("fork_stanchion_left"))
                             && geometry.fork().stream().anyMatch(tube -> tube.partId().equals("fork_arch")),
                     name + " must have a modeled suspension fork with stanchions and arch");
+            require(geometry.frame().stream().noneMatch(tube -> tube.partId().contains("peg")),
+                    name + " Dirt Jump must not inherit BMX stunt pegs");
         } else {
             require(geometry.cockpit().stream().anyMatch(tube -> tube.partId().equals("bar_crossbar_pad")),
                     name + " BMX cockpit must include its padded crossbar");
+            require(geometry.frame().stream().anyMatch(tube -> tube.partId().equals("rear_peg_left"))
+                            && geometry.fork().stream().anyMatch(tube -> tube.partId().equals("front_peg_left")),
+                    name + " BMX must have front and rear axle pegs");
         }
         verifyWheelClearance(geometry, name);
         BikeModelGeometry.Tube saddle = geometry.seat().stream()
