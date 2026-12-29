@@ -4,6 +4,7 @@ import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.client.model.BikeMeshBuilder;
 import dev.gursky.bike.client.model.BikeModelGeometry;
 import dev.gursky.bike.entity.BikePassengerPose;
+import dev.gursky.bike.entity.BikeStateSync;
 import dev.gursky.bike.physics.BikeControlInput;
 import dev.gursky.bike.physics.BikeBuildModel;
 import dev.gursky.bike.physics.BikePart;
@@ -34,6 +35,7 @@ public final class BikeLogicChecks {
         verifyCollisionResponse();
         verifyAnimation();
         verifyPassengerAnchor();
+        verifyBikeStateSync();
         verifyWorkshopModels();
         System.out.println("GURSKY_BIKE logic verification passed: geometry, meshes, speed limits, braking, reverse, and animation.");
     }
@@ -347,6 +349,41 @@ public final class BikeLogicChecks {
         require(interpolated.steeringAngle() > 0.0F
                         && interpolated.steeringAngle() < forward.steeringAngle(),
                 "Steering interpolation is not smooth");
+    }
+
+    private static void verifyBikeStateSync() {
+        float[] conditions = {91.4F, 82.6F, 73.2F, 64.8F, 55.1F};
+        int[] tiers = {
+                BikePartTier.SPORT.id(),
+                BikePartTier.PRO.id(),
+                BikePartTier.STOCK.id(),
+                BikePartTier.SPORT.id(),
+                BikePartTier.PRO.id()
+        };
+        long packed = BikeStateSync.pack(97.6F, conditions, tiers);
+        require(Math.abs(BikeStateSync.overallCondition(packed) - 98.0F) <= EPSILON,
+                "Synchronized overall condition must round to whole percentages");
+        for (BikePart part : BikePart.values()) {
+            require(Math.abs(BikeStateSync.partCondition(packed, part)
+                            - Math.round(conditions[part.ordinal()])) <= EPSILON,
+                    "Synchronized component condition was packed into the wrong field: " + part);
+            require(BikeStateSync.partTier(packed, part).id() == tiers[part.ordinal()],
+                    "Synchronized component grade was packed into the wrong field: " + part);
+        }
+        long pristine = BikeStateSync.pristine();
+        require(Math.abs(BikeStateSync.overallCondition(pristine) - 100.0F) <= EPSILON,
+                "New bikes must synchronize as fully repaired");
+        for (BikePart part : BikePart.values()) {
+            require(Math.abs(BikeStateSync.partCondition(pristine, part) - 100.0F) <= EPSILON
+                            && BikeStateSync.partTier(pristine, part) == BikePartTier.STOCK,
+                    "New bikes must synchronize pristine stock components: " + part);
+        }
+        float[] invalidConditions = {-10.0F, 110.0F, Float.NaN, 0.0F, 50.0F};
+        long clamped = BikeStateSync.pack(Float.POSITIVE_INFINITY, invalidConditions, tiers);
+        require(BikeStateSync.overallCondition(clamped) == 0.0F
+                        && BikeStateSync.partCondition(clamped, BikePart.FRAME) == 0.0F
+                        && BikeStateSync.partCondition(clamped, BikePart.FORK) == 100.0F,
+                "Synchronized conditions must clamp out-of-range and non-finite values safely");
     }
 
     private static void verifyPassengerAnchor() {
