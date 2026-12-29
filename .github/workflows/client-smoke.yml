@@ -215,6 +215,21 @@ jobs:
             exit 1
           fi
 
+          for attempt in $(seq 1 30); do
+            if grep -Eq "GURSKY_BIKE_SMOKE_IK_REACH_(OK|FAILED)" client-smoke.log 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          if ! grep -q "GURSKY_BIKE_SMOKE_IK_REACH_OK" client-smoke.log; then
+            tail -n 220 client-smoke.log
+            kill "$client_pid" 2>/dev/null || true
+            kill "$xvfb_pid" 2>/dev/null || true
+            echo "Rider hands or feet could not reach their bicycle controls without stretching."
+            exit 1
+          fi
+
           for attempt in $(seq 1 15); do
             if grep -q "GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED" client-smoke.log 2>/dev/null; then
               break
@@ -296,7 +311,7 @@ jobs:
             exit 1
           fi
 
-          grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_SERVER_MOUNTED|GURSKY_BIKE_SMOKE_MOUSE_LOOK_BLOCKED|GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK|GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK|GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED|GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED" client-smoke.log
+          grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_IK_REACH_OK|GURSKY_BIKE_SMOKE_SERVER_MOUNTED|GURSKY_BIKE_SMOKE_MOUSE_LOOK_BLOCKED|GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK|GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK|GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED|GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED" client-smoke.log
           tail -n 160 client-smoke.log
 
           kill "$client_pid" 2>/dev/null || true
