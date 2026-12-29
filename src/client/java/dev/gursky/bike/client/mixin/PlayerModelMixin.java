@@ -145,10 +145,10 @@ public abstract class PlayerModelMixin {
         BikeModelGeometry geometry = bike.getType() == BikeEntityTypes.DIRT_JUMP
                 ? BikeModelGeometry.dirtJump() : BikeModelGeometry.bmx();
 
-        // Bike +Z is forward, but the vanilla player model faces -Z.
-        // Positive X rotation pushes the torso toward +Z (backwards), which
-        // was the source of the rider appearing to lean away from the bars.
-        // A negative base pitch puts the chest over the stem like a real rider.
+        // Bike +Z is forward, while the vanilla player model faces -Z.
+        // With the torso pivoted at its lower edge, positive X rotation moves
+        // the shoulders/head toward model -Z and over the stem. Negative X
+        // rotation leaned the rider backward, away from the handlebar.
         model.body.xRot = BikeRiderIK.forwardRiderLean(
                 bike.getType() == BikeEntityTypes.DIRT_JUMP) + animation.pitchAngle() * 0.20F;
         model.body.zRot = -animation.leanAngle() * 0.32F;
