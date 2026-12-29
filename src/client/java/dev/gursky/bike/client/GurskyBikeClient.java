@@ -151,7 +151,19 @@ public final class GurskyBikeClient implements ClientModInitializer {
         if (client.player == null || !(client.player.getVehicle() instanceof BikeEntity bike)) {
             return;
         }
-        client.player.setYRot(bike.getYRot());
+        applyRiderCameraHeading(client, bike);
+    }
+
+    /**
+     * Keep the view aligned with the front wheel as well as the chassis.
+     * The visual steering angle is already smoothed by BikeAnimationState;
+     * subtracting it follows the actual left/right handlebar direction in
+     * Minecraft's yaw convention without allowing raw mouse-look to drift.
+     */
+    private static void applyRiderCameraHeading(Minecraft client, BikeEntity bike) {
+        float steeringYaw = (float) Math.toDegrees(
+                getInterpolatedAnimationState(1.0F).steeringAngle());
+        client.player.setYRot(bike.getYRot() - steeringYaw);
         client.player.setXRot(0.0F);
     }
 
@@ -182,13 +194,6 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         wasRidingBike = true;
         BikeEntity bike = (BikeEntity) client.player.getVehicle();
-
-        // Lock the rider's view to the bicycle's forward axis while mounted.
-        // This prevents free mouse-look from separating the camera direction
-        // from the handlebar/bike heading. Once dismounted this stops running,
-        // so vanilla free-look is restored automatically.
-        client.player.setYRot(bike.getYRot());
-        client.player.setXRot(0.0F);
 
         while (hudPosition.consumeClick()) {
             BikeHud.cyclePosition();
@@ -234,5 +239,6 @@ public final class GurskyBikeClient implements ClientModInitializer {
                 manual.isDown(),
                 wheelie.isDown()
         ));
+        applyRiderCameraHeading(client, bike);
     }
 }
