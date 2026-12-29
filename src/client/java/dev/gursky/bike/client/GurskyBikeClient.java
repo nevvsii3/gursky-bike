@@ -5,6 +5,9 @@ import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.sound.BikeSounds;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.entity.BikeEntityTypes;
+import dev.gursky.bike.item.BikeItems;
+import dev.gursky.bike.physics.BikePart;
+import dev.gursky.bike.physics.BikePartTier;
 import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.client.render.BikeEntityRenderer;
 import dev.gursky.bike.network.BikeControlPayload;
@@ -20,6 +23,9 @@ import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Registry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.resources.Identifier;
 
@@ -47,6 +53,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static boolean smokeMountQueued;
     private static boolean smokeBikeReady;
     private static boolean smokeMountDone;
+    private static boolean smokeWorkshopDone;
     private static BikeAnimationState previousAnimationState = BikeAnimationState.REST;
     private static BikeAnimationState animationState = BikeAnimationState.REST;
 
@@ -192,8 +199,9 @@ public final class GurskyBikeClient implements ClientModInitializer {
         server.execute(() -> {
             try {
                 for (var serverPlayer : server.getPlayerList().getPlayers()) {
-                    if (serverPlayer.getVehicle() instanceof BikeEntity) {
+                    if (serverPlayer.getVehicle() instanceof BikeEntity mountedBike) {
                         smokeMountDone = true;
+                        runSmokeWorkshopChecks(serverPlayer, mountedBike);
                         return;
                     }
                     if (serverPlayer.getVehicle() != null) {
@@ -228,6 +236,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
                     if (serverPlayer.startRiding(bike, true, true)) {
                         smokeMountDone = true;
                         GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_SERVER_MOUNTED");
+                        runSmokeWorkshopChecks(serverPlayer, bike);
                         return;
                     }
                 }
@@ -235,6 +244,39 @@ public final class GurskyBikeClient implements ClientModInitializer {
                 smokeMountQueued = false;
             }
         });
+    }
+
+    private static void runSmokeWorkshopChecks(
+            net.minecraft.server.level.ServerPlayer player, BikeEntity bike) {
+        if (smokeWorkshopDone) {
+            return;
+        }
+        smokeWorkshopDone = true;
+        InteractionHand hand = InteractionHand.MAIN_HAND;
+
+        ItemStack upgrade = new ItemStack(BikeItems.WHEELS_PRO_UPGRADE);
+        player.setItemInHand(hand, upgrade);
+        InteractionResult upgradeResult = bike.interact(player, hand, bike.position());
+        if (upgradeResult == InteractionResult.SUCCESS
+                && bike.getPartTier(BikePart.WHEELS) == BikePartTier.PRO
+                && upgrade.isEmpty()) {
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_OK");
+        } else {
+            GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_UPGRADE_INTERACTION_FAILED");
+        }
+
+        ItemStack repairKit = new ItemStack(BikeItems.REPAIR_KIT);
+        player.setItemInHand(hand, repairKit);
+        bike.hurtServer(player.serverLevel(), player.serverLevel().damageSources().generic(), 25.0F);
+        InteractionResult repairResult = bike.interact(player, hand, bike.position());
+        if (repairResult == InteractionResult.SUCCESS
+                && bike.getCondition() >= 99.999F
+                && repairKit.isEmpty()) {
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_OK");
+        } else {
+            GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_REPAIR_INTERACTION_FAILED");
+        }
+        player.setItemInHand(hand, ItemStack.EMPTY);
     }
 
     private static void tickControls(Minecraft client) {
