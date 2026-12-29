@@ -172,52 +172,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                     localAnimation.leanAngle(), (float) Math.toRadians(interpolatedPitch)
             );
         } else {
-            // Use signed velocity projected onto the bike's forward direction.
-            // This keeps unmounted/moving bikes rotating backwards when reversing.
-            double yawRadians = Math.toRadians(entity.getYRot());
-            double forwardX = -Math.sin(yawRadians);
-            double forwardZ = Math.cos(yawRadians);
-            double signedSpeed = entity.getDeltaMovement().x * forwardX
-                    + entity.getDeltaMovement().z * forwardZ;
-            float spin = (float) ((entity.tickCount + renderAlpha) * signedSpeed / geometry.wheelRadius());
-
-            // Remote clients do not receive the rider's raw key state. Rebuild
-            // a presentation-only steering angle from the synchronized yaw
-            // change so other players can still see the fork turn naturally.
-            float yawDelta = entity.getYRot() - entity.yRotO;
-            yawDelta %= 360.0F;
-            if (yawDelta > 180.0F) yawDelta -= 360.0F;
-            if (yawDelta < -180.0F) yawDelta += 360.0F;
-            // Reconstruct the normalized steering input from the server yaw
-            // delta and the same speed-dependent turn rate used by BikeEntity.
-            // This preserves the full fork angle for remote riders and mirrors
-            // correctly in reverse without relying on unavailable key states.
-            double horizontalSpeed = Math.sqrt(entity.getDeltaMovement().x * entity.getDeltaMovement().x
-                    + entity.getDeltaMovement().z * entity.getDeltaMovement().z);
-            var handling = entity.getHandlingProfile();
-            double steeringSpeedFactor = Math.min(1.0D, horizontalSpeed / 0.24D);
-            double steeringAuthority = entity.onGround() ? 1.0D : handling.airControl();
-            double turnRate = handling.steeringRate()
-                    * (0.22D + 0.78D * steeringSpeedFactor) * steeringAuthority;
-            float remoteSteering = 0.0F;
-            // A large airborne yaw delta is a spin, not a handlebar turn.
-            if (turnRate > 1.0E-4D && Math.abs(yawDelta) <= turnRate * 1.75D) {
-                remoteSteering = clamp((float) (-yawDelta / turnRate * 0.55D), -0.55F, 0.55F);
-            }
-            float speedFactor = clamp((float) (Math.abs(signedSpeed) / 0.42D), 0.0F, 1.0F);
-            // Remote viewers do not have the rider's key state. Reconstruct
-            // the same lean from the synchronized steering response instead
-            // of leaving every remotely viewed bicycle perfectly upright.
-            float remoteLean = entity.onGround()
-                    ? -remoteSteering * (0.32F / 0.55F) * speedFactor
-                    : 0.0F;
-            float interpolatedPitch = entity.xRotO
-                    + (entity.getXRot() - entity.xRotO) * renderAlpha;
-            float remotePitch = (float) Math.toRadians(interpolatedPitch);
-            animation = new BikeAnimationState(
-                    spin, spin, spin * 1.72F,
-                    remoteSteering, remoteLean, remotePitch
-            );
+            animation = BikeAnimationState.fromRemoteBike(entity, renderAlpha);
         }
 
         state.frontWheelRotation = animation.frontWheelRotation();
