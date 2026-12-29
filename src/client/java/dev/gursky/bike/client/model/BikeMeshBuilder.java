@@ -292,8 +292,8 @@ public final class BikeMeshBuilder {
                     .orElseThrow(() -> new IllegalArgumentException("Missing " + crankId));
             Vector pedalCenter = vector(crank.end());
             addCylinder(triangles,
-                    new BikeModelGeometry.Vec3(pedalCenter.x() - 0.065F, pedalCenter.y(), pedalCenter.z()),
-                    new BikeModelGeometry.Vec3(pedalCenter.x() + 0.065F, pedalCenter.y(), pedalCenter.z()),
+                    new BikeModelGeometry.Vec3(pedalCenter.x() - 0.045F, pedalCenter.y(), pedalCenter.z()),
+                    new BikeModelGeometry.Vec3(pedalCenter.x() + 0.045F, pedalCenter.y(), pedalCenter.z()),
                     0.024F, 8);
         }
         return new Mesh(triangles);
