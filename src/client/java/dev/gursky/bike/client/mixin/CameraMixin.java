@@ -4,6 +4,7 @@ import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.client.BikeSmokeState;
 import dev.gursky.bike.entity.BikeEntity;
 import net.minecraft.client.Camera;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -38,7 +39,7 @@ public abstract class CameraMixin {
         Minecraft client = Minecraft.getInstance();
         if (!client.options.hideGui || client.player == null
                 || !(client.player.getVehicle() instanceof BikeEntity bike)
-                || client.options.getCameraType().isFirstPerson()) {
+                || client.options.getCameraType() == CameraType.FIRST_PERSON) {
             return;
         }
 
