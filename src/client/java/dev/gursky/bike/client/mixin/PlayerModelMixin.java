@@ -34,7 +34,8 @@ import java.util.Map;
 /**
  * Adds articulated forearm/shin segments and solves rider limbs against the
  * actual grip and pedal positions. Vanilla upper limbs and skin layers remain
- * in use; only their length and joint transforms are adjusted while mounted.
+ * torso/head stay vanilla; mounted arms and legs are replaced by two
+ * skin-mapped six-pixel segments so rendered lengths match the IK skeleton.
  */
 @Mixin(PlayerModel.class)
 public abstract class PlayerModelMixin {
@@ -68,12 +69,12 @@ public abstract class PlayerModelMixin {
         float armWidth = slim ? 3.0F : 4.0F;
         // Split each 12px vanilla limb into two real 6px skinned segments.
         // The old 12px cube plus a 6px forearm/shin produced stretched 18px limbs.
-        gurskyBike$rightUpperArm = createUpperSegment(40, 16, armWidth, 0.0F, false, -2.0F);
-        gurskyBike$leftUpperArm = createUpperSegment(32, 48, armWidth, 0.0F, true, -2.0F);
+        gurskyBike$rightUpperArm = createUpperSegment(40, 16, armWidth, 0.0F, false, 0.0F);
+        gurskyBike$leftUpperArm = createUpperSegment(32, 48, armWidth, 0.0F, true, 0.0F);
         gurskyBike$rightUpperLeg = createUpperSegment(0, 16, 4.0F, 0.0F, false, 0.0F);
         gurskyBike$leftUpperLeg = createUpperSegment(16, 48, 4.0F, 0.0F, true, 0.0F);
-        gurskyBike$rightUpperSleeve = createUpperSegment(40, 32, armWidth, 0.25F, false, -2.0F);
-        gurskyBike$leftUpperSleeve = createUpperSegment(48, 48, armWidth, 0.25F, true, -2.0F);
+        gurskyBike$rightUpperSleeve = createUpperSegment(40, 32, armWidth, 0.25F, false, 0.0F);
+        gurskyBike$leftUpperSleeve = createUpperSegment(48, 48, armWidth, 0.25F, true, 0.0F);
         gurskyBike$rightUpperPants = createUpperSegment(0, 32, 4.0F, 0.25F, false, 0.0F);
         gurskyBike$leftUpperPants = createUpperSegment(0, 48, 4.0F, 0.25F, true, 0.0F);
         gurskyBike$rightForearm = createSegment(40, 22, armWidth, 0.0F, false);
