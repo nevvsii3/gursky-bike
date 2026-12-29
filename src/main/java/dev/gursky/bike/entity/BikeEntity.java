@@ -309,11 +309,25 @@ public final class BikeEntity extends Entity {
         if (damage <= 0.0F) return;
         condition = BikeConditionModel.applyDamage(condition, damage);
         for (BikePart part : BIKE_PARTS) {
-            float current = getPartCondition(part);
             float wear = (float) (BikePartConditionModel.crashWear(damage, part)
                     / bikeBuild.durabilityFactor(part));
-            partConditions.put(part, BikePartConditionModel.applyWear(current, wear));
+            damagePart(part, wear);
         }
+    }
+
+    /**
+     * Applies server-authoritative wear to one replaceable component.
+     * Crash damage and future workshop/environment systems share this path.
+     */
+    public boolean damagePart(BikePart part, float amount) {
+        if (level().isClientSide() || part == null || !Float.isFinite(amount) || amount <= 0.0F) {
+            return false;
+        }
+        float current = getPartCondition(part);
+        float damaged = BikePartConditionModel.applyWear(current, amount);
+        if (damaged >= current) return false;
+        partConditions.put(part, damaged);
+        return true;
     }
 
     /** Mean condition across all replaceable components, normalized to 0..100. */
