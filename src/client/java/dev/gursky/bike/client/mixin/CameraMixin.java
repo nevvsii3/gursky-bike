@@ -72,13 +72,17 @@ public abstract class CameraMixin {
 
         setPosition(cameraX, cameraY, cameraZ);
         setRotation(yaw, pitch);
-        ((Camera) (Object) this).killFrustum();
+        Camera camera = (Camera) (Object) this;
+        camera.killFrustum();
 
         if (!gurskyBike$sideCameraLogged) {
             gurskyBike$sideCameraLogged = true;
+            Vec3 expectedHeadTop = client.player.getPosition(partialTick).add(0.0D, 1.88D, 0.0D);
             GurskyBike.LOGGER.info(
-                    "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED yaw={} pitch={} camera=({}, {}, {}) target=({}, {}, {})",
-                    yaw, pitch, cameraX, cameraY, cameraZ, targetX, targetY, targetZ);
+                    "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED yaw={} pitch={} camera={} forward={} target=({}, {}, {}) expectedHeadTop={} headToTarget={} ",
+                    yaw, pitch, camera.position(), camera.forwardVector(),
+                    targetX, targetY, targetZ, expectedHeadTop,
+                    expectedHeadTop.distanceTo(new Vec3(targetX, targetY, targetZ)));
         }
     }
 }
