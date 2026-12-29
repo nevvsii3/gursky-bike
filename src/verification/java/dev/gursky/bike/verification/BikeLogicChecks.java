@@ -279,18 +279,18 @@ public final class BikeLogicChecks {
     private static void verifyPassengerAnchor() {
         Vec3 origin = Vec3.ZERO;
         Vec3 upright = BikePassengerPose.calculate(origin, 0.0F, 0.0F, 0.0F, false);
-        Vec3 leanedLeft = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, -0.30F, false);
-        Vec3 leanedRight = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, 0.30F, false);
+        Vec3 leanedLeft = BikePassengerPose.calculate(origin, 0.0F, 0.0F, -0.30F, false);
+        Vec3 leanedRight = BikePassengerPose.calculate(origin, 0.0F, 0.0F, 0.30F, false);
         require(Math.abs(leanedLeft.x) > 0.10D && leanedLeft.x > 0.0D,
                 "A left-leaning BMX must move the rider anchor with the saddle");
         require(Math.abs(leanedRight.x) > 0.10D && leanedRight.x < 0.0D,
                 "A right-leaning BMX must mirror the rider anchor");
         require(Math.abs(upright.x) <= EPSILON,
                 "An upright bicycle must not add lateral rider-anchor offset");
-        Vec3 turned = BikeEntity.calculatePassengerAnchor(origin, 90.0F, 0.0F, 0.30F, false);
+        Vec3 turned = BikePassengerPose.calculate(origin, 90.0F, 0.0F, 0.30F, false);
         require(Math.abs(turned.z) > 0.10D,
                 "Rider lean offset must rotate with the bicycle's world yaw");
-        Vec3 pitched = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 12.0F, 0.0F, false);
+        Vec3 pitched = BikePassengerPose.calculate(origin, 0.0F, 12.0F, 0.0F, false);
         require(Math.abs(pitched.z - upright.z) > 0.01D,
                 "Rider anchor must follow bicycle pitch as well as lean");
     }
