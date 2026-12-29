@@ -44,11 +44,11 @@ public abstract class CameraMixin {
         }
 
         double bikeYaw = Math.toRadians(bike.getYRot());
-        // Use the perpendicular to the bicycle's forward axis. The previous
-        // forward-axis offset produced a rear three-quarter view, hiding the
-        // frame triangle and rider contact points behind the rider model.
-        double sideX = Math.sin(bikeYaw);
-        double sideZ = -Math.cos(bikeYaw);
+        // BikeEntity uses forward=(-sin(yaw), cos(yaw)) and right=(cos(yaw), sin(yaw)).
+        // Place the smoke camera on that perpendicular/right axis so yaw=0
+        // produces a true side profile instead of looking down the frame.
+        double sideX = Math.cos(bikeYaw);
+        double sideZ = Math.sin(bikeYaw);
         double cameraX = bike.getX() + sideX * 2.2D;
         double cameraY = bike.getY() + 1.45D;
         double cameraZ = bike.getZ() + sideZ * 2.2D;
