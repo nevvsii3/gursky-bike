@@ -645,7 +645,7 @@ public final class BikeMeshBuilder {
                 // Keep the spokes fine, but thick enough to survive Minecraft's
                 // gameplay-distance rasterization without disappearing into
                 // a black aliasing pattern in third-person views.
-                addCylinder(output, hub, rim, 0.0018F, 6);
+                addCylinder(output, hub, rim, 0.0022F, 6);
             }
         }
     }
