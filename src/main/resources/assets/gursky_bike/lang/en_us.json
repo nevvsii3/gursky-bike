@@ -55,5 +55,5 @@
   "message.gursky_bike.part_repaired": "Component repaired successfully!",
   "message.gursky_bike.bike_not_damaged": "This bicycle does not need repairs.",
   "message.gursky_bike.bike_repaired": "Bicycle repaired successfully!",
-  "message.gursky_bike.pickup_requires_stock_pristine": "Damaged or upgraded bikes cannot be packed yet; their workshop state must be preserved first."
+  "message.gursky_bike.pickup_requires_stock_pristine": "A damaged or upgraded bike cannot be packed because its condition and installed parts would be lost."
 }
