@@ -358,6 +358,20 @@ public final class GurskyBikeClient implements ClientModInitializer {
             GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_BUNNY_HOP_FAILED onGround={} velocityY={}",
                     bike.onGround(), bike.getDeltaMovement().y);
         }
+
+        BikeEntity dirtJump = BikeEntityTypes.DIRT_JUMP.create(
+                player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        if (dirtJump != null) {
+            dirtJump.setPos(bike.getX() + 2.4D, bike.getY(), bike.getZ());
+            dirtJump.setYRot(bike.getYRot());
+            if (player.level().addFreshEntity(dirtJump)) {
+                GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_DIRT_JUMP_SPAWNED");
+            } else {
+                GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_DIRT_JUMP_SPAWN_FAILED");
+            }
+        } else {
+            GurskyBike.LOGGER.error("GURSKY_BIKE_SMOKE_DIRT_JUMP_CREATE_FAILED");
+        }
     }
 
     private static void verifySmokeSpawnItemIds() {
