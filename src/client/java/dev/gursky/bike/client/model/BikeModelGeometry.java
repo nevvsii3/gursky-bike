@@ -156,8 +156,15 @@ public record BikeModelGeometry(
                 List.of(
                         new Tube("steerer",headBottom,headTop,.030F),
                         new Tube("crown_crossbar",headBottom.offset(-.095F,0,0),headBottom.offset(.095F,0,0),.030F),
-                        new Tube("fork_left",headBottom.offset(-.095F,0,0),front.offset(-.095F,0,0),.027F),
-                        new Tube("fork_right",headBottom.offset(.095F,0,0),front.offset(.095F,0,0),.027F),
+                        // A dirt-jump fork has exposed stanchions, chunky lowers and an arch.
+                        new Tube("fork_stanchion_left",headBottom.offset(-.095F,0,0),
+                                new Vec3(-.095F,.40F,1.23F),.019F),
+                        new Tube("fork_stanchion_right",headBottom.offset(.095F,0,0),
+                                new Vec3(.095F,.40F,1.23F),.019F),
+                        new Tube("fork_left",new Vec3(-.095F,.40F,1.23F),front.offset(-.095F,0,0),.027F),
+                        new Tube("fork_right",new Vec3(.095F,.40F,1.23F),front.offset(.095F,0,0),.027F),
+                        new Tube("fork_arch",new Vec3(-.095F,.40F,1.23F),
+                                new Vec3(.095F,.40F,1.23F),.024F),
                         new Tube("front_dropout_left",front.offset(-.095F,0,0),front.offset(-.0525F,0,0),.025F),
                         new Tube("front_dropout_right",front.offset(.095F,0,0),front.offset(.0525F,0,0),.025F)
                 ),
