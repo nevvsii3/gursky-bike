@@ -124,7 +124,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         BikeModelGeometry.Tube headTube = findTube(geometry, "head_tube");
         BikeModelGeometry.Tube crankSpindle = findTube(geometry, "crank_spindle");
         state.steeringPivotY = midpointY(headTube);
-        state.steeringPivotZ = midpointZ(headTube) - geometry.wheelbase() * 0.5F;
+        state.steeringPivotZ = midpointZ(headTube);
         float axisX = headTube.end().x() - headTube.start().x();
         float axisY = headTube.end().y() - headTube.start().y();
         float axisZ = headTube.end().z() - headTube.start().z();
@@ -133,9 +133,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         state.steeringAxisY = axisY / axisLength;
         state.steeringAxisZ = axisZ / axisLength;
         state.crankPivotY = midpointY(crankSpindle);
-        state.crankPivotZ = midpointZ(crankSpindle) - geometry.wheelbase() * 0.5F;
-        state.frontWheelZ = geometry.frontWheel().center().z() - geometry.wheelbase() * 0.5F;
-        state.rearWheelZ = geometry.rearWheel().center().z() - geometry.wheelbase() * 0.5F;
+        state.crankPivotZ = midpointZ(crankSpindle);
+        state.frontWheelZ = geometry.frontWheel().center().z();
+        state.rearWheelZ = geometry.rearWheel().center().z();
         state.frontWheelY = geometry.frontWheel().center().y();
         state.rearWheelY = geometry.rearWheel().center().y();
 
