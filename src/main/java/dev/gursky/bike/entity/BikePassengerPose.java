@@ -19,8 +19,8 @@ public final class BikePassengerPose {
         double saddleY = dirtJump ? 0.725D : 0.625D;
         double saddleZ = dirtJump ? 0.310D : 0.285D;
         // Transform the saddle/pelvis target with the bicycle first, then
-        // subtract the vanilla rider's upright hip-to-feet offset in world Y.
-        double riderHipOffset = 0.90D;
+        // subtract the vanilla player model's hip pivot height in world Y.
+        double riderHipOffset = 0.75D;
         double localY = wheelRadius + saddleY;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitch = Math.toRadians(pitchDegrees);
