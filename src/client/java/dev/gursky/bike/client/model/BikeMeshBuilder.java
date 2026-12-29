@@ -200,7 +200,11 @@ public final class BikeMeshBuilder {
     public static Mesh buildFrontEnd(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.fork());
-        addTubes(triangles, geometry.cockpit());
+        // Grips are submitted separately with a rubber material. Including
+        // them here as well caused coincident duplicate surfaces and visible
+        // z-fighting/dark patches on the handlebar ends.
+        addTubes(triangles, geometry.cockpit().stream()
+                .filter(tube -> !tube.partId().startsWith("grip_")).toList());
         return new Mesh(triangles);
     }
 
