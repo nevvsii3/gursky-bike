@@ -543,6 +543,7 @@ tasks.register("verifyBikeJarAssets") {
     doLast {
         def archive = tasks.named("jar").get().archiveFile.get().asFile
         def requiredTextures = [
+                "assets/gursky_bike/textures/entity/bike_white.png",
                 "assets/gursky_bike/textures/entity/frame_bmx_black.png",
                 "assets/gursky_bike/textures/entity/frame_dirt_jump_blue.png",
                 "assets/gursky_bike/textures/entity/tire_black.png",
@@ -564,7 +565,7 @@ tasks.register("verifyBikeJarAssets") {
                 }
             }
         }
-        println("Verified all eight 128px bike paint/material/inventory textures inside " + archive.name + ".")
+        println("Verified all nine 128px bike paint/material/inventory textures inside " + archive.name + ".")
     }
 }
 
