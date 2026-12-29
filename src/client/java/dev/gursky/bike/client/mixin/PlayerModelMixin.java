@@ -202,10 +202,10 @@ public abstract class PlayerModelMixin {
 
     @Unique
     private static void gurskyBike$anchorBodyAtSaddle(ModelPart body) {
-        // Pivot the torso around its lower edge (pelvis), not its center.
+        // Pivot the torso around its actual lower edge (12px), not its center.
         // Without this compensation the torso rotates off the saddle even
         // though the passenger entity itself is correctly positioned.
-        double pivotY = 6.0D;
+        double pivotY = 12.0D;
         double cosX = Math.cos(body.xRot);
         double sinX = Math.sin(body.xRot);
         double cosZ = Math.cos(body.zRot);
