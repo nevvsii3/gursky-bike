@@ -1,0 +1,45 @@
+package dev.gursky.bike.client.mixin;
+
+import dev.gursky.bike.GurskyBike;
+import dev.gursky.bike.client.render.BikeEntityRenderer;
+import dev.gursky.bike.entity.BikeEntity;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.renderer.GameRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Captures a real post-render framebuffer in CI. X11 root capture is black on
+ * some headless Vulkan drivers, so this asks Minecraft's own screenshot path
+ * to read the finished render target after both bikes and the mounted rider
+ * have actually been submitted.
+ */
+@Mixin(GameRenderer.class)
+public abstract class GameRendererMixin {
+    @Unique
+    private boolean gurskyBike$smokeScreenshotCaptured;
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void gurskyBike$captureRenderedBikeScene(CallbackInfo callback) {
+        if (!Boolean.getBoolean("gursky_bike.smokeTest") || gurskyBike$smokeScreenshotCaptured) {
+            return;
+        }
+
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null
+                || !(client.player.getVehicle() instanceof BikeEntity)
+                || client.options.getCameraType() == CameraType.FIRST_PERSON
+                || !BikeEntityRenderer.smokeVisualReady()) {
+            return;
+        }
+
+        gurskyBike$smokeScreenshotCaptured = true;
+        Screenshot.grab(client, false);
+        GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_FRAMEBUFFER_CAPTURE_REQUESTED");
+    }
+}
