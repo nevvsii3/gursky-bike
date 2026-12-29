@@ -45,6 +45,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh BMX_COCKPIT = BikeMeshBuilder.buildCockpit(BMX);
     private static final BikeMeshBuilder.Mesh BMX_GRIPS = BikeMeshBuilder.buildGrips(BMX);
     private static final BikeMeshBuilder.Mesh BMX_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_PEDALS = BikeMeshBuilder.buildPedals(BMX);
     private static final BikeMeshBuilder.Mesh BMX_CHAIN = BikeMeshBuilder.buildChain(BMX);
     private static final BikeMeshBuilder.Mesh BMX_FRONT_WHEEL = BikeMeshBuilder.buildWheel(BMX.frontWheel());
     private static final BikeMeshBuilder.Mesh BMX_FRONT_SPOKES = BikeMeshBuilder.buildWheelStructure(BMX.frontWheel());
@@ -66,6 +67,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh DJ_COCKPIT = BikeMeshBuilder.buildCockpit(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_GRIPS = BikeMeshBuilder.buildGrips(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_PEDALS = BikeMeshBuilder.buildPedals(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_CHAIN = BikeMeshBuilder.buildChain(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_FRONT_WHEEL = BikeMeshBuilder.buildWheel(DIRT_JUMP.frontWheel());
     private static final BikeMeshBuilder.Mesh DJ_FRONT_SPOKES = BikeMeshBuilder.buildWheelStructure(DIRT_JUMP.frontWheel());
@@ -88,6 +90,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             {BMX_FORK, BMX_COCKPIT, BMX_FRONT_CALIPER};
     private static final BikeMeshBuilder.Mesh[] DJ_STEERING_GROUP =
             {DJ_FORK, DJ_COCKPIT, DJ_FRONT_CALIPER};
+    private static final BikeMeshBuilder.Mesh[] BMX_DRIVETRAIN_GROUP = {BMX_DRIVETRAIN, BMX_PEDALS};
+    private static final BikeMeshBuilder.Mesh[] DJ_DRIVETRAIN_GROUP = {DJ_DRIVETRAIN, DJ_PEDALS};
     private static final BikeMeshBuilder.Mesh[] BMX_GRIP_GROUP = {BMX_GRIPS};
     private static final BikeMeshBuilder.Mesh[] DJ_GRIP_GROUP = {DJ_GRIPS};
     private static final BikeMeshBuilder.Mesh[] BMX_FRONT_WHEEL_GROUP =
@@ -237,7 +241,6 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
                        net.minecraft.client.renderer.state.level.CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
 
-        BikeMeshBuilder.Mesh drivetrain = state.dirtJump ? DJ_DRIVETRAIN : BMX_DRIVETRAIN;
         int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
 
         poseStack.pushPose();
@@ -289,7 +292,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(0.0F, state.crankPivotY, state.crankPivotZ);
         poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.crankRotation)));
         poseStack.translate(0.0F, -state.crankPivotY, -state.crankPivotZ);
-        submitMesh(drivetrain, poseStack, collector, state.lightCoords, METAL_COLOR);
+        submitMeshes(state.dirtJump ? DJ_DRIVETRAIN_GROUP : BMX_DRIVETRAIN_GROUP,
+                new int[]{METAL_COLOR, 0xFF17191D}, poseStack, collector, state.lightCoords);
         poseStack.popPose();
 
         // Wheels spin around their X-axis hubs; the front assembly also follows fork steering.
