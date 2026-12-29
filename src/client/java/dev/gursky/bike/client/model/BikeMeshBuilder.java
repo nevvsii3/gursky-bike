@@ -196,15 +196,26 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
-    /** Steering assembly: fork, stem, and handlebar. */
-    public static Mesh buildFrontEnd(BikeModelGeometry geometry) {
+    /** Fork legs and crown, separated so the fork can use its own finish. */
+    public static Mesh buildFork(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.fork());
-        // Grips are submitted separately with a rubber material. Including
-        // them here as well caused coincident duplicate surfaces and visible
-        // z-fighting/dark patches on the handlebar ends.
+        return new Mesh(triangles);
+    }
+
+    /** Stem, handlebar and brake levers, excluding independently colored grips. */
+    public static Mesh buildCockpit(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.cockpit().stream()
                 .filter(tube -> !tube.partId().startsWith("grip_")).toList());
+        return new Mesh(triangles);
+    }
+
+    /** Steering assembly compatibility mesh, excluding separately rendered grips. */
+    public static Mesh buildFrontEnd(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
+        triangles.addAll(buildFork(geometry).triangles());
+        triangles.addAll(buildCockpit(geometry).triangles());
         return new Mesh(triangles);
     }
 
