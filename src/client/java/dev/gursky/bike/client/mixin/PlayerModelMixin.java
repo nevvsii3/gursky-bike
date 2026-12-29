@@ -44,7 +44,7 @@ public abstract class PlayerModelMixin {
         HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
         BikeAnimationState animation = rider == client.player
                 ? GurskyBikeClient.getInterpolatedAnimationState(0.5F)
-                : BikeAnimationState.REST;
+                : BikeAnimationState.fromRemoteBike(bike, 0.5F);
         float steering = animation.steeringAngle();
         float lean = animation.leanAngle();
         float pedalPhase = animation.crankRotation();
