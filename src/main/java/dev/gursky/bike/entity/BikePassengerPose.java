@@ -23,7 +23,11 @@ public final class BikePassengerPose {
         // shoulder pivot; its lower edge is therefore 0.75 blocks above the
         // passenger feet, not 1.125. Align that actual lower edge with the
         // padded saddle crown so the pelvis cannot sink below the seat.
-        double riderHipOffset = 0.75D;
+        // Minecraft applies the player's own riding offset after this anchor.
+        // Keep only the residual torso-to-feet offset here; subtracting the full
+        // 0.75 blocks double-counted that vanilla offset and sank the rider below
+        // the ground (confirmed by the in-game smoke coordinates).
+        double riderHipOffset = 0.15D;
         double localY = wheelRadius + saddleY + 0.041D;
         double localZ = saddleZ - wheelbase * 0.5D;
         double pitch = Math.toRadians(pitchDegrees);
