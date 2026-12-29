@@ -1,6 +1,9 @@
 package dev.gursky.bike.client.mixin;
 
 import dev.gursky.bike.entity.BikeEntity;
+import dev.gursky.bike.entity.BikeEntityTypes;
+import dev.gursky.bike.client.GurskyBikeClient;
+import dev.gursky.bike.client.model.BikeAnimationState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -38,21 +41,29 @@ public abstract class PlayerModelMixin {
             return;
         }
 
-        // Bring both hands forward to the grips, keep the elbows slightly
-        // relaxed, and angle the torso into a compact BMX/DJ riding stance.
-        body.xRot = 0.12F;
-        rightArm.xRot = -1.28F;
-        leftArm.xRot = -1.28F;
-        rightArm.yRot = -0.12F;
-        leftArm.yRot = 0.12F;
+        BikeEntity bike = (BikeEntity) client.player.getVehicle();
+        BikeAnimationState animation = GurskyBikeClient.getInterpolatedAnimationState(0.5F);
+        float steering = animation.steeringAngle();
+        float lean = animation.leanAngle();
+        float pedalPhase = animation.crankRotation();
+        float pedalSwing = (float) Math.sin(pedalPhase) * 0.24F;
+        float armPitch = bike.getType() == BikeEntityTypes.DIRT_JUMP ? -1.25F : -1.30F;
+
+        // Both hands reach the grips. The wrists subtly follow the handlebar
+        // angle while the torso leans with the bicycle instead of staying rigid.
+        body.xRot = 0.12F + animation.pitchAngle() * 0.28F;
+        body.zRot = -lean * 0.32F;
+        rightArm.xRot = armPitch;
+        leftArm.xRot = armPitch;
+        rightArm.yRot = -0.12F + steering * 0.22F;
+        leftArm.yRot = 0.12F + steering * 0.22F;
         rightArm.zRot = -0.08F;
         leftArm.zRot = 0.08F;
 
-        // Vanilla passenger legs hang too vertically for a bicycle. Rotate
-        // them forward toward the crank; the animated crank/pedals remain
-        // independently driven by bike speed.
-        rightLeg.xRot = -1.08F;
-        leftLeg.xRot = -1.08F;
+        // The vanilla player model has no knee joint, so use a compact
+        // alternating pedal stroke rather than leaving the legs dangling.
+        rightLeg.xRot = -1.08F + pedalSwing;
+        leftLeg.xRot = -1.08F - pedalSwing;
         rightLeg.yRot = -0.10F;
         leftLeg.yRot = 0.10F;
         rightLeg.zRot = 0.015F;
