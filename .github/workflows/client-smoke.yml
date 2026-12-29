@@ -250,10 +250,11 @@ jobs:
           # Ask Minecraft to capture its own framebuffer. X11 root capture can
           # stay black with a headless Vulkan swapchain even when the game is
           # rendering correctly, while F2 reads the actual in-game frame.
+          mkdir -p run/screenshots
           xdotool key --clearmodifiers F2
           screenshot=""
           for attempt in $(seq 1 15); do
-            screenshot="$(find run/screenshots -maxdepth 1 -type f -name '*.png' -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
+            screenshot="$(find run/screenshots -maxdepth 1 -type f -name '*.png' -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
             if [ -n "$screenshot" ] && [ -s "$screenshot" ]; then
               cp "$screenshot" /tmp/gursky-bike-smoke.png
               break
