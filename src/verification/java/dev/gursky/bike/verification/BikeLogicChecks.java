@@ -3,6 +3,7 @@ package dev.gursky.bike.verification;
 import dev.gursky.bike.client.model.BikeAnimationState;
 import dev.gursky.bike.client.model.BikeMeshBuilder;
 import dev.gursky.bike.client.model.BikeModelGeometry;
+import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.physics.BikeControlInput;
 import dev.gursky.bike.physics.BikeBuildModel;
 import dev.gursky.bike.physics.BikePart;
@@ -31,6 +32,7 @@ public final class BikeLogicChecks {
         verifySteering(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
         verifyCollisionResponse();
         verifyAnimation();
+        verifyPassengerAnchor();
         verifyWorkshopModels();
         System.out.println("GURSKY_BIKE logic verification passed: geometry, meshes, speed limits, braking, reverse, and animation.");
     }
@@ -252,6 +254,25 @@ public final class BikeLogicChecks {
         require(interpolated.steeringAngle() > 0.0F
                         && interpolated.steeringAngle() < forward.steeringAngle(),
                 "Steering interpolation is not smooth");
+    }
+
+    private static void verifyPassengerAnchor() {
+        Vec3 origin = Vec3.ZERO;
+        Vec3 upright = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, 0.0F, false);
+        Vec3 leanedLeft = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, 0.30F, false);
+        Vec3 leanedRight = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 0.0F, -0.30F, false);
+        require(Math.abs(leanedLeft.x) > 0.10D && leanedLeft.x < 0.0D,
+                "A left-leaning BMX must move the rider anchor with the saddle");
+        require(Math.abs(leanedRight.x) > 0.10D && leanedRight.x > 0.0D,
+                "A right-leaning BMX must mirror the rider anchor");
+        require(Math.abs(upright.x) <= EPSILON,
+                "An upright bicycle must not add lateral rider-anchor offset");
+        Vec3 turned = BikeEntity.calculatePassengerAnchor(origin, 90.0F, 0.0F, 0.30F, false);
+        require(Math.abs(turned.z) > 0.10D,
+                "Rider lean offset must rotate with the bicycle's world yaw");
+        Vec3 pitched = BikeEntity.calculatePassengerAnchor(origin, 0.0F, 12.0F, 0.0F, false);
+        require(Math.abs(pitched.z - upright.z) > 0.01D,
+                "Rider anchor must follow bicycle pitch as well as lean");
     }
 
     private static void verifyWorkshopModels() {
