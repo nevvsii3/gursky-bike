@@ -44,7 +44,7 @@ jobs:
 
           timeout 150s xvfb-run -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
             env LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 VK_ICD_FILENAMES="$vulkan_icd" \
-            gradle runClient --no-daemon > client-smoke.log 2>&1
+            JAVA_TOOL_OPTIONS="-Dmixin.debug.verbose=true" gradle runClient --no-daemon > client-smoke.log 2>&1
           launch_status=$?
           set -e
 
@@ -57,6 +57,16 @@ jobs:
 
           if grep -Eq "MixinApplyError|InvalidInjectionException|Critical injection failure|Error loading class|Failed to create backend OpenGL|Failed to create backend Vulkan" client-smoke.log; then
             echo "A client mixin failed during startup."
+            exit 1
+          fi
+
+          if ! grep -q "MouseHandlerMixin" client-smoke.log; then
+            echo "The mouse camera-lock mixin was not applied."
+            exit 1
+          fi
+
+          if ! grep -q "PlayerModelMixin" client-smoke.log; then
+            echo "The player riding-pose mixin was not applied."
             exit 1
           fi
 
