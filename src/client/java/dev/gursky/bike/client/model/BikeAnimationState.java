@@ -42,6 +42,18 @@ public record BikeAnimationState(
         return chassisYawDegrees - (float) Math.toDegrees(steeringAngleRadians);
     }
 
+    /** Smooths a heading along the shortest angular path, including the 0/360 seam. */
+    public static float smoothHeading(float current, float target, float factor) {
+        if (!Float.isFinite(current) || !Float.isFinite(target)) {
+            return Float.isFinite(current) ? current : 0.0F;
+        }
+        float alpha = finiteClamp(factor, 0.0F, 1.0F);
+        float difference = (target - current) % 360.0F;
+        if (difference > 180.0F) difference -= 360.0F;
+        if (difference < -180.0F) difference += 360.0F;
+        return current + difference * alpha;
+    }
+
     /**
      * Reconstructs presentation angles for a bike whose rider input is not
      * available to this client (for example, another player's bike).
