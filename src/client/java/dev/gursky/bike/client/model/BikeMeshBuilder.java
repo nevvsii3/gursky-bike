@@ -12,9 +12,9 @@ import java.util.List;
  */
 public final class BikeMeshBuilder {
     private static final int TUBE_SIDES = 10;
-    private static final int TIRE_SEGMENTS = 24;
-    private static final int TIRE_CROSS_SECTION = 6;
-    private static final int TREAD_SEGMENTS = 40;
+    private static final int TIRE_SEGMENTS = 48;
+    private static final int TIRE_CROSS_SECTION = 8;
+    private static final int TREAD_SEGMENTS = 64;
 
     private BikeMeshBuilder() {
     }
@@ -453,6 +453,20 @@ public final class BikeMeshBuilder {
             Vertex e0 = vertex(vector(end).add(n0.scale(radius)), n0);
             Vertex e1 = vertex(vector(end).add(n1.scale(radius)), n1);
             quad(output, s0, s1, e1, e0);
+
+            // Close both ends of every structural tube. Open-ended cylinders
+            // expose their hollow interior at frame junctions and read as
+            // unfinished / transparent geometry in close third-person views.
+            Vector startNormal = direction.scale(-1.0F);
+            Vector endNormal = direction;
+            Vertex startCenter = vertex(vector(start), startNormal);
+            Vertex endCenter = vertex(vector(end), endNormal);
+            Vertex startCap0 = vertex(vector(start).add(n0.scale(radius)), startNormal);
+            Vertex startCap1 = vertex(vector(start).add(n1.scale(radius)), startNormal);
+            Vertex endCap0 = vertex(vector(end).add(n0.scale(radius)), endNormal);
+            Vertex endCap1 = vertex(vector(end).add(n1.scale(radius)), endNormal);
+            addOutwardTriangle(output, startCenter, startCap0, startCap1);
+            addOutwardTriangle(output, endCenter, endCap1, endCap0);
         }
     }
 
