@@ -96,7 +96,7 @@ public final class BikeEntity extends Entity {
     protected AABB makeBoundingBox(Vec3 position) {
         boolean dirtJump = getType() == BikeEntityTypes.DIRT_JUMP;
         double wheelbase = dirtJump ? 1.34D : 1.18D;
-        double wheelRadius = dirtJump ? 0.37D : 0.34D;
+        double wheelRadius = dirtJump ? 0.330D : 0.255D;
         double halfLength = wheelbase * 0.5D + wheelRadius + 0.06D;
         // Include the widest handlebar ends, not just the tire sidewalls.
         double halfWidth = dirtJump ? 0.425D : 0.38D;
@@ -114,38 +114,23 @@ public final class BikeEntity extends Entity {
     /** Place the rider above the frame, aligned with the saddle instead of inside the bike. */
     @Override
     public Vec3 getPassengerRidingPosition(Entity passenger) {
-        // The saddle sits behind the entity origin in model space. Rotate that
-        // local offset with the bike so the rider stays centered over the seat.
-        // Match the exact saddle coordinates in BikeModelGeometry after the
-        // renderer's wheel-radius lift and wheelbase centering transform.
-        boolean dirtJump = getType() == dev.gursky.bike.entity.BikeEntityTypes.DIRT_JUMP;
-        Vec3 saddleOffset = dirtJump
-                ? new Vec3(0.0D, 1.365D, -0.495D)
-                : new Vec3(0.0D, 1.275D, -0.43D);
-
-        // The rendered frame pitches around its origin during manuals, wheelies,
-        // and landings. Rotate the passenger anchor by the same pitch before yaw;
-        // otherwise the bike tilts under the rider while the rider stays at the
-        // old world-space seat height and visibly slides away from the saddle.
+        // Fixed saddle anchors in the exact same coordinate frame as the renderer.
+        // Never derive mount position from steering, lean history, tick count or passenger ID.
+        boolean dirtJump = getType() == BikeEntityTypes.DIRT_JUMP;
+        double wheelRadius = dirtJump ? 0.330D : 0.255D;
+        double wheelbase = dirtJump ? 1.30D : 1.12D;
+        double saddleY = dirtJump ? 0.725D : 0.625D;
+        double saddleZ = dirtJump ? 0.310D : 0.285D;
         double pitch = Math.toRadians(getXRot());
-        double pitchCos = Math.cos(pitch);
-        double pitchSin = Math.sin(pitch);
-        double pitchedY = saddleOffset.y * pitchCos - saddleOffset.z * pitchSin;
-        double pitchedZ = saddleOffset.y * pitchSin + saddleOffset.z * pitchCos;
-
-        // Renderer order is pitch, then lean, then yaw. The smoothed lean
-        // state is advanced on both sides from the synchronized chassis turn.
-        double leanCos = Math.cos(passengerLeanAngle);
-        double leanSin = Math.sin(passengerLeanAngle);
-        double leanedX = -pitchedY * leanSin;
-        double leanedY = pitchedY * leanCos;
-        double yawRadians = -Math.toRadians(getYRot());
-        double yawCos = Math.cos(yawRadians);
-        double yawSin = Math.sin(yawRadians);
+        double localY = wheelRadius + saddleY;
+        double localZ = saddleZ - wheelbase * 0.5D;
+        double pitchedY = localY * Math.cos(pitch) - localZ * Math.sin(pitch);
+        double pitchedZ = localY * Math.sin(pitch) + localZ * Math.cos(pitch);
+        double yaw = -Math.toRadians(getYRot());
         return position().add(
-                leanedX * yawCos + pitchedZ * yawSin,
-                leanedY,
-                -leanedX * yawSin + pitchedZ * yawCos
+                pitchedZ * Math.sin(yaw),
+                pitchedY,
+                pitchedZ * Math.cos(yaw)
         );
     }
 
@@ -156,7 +141,7 @@ public final class BikeEntity extends Entity {
      */
     private void updatePassengerLeanAngle() {
         if (getPassengers().isEmpty()) {
-            passengerLeanAngle += (0.0F - passengerLeanAngle) * 0.16F;
+            passengerLeanAngle = 0.0F;
             return;
         }
         double bikeYaw = Math.toRadians(getYRot());
@@ -687,7 +672,7 @@ public final class BikeEntity extends Entity {
             }
             // Filter packet-level steering changes on the authoritative simulation.
             // This prevents one-tick left/right key edges from snapping the chassis.
-            smoothedSteeringInput += (controlInput.steering() - smoothedSteeringInput) * 0.24F;
+            smoothedSteeringInput += (controlInput.steering() - smoothedSteeringInput) * 0.16F;
             if (Math.abs(smoothedSteeringInput) < 0.012F) smoothedSteeringInput = 0.0F;
             BikeControlInput smoothInput = new BikeControlInput(
                     controlInput.throttle(), smoothedSteeringInput, controlInput.braking(),
