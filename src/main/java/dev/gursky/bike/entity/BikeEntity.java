@@ -1,5 +1,6 @@
 package dev.gursky.bike.entity;
 
+import dev.gursky.bike.GurskyBike;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
