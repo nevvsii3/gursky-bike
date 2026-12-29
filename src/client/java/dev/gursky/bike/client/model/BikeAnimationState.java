@@ -92,6 +92,26 @@ public record BikeAnimationState(
     }
 
     /**
+     * Keep the rendered fork and rider lean tied to the authoritative chassis
+     * yaw change. Local key intent can arrive one client tick before the server
+     * applies it; using that intent directly makes the fork, frame and passenger
+     * anchor disagree during turns. Wheel and crank phases remain client-driven.
+     */
+    public static BikeAnimationState alignSteeringToVehicle(
+            BikeAnimationState local, BikeEntity bike, float partialTick) {
+        BikeAnimationState wheelState = local == null ? REST : local;
+        BikeAnimationState vehicleState = fromRemoteBike(bike, partialTick);
+        return new BikeAnimationState(
+                wheelState.frontWheelRotation(),
+                wheelState.rearWheelRotation(),
+                wheelState.crankRotation(),
+                vehicleState.steeringAngle(),
+                vehicleState.leanAngle(),
+                vehicleState.pitchAngle()
+        );
+    }
+
+    /**
      * Interpolates presentation values between the previous and current client
      * tick. Rotational channels use the shortest angular path across wraparound.
      */
