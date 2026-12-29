@@ -15,18 +15,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
     @Unique private static boolean gurskyBike$smokeMouseLockLogged;
+    @Unique private static boolean gurskyBike$smokeThirdPersonLookLogged;
 
     @Inject(method = "turnPlayer(D)V", at = @At("HEAD"), cancellable = true)
     private void gurskyBike$cancelFreeLook(double movementTime, CallbackInfo callback) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player != null
-                && client.options.getCameraType() == CameraType.FIRST_PERSON
-                && client.player.getVehicle() instanceof BikeEntity) {
+        if (client.player == null || !(client.player.getVehicle() instanceof BikeEntity)) {
+            return;
+        }
+        if (client.options.getCameraType() == CameraType.FIRST_PERSON) {
             callback.cancel();
             if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokeMouseLockLogged) {
                 gurskyBike$smokeMouseLockLogged = true;
-                GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_MOUSE_LOOK_BLOCKED");
+                GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_FIRST_PERSON_MOUSE_LOCKED");
             }
+        } else if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokeThirdPersonLookLogged) {
+            gurskyBike$smokeThirdPersonLookLogged = true;
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_THIRD_PERSON_LOOK_ALLOWED");
         }
     }
 }
