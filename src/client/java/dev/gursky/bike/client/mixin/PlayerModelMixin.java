@@ -40,6 +40,14 @@ import java.util.Map;
 public abstract class PlayerModelMixin {
     @Shadow @Final @Mutable private List<ModelPart> bodyParts;
 
+    @Unique private ModelPart gurskyBike$rightUpperArm;
+    @Unique private ModelPart gurskyBike$leftUpperArm;
+    @Unique private ModelPart gurskyBike$rightUpperLeg;
+    @Unique private ModelPart gurskyBike$leftUpperLeg;
+    @Unique private ModelPart gurskyBike$rightUpperSleeve;
+    @Unique private ModelPart gurskyBike$leftUpperSleeve;
+    @Unique private ModelPart gurskyBike$rightUpperPants;
+    @Unique private ModelPart gurskyBike$leftUpperPants;
     @Unique private ModelPart gurskyBike$rightForearm;
     @Unique private ModelPart gurskyBike$leftForearm;
     @Unique private ModelPart gurskyBike$rightShin;
@@ -58,6 +66,16 @@ public abstract class PlayerModelMixin {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void gurskyBike$createArticulatedParts(ModelPart root, boolean slim, CallbackInfo callback) {
         float armWidth = slim ? 3.0F : 4.0F;
+        // Split each 12px vanilla limb into two real 6px skinned segments.
+        // The old 12px cube plus a 6px forearm/shin produced stretched 18px limbs.
+        gurskyBike$rightUpperArm = createUpperSegment(40, 16, armWidth, 0.0F, false, -2.0F);
+        gurskyBike$leftUpperArm = createUpperSegment(32, 48, armWidth, 0.0F, true, -2.0F);
+        gurskyBike$rightUpperLeg = createUpperSegment(0, 16, 4.0F, 0.0F, false, 0.0F);
+        gurskyBike$leftUpperLeg = createUpperSegment(16, 48, 4.0F, 0.0F, true, 0.0F);
+        gurskyBike$rightUpperSleeve = createUpperSegment(40, 32, armWidth, 0.25F, false, -2.0F);
+        gurskyBike$leftUpperSleeve = createUpperSegment(48, 48, armWidth, 0.25F, true, -2.0F);
+        gurskyBike$rightUpperPants = createUpperSegment(0, 32, 4.0F, 0.25F, false, 0.0F);
+        gurskyBike$leftUpperPants = createUpperSegment(0, 48, 4.0F, 0.25F, true, 0.0F);
         gurskyBike$rightForearm = createSegment(40, 22, armWidth, 0.0F, false);
         gurskyBike$leftForearm = createSegment(32, 54, armWidth, 0.0F, true);
         gurskyBike$rightShin = createSegment(0, 22, 4.0F, 0.0F, false);
@@ -69,6 +87,14 @@ public abstract class PlayerModelMixin {
         gurskyBike$leftShinPants = createSegment(0, 54, 4.0F, 0.25F, true);
 
         List<ModelPart> expandedParts = new ArrayList<>(bodyParts);
+        expandedParts.add(gurskyBike$rightUpperArm);
+        expandedParts.add(gurskyBike$leftUpperArm);
+        expandedParts.add(gurskyBike$rightUpperLeg);
+        expandedParts.add(gurskyBike$leftUpperLeg);
+        expandedParts.add(gurskyBike$rightUpperSleeve);
+        expandedParts.add(gurskyBike$leftUpperSleeve);
+        expandedParts.add(gurskyBike$rightUpperPants);
+        expandedParts.add(gurskyBike$leftUpperPants);
         expandedParts.add(gurskyBike$rightForearm);
         expandedParts.add(gurskyBike$leftForearm);
         expandedParts.add(gurskyBike$rightShin);
@@ -79,6 +105,21 @@ public abstract class PlayerModelMixin {
         expandedParts.add(gurskyBike$leftShinPants);
         bodyParts = expandedParts;
         gurskyBike$hideArticulatedParts();
+    }
+
+    @Unique
+    private static ModelPart createUpperSegment(int textureX, int textureY, float width,
+                                                float grow, boolean mirror, float yOffset) {
+        ModelPart.Cube cube = new ModelPart.Cube(
+                textureX, textureY,
+                -width * 0.5F, yOffset, -2.0F,
+                width, 6.0F, 4.0F,
+                grow, grow, grow,
+                mirror, 64.0F, 64.0F,
+                EnumSet.allOf(Direction.class));
+        ModelPart part = new ModelPart(List.of(cube), Map.of());
+        part.setPos(0.0F, 0.0F, 0.0F);
+        return part;
     }
 
     @Unique
@@ -98,6 +139,14 @@ public abstract class PlayerModelMixin {
 
     @Unique
     private void gurskyBike$hideArticulatedParts() {
+        gurskyBike$rightUpperArm.visible = false;
+        gurskyBike$leftUpperArm.visible = false;
+        gurskyBike$rightUpperLeg.visible = false;
+        gurskyBike$leftUpperLeg.visible = false;
+        gurskyBike$rightUpperSleeve.visible = false;
+        gurskyBike$leftUpperSleeve.visible = false;
+        gurskyBike$rightUpperPants.visible = false;
+        gurskyBike$leftUpperPants.visible = false;
         gurskyBike$rightForearm.visible = false;
         gurskyBike$leftForearm.visible = false;
         gurskyBike$rightShin.visible = false;
@@ -125,6 +174,25 @@ public abstract class PlayerModelMixin {
             gurskyBike$hideArticulatedParts();
             return;
         }
+
+        // Replace the unsplit 12px vanilla limbs with matching 6px upper and
+        // 6px lower meshes while mounted, keeping rendered geometry equal to IK.
+        model.rightArm.visible = false;
+        model.leftArm.visible = false;
+        model.rightLeg.visible = false;
+        model.leftLeg.visible = false;
+        model.rightSleeve.visible = false;
+        model.leftSleeve.visible = false;
+        model.rightPants.visible = false;
+        model.leftPants.visible = false;
+        gurskyBike$rightUpperArm.visible = true;
+        gurskyBike$leftUpperArm.visible = true;
+        gurskyBike$rightUpperLeg.visible = true;
+        gurskyBike$leftUpperLeg.visible = true;
+        gurskyBike$rightUpperSleeve.visible = true;
+        gurskyBike$leftUpperSleeve.visible = true;
+        gurskyBike$rightUpperPants.visible = true;
+        gurskyBike$leftUpperPants.visible = true;
 
         // A mounted rider must never inherit hidden part flags from a previous
         // render pass (armor/skin model reuse can leave visibility toggles behind).
@@ -234,14 +302,18 @@ public abstract class PlayerModelMixin {
             }
         }
 
-        double rightArmReachError = applyLimb(model.rightArm, model.rightSleeve, gurskyBike$rightForearm,
-                gurskyBike$rightForearmSleeve, rightGrip, new Vec3(-1.0D, 0.0D, 0.18D), 6.0D);
-        double leftArmReachError = applyLimb(model.leftArm, model.leftSleeve, gurskyBike$leftForearm,
-                gurskyBike$leftForearmSleeve, leftGrip, new Vec3(1.0D, 0.0D, 0.18D), 6.0D);
-        double rightLegReachError = applyLimb(model.rightLeg, model.rightPants, gurskyBike$rightShin,
-                gurskyBike$rightShinPants, rightPedal, BikeRiderIK.forwardKneeBendHint(-0.25D), 6.0D);
-        double leftLegReachError = applyLimb(model.leftLeg, model.leftPants, gurskyBike$leftShin,
-                gurskyBike$leftShinPants, leftPedal, BikeRiderIK.forwardKneeBendHint(0.25D), 6.0D);
+        double rightArmReachError = applyLimb(gurskyBike$rightUpperArm, gurskyBike$rightUpperSleeve,
+                gurskyBike$rightForearm, gurskyBike$rightForearmSleeve, rightGrip,
+                new Vec3(-1.0D, 0.0D, 0.18D), 6.0D);
+        double leftArmReachError = applyLimb(gurskyBike$leftUpperArm, gurskyBike$leftUpperSleeve,
+                gurskyBike$leftForearm, gurskyBike$leftForearmSleeve, leftGrip,
+                new Vec3(1.0D, 0.0D, 0.18D), 6.0D);
+        double rightLegReachError = applyLimb(gurskyBike$rightUpperLeg, gurskyBike$rightUpperPants,
+                gurskyBike$rightShin, gurskyBike$rightShinPants, rightPedal,
+                BikeRiderIK.forwardKneeBendHint(-0.25D), 6.0D);
+        double leftLegReachError = applyLimb(gurskyBike$leftUpperLeg, gurskyBike$leftUpperPants,
+                gurskyBike$leftShin, gurskyBike$leftShinPants, leftPedal,
+                BikeRiderIK.forwardKneeBendHint(0.25D), 6.0D);
 
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$ikReachSmokeLogged) {
             gurskyBike$ikReachSmokeLogged = true;
