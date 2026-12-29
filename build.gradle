@@ -560,7 +560,7 @@ tasks.register("verifyBikeJarAssets") {
                 }
                 def image = javax.imageio.ImageIO.read(zip.getInputStream(entry))
                 if (image == null || image.width < 128 || image.height < 128) {
-                    throw new GradleException("Distributable JAR contains an invalid/low-resolution texture: " + entryName")
+                    throw new GradleException("Distributable JAR contains an invalid/low-resolution texture: " + entryName)
                 }
             }
         }
