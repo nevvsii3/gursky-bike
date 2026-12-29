@@ -9,6 +9,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Final;
@@ -36,12 +37,11 @@ public abstract class PlayerModelMixin {
             return;
         }
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || state.id != client.player.getId()
-                || !(client.player.getVehicle() instanceof BikeEntity)) {
+        if (client.level == null
+                || !(client.level.getEntity(state.id) instanceof Player rider)
+                || !(rider.getVehicle() instanceof BikeEntity bike)) {
             return;
         }
-
-        BikeEntity bike = (BikeEntity) client.player.getVehicle();
         BikeAnimationState animation = GurskyBikeClient.getInterpolatedAnimationState(0.5F);
         float steering = animation.steeringAngle();
         float lean = animation.leanAngle();
