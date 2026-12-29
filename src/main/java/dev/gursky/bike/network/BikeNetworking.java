@@ -1,5 +1,6 @@
 package dev.gursky.bike.network;
 
+import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.physics.BikeControlInput;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -63,7 +64,12 @@ public final class BikeNetworking {
             if (player.getVehicle() instanceof BikeEntity bike
                     && bike.getPassengers().size() == 1
                     && bike.getPassengers().contains(player)) {
-                bike.tryBunnyHop();
+                boolean accepted = bike.tryBunnyHop();
+                if (Boolean.getBoolean("gursky_bike.smokeTest")) {
+                    GurskyBike.LOGGER.info(
+                            "GURSKY_BIKE_SMOKE_JUMP_PACKET_RESULT accepted={} grounded={} velocityY={}",
+                            accepted, bike.onGround(), bike.getDeltaMovement().y);
+                }
             }
         });
 
