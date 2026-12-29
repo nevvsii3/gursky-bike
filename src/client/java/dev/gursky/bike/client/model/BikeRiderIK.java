@@ -1,0 +1,73 @@
+package dev.gursky.bike.client.model;
+
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Two-segment inverse kinematics for the rider's arms and legs.
+ * Coordinates are in player-model pixels, with +Y pointing down and +Z forward.
+ */
+public final class BikeRiderIK {
+    private static final double EPSILON = 1.0E-6D;
+
+    private BikeRiderIK() {
+    }
+
+    public static Solution solve(Vec3 origin, Vec3 target, double upperLength,
+                                 double lowerLength, Vec3 bendHint) {
+        if (origin == null || target == null || bendHint == null
+                || !Double.isFinite(upperLength) || !Double.isFinite(lowerLength)
+                || upperLength <= 0.0D || lowerLength <= 0.0D) {
+            throw new IllegalArgumentException("Invalid rider IK input");
+        }
+
+        Vec3 delta = target.subtract(origin);
+        double actualDistance = delta.length();
+        Vec3 direction = actualDistance > EPSILON
+                ? delta.scale(1.0D / actualDistance)
+                : new Vec3(0.0D, 1.0D, 0.0D);
+
+        double minimumReach = Math.abs(upperLength - lowerLength) + 1.0E-4D;
+        double maximumReach = upperLength + lowerLength - 1.0E-4D;
+        double distance = Math.max(minimumReach, Math.min(maximumReach, actualDistance));
+        Vec3 reachableTarget = origin.add(direction.scale(distance));
+
+        Vec3 bend = bendHint.subtract(direction.scale(bendHint.dot(direction)));
+        if (bend.lengthSqr() <= EPSILON * EPSILON) {
+            Vec3 fallback = Math.abs(direction.y) < 0.9D
+                    ? new Vec3(0.0D, 1.0D, 0.0D)
+                    : new Vec3(1.0D, 0.0D, 0.0D);
+            bend = fallback.subtract(direction.scale(fallback.dot(direction)));
+        }
+        bend = bend.normalize();
+
+        double along = (upperLength * upperLength - lowerLength * lowerLength
+                + distance * distance) / (2.0D * distance);
+        double height = Math.sqrt(Math.max(0.0D, upperLength * upperLength - along * along));
+        Vec3 joint = origin.add(direction.scale(along)).add(bend.scale(height));
+
+        Vec3 upperDirection = joint.subtract(origin).normalize();
+        Vec3 lowerDirection = reachableTarget.subtract(joint).normalize();
+        return new Solution(joint, reachableTarget, upperDirection, lowerDirection,
+                upperLength, lowerLength);
+    }
+
+    /** Rotation taking a model segment's local +Y axis onto the supplied direction. */
+    public static Angles angles(Vec3 direction) {
+        if (direction == null || direction.lengthSqr() <= EPSILON * EPSILON) {
+            return new Angles(0.0F, 0.0F);
+        }
+        Vec3 normalized = direction.normalize();
+        double horizontal = Math.sqrt(normalized.x * normalized.x + normalized.z * normalized.z);
+        float pitch = (float) Math.atan2(horizontal, normalized.y);
+        float yaw = (float) Math.atan2(normalized.x, normalized.z);
+        return new Angles(pitch, yaw);
+    }
+
+    public record Solution(Vec3 joint, Vec3 reachableTarget,
+                           Vec3 upperDirection, Vec3 lowerDirection,
+                           double upperLength, double lowerLength) {
+    }
+
+    public record Angles(float pitch, float yaw) {
+    }
+}
