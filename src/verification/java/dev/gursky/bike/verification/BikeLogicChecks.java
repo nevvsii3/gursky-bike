@@ -75,6 +75,7 @@ public final class BikeLogicChecks {
         verifyMesh(BikeMeshBuilder.buildSaddleRails(geometry), name + " metallic saddle rails and clamp");
         verifyMesh(BikeMeshBuilder.buildFrontEnd(geometry), name + " fork/cockpit");
         verifyMesh(BikeMeshBuilder.buildGrips(geometry), name + " rubber grips");
+        verifyFrontEndGripSeparation(geometry, name);
         verifyMesh(BikeMeshBuilder.buildDrivetrain(geometry), name + " drivetrain and platform pedals");
         verifyMesh(BikeMeshBuilder.buildChain(geometry), name + " chain");
         verifyMesh(BikeMeshBuilder.buildWheel(geometry.frontWheel()), name + " front tire");
@@ -87,6 +88,18 @@ public final class BikeLogicChecks {
         verifyMesh(BikeMeshBuilder.buildBrakeRotor(geometry.rearWheel()), name + " rear rotor");
         verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.frontWheel()), name + " front caliper");
         verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.rearWheel()), name + " rear caliper");
+    }
+
+    private static void verifyFrontEndGripSeparation(BikeModelGeometry geometry, String name) {
+        long gripCount = geometry.cockpit().stream()
+                .filter(tube -> tube.partId().startsWith("grip_")).count();
+        long nonGripCount = geometry.fork().size() + geometry.cockpit().size() - gripCount;
+        int expectedFrontEndVertices = Math.toIntExact(nonGripCount * 48L);
+        int expectedGripVertices = Math.toIntExact(gripCount * 48L);
+        require(BikeMeshBuilder.buildFrontEnd(geometry).vertexCount() == expectedFrontEndVertices,
+                name + " front-end mesh must not duplicate separately rendered rubber grips");
+        require(BikeMeshBuilder.buildGrips(geometry).vertexCount() == expectedGripVertices,
+                name + " rubber grip mesh must contain only grip sleeves");
     }
 
     private static void verifyWheelClearance(BikeModelGeometry geometry, String name) {
