@@ -137,7 +137,7 @@ public record BikeModelGeometry(
         Vec3 seatCluster = new Vec3(0,.68F,.40F);
         Vec3 headTop = new Vec3(0,.83F,.99F);
         Vec3 headBottom = new Vec3(0,.57F,.95F);
-        Vec3 bar = new Vec3(0,.99F,1.04F);
+        Vec3 bar = new Vec3(0,.97F,1.00F);
         Vec3 seatTip = new Vec3(0,.70F,.35F);
         float half = .086F;
         return new BikeModelGeometry(
