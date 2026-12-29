@@ -168,6 +168,14 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         wasRidingBike = true;
         BikeEntity bike = (BikeEntity) client.player.getVehicle();
+
+        // Lock the rider's view to the bicycle's forward axis while mounted.
+        // This prevents free mouse-look from separating the camera direction
+        // from the handlebar/bike heading. Once dismounted this stops running,
+        // so vanilla free-look is restored automatically.
+        client.player.setYRot(bike.getYRot());
+        client.player.setXRot(0.0F);
+
         while (hudPosition.consumeClick()) {
             BikeHud.cyclePosition();
         }
