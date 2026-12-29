@@ -32,10 +32,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Adds articulated forearm/shin segments and solves rider limbs against the
- * actual grip and pedal positions. Vanilla upper limbs and skin layers remain
- * torso/head stay vanilla; mounted arms and legs are replaced by two
- * skin-mapped six-pixel segments so rendered lengths match the IK skeleton.
+ * Replaces the mounted rider's vanilla limbs with render-tree-attached,
+ * skin-mapped six-pixel segments and solves them against grips and pedals.
  */
 @Mixin(PlayerModel.class)
 public abstract class PlayerModelMixin {
@@ -86,6 +84,28 @@ public abstract class PlayerModelMixin {
         gurskyBike$leftForearmSleeve = createSegment(48, 54, armWidth, 0.25F, true);
         gurskyBike$rightShinPants = createSegment(0, 38, 4.0F, 0.25F, false);
         gurskyBike$leftShinPants = createSegment(0, 54, 4.0F, 0.25F, true);
+
+        // PlayerModel.bodyParts is only consulted by getRandomBodyPart(); it is
+        // NOT the render hierarchy. Attach every articulated mesh to the root's
+        // children map so ModelPart.render() actually visits and draws it.
+        Map<String, ModelPart> renderChildren =
+                ((ModelPartAccessor) (Object) root).gurskyBike$getChildren();
+        renderChildren.put("gursky_bike_right_upper_arm", gurskyBike$rightUpperArm);
+        renderChildren.put("gursky_bike_left_upper_arm", gurskyBike$leftUpperArm);
+        renderChildren.put("gursky_bike_right_upper_leg", gurskyBike$rightUpperLeg);
+        renderChildren.put("gursky_bike_left_upper_leg", gurskyBike$leftUpperLeg);
+        renderChildren.put("gursky_bike_right_upper_sleeve", gurskyBike$rightUpperSleeve);
+        renderChildren.put("gursky_bike_left_upper_sleeve", gurskyBike$leftUpperSleeve);
+        renderChildren.put("gursky_bike_right_upper_pants", gurskyBike$rightUpperPants);
+        renderChildren.put("gursky_bike_left_upper_pants", gurskyBike$leftUpperPants);
+        renderChildren.put("gursky_bike_right_forearm", gurskyBike$rightForearm);
+        renderChildren.put("gursky_bike_left_forearm", gurskyBike$leftForearm);
+        renderChildren.put("gursky_bike_right_shin", gurskyBike$rightShin);
+        renderChildren.put("gursky_bike_left_shin", gurskyBike$leftShin);
+        renderChildren.put("gursky_bike_right_forearm_sleeve", gurskyBike$rightForearmSleeve);
+        renderChildren.put("gursky_bike_left_forearm_sleeve", gurskyBike$leftForearmSleeve);
+        renderChildren.put("gursky_bike_right_shin_pants", gurskyBike$rightShinPants);
+        renderChildren.put("gursky_bike_left_shin_pants", gurskyBike$leftShinPants);
 
         List<ModelPart> expandedParts = new ArrayList<>(bodyParts);
         expandedParts.add(gurskyBike$rightUpperArm);
