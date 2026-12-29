@@ -619,10 +619,10 @@ public final class BikeLogicChecks {
                 "A right-leaning BMX must mirror the rider anchor");
         require(Math.abs(upright.x) <= EPSILON,
                 "An upright bicycle must not add lateral rider-anchor offset");
-        require(Math.abs(upright.y + 0.90D - 0.921D) <= EPSILON,
-                "BMX rider model origin must align with the saddle using the vanilla 1.5-block feet offset");
+        require(Math.abs(upright.y + 0.15D - 0.921D) <= EPSILON,
+                "BMX rider pelvis (torso lower edge) must align with the saddle after vanilla passenger and renderer offsets");
         Vec3 dirtJumpSeat = BikePassengerPose.calculate(origin, 0.0F, 0.0F, 0.0F, true);
-        require(Math.abs(dirtJumpSeat.y + 0.90D - 1.096D) <= EPSILON
+        require(Math.abs(dirtJumpSeat.y + 0.15D - 1.096D) <= EPSILON
                         && dirtJumpSeat.y > upright.y,
                 "Dirt Jump pelvis must contact its taller saddle above the BMX seat");
         Vec3 turned = BikePassengerPose.calculate(origin, 90.0F, 0.0F, 0.30F, false);
