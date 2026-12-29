@@ -4,7 +4,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Two-segment inverse kinematics for the rider's arms and legs.
- * Coordinates are in player-model pixels, with +Y pointing down and +Z forward.
+ * Coordinates are in player-model pixels, with +Y pointing down and -Z pointing forward (vanilla player-model space).
  */
 public final class BikeRiderIK {
     private static final double EPSILON = 1.0E-6D;
