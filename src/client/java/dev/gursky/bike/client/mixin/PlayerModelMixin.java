@@ -274,23 +274,33 @@ public abstract class PlayerModelMixin {
         gurskyBike$rightUpperLeg.setPos(model.rightLeg.x, model.rightLeg.y, model.rightLeg.z);
         gurskyBike$leftUpperLeg.setPos(model.leftLeg.x, model.leftLeg.y, model.leftLeg.z);
 
-        Vec3 rightGrip = worldToPlayerModel(rider, bikePointToWorld(
-                bike, geometry, rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation));
-        Vec3 leftGrip = worldToPlayerModel(rider, bikePointToWorld(
-                bike, geometry, rotateGrip(geometry, findTube(geometry.cockpit(), "grip_right"), animation), animation));
-        Vec3 rightPedal = worldToPlayerModel(rider, bikePointToWorld(
-                bike, geometry, rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_left").end(),
+        // Render states contain interpolated positions. Use the same positions
+        // as EntityRenderDispatcher for both the rider origin and bike targets;
+        // mixing current entity coordinates with interpolated model transforms
+        // can leave the rendered player floating while the IK math still passes.
+        Vec3 riderRenderPosition = new Vec3(state.x, state.y, state.z);
+        Vec3 bikeRenderPosition = bike.getPosition(state.partialTick);
+        Vec3 rightGrip = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
+                bike, bikeRenderPosition, geometry,
+                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation));
+        Vec3 leftGrip = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
+                bike, bikeRenderPosition, geometry,
+                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_right"), animation), animation));
+        Vec3 rightPedal = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
+                bike, bikeRenderPosition, geometry,
+                rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_left").end(),
                         animation.crankRotation()), animation));
-        Vec3 leftPedal = worldToPlayerModel(rider, bikePointToWorld(
-                bike, geometry, rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_right").end(),
+        Vec3 leftPedal = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
+                bike, bikeRenderPosition, geometry,
+                rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_right").end(),
                         animation.crankRotation()), animation));
 
         if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
                 && !gurskyBike$forwardPoseSmokeLogged) {
             gurskyBike$forwardPoseSmokeLogged = true;
             GurskyBike.LOGGER.info(
-                    "GURSKY_BIKE_SMOKE_RIDER_COORDINATES bikePos={} riderPos={} bodyPivot=({}, {}, {}) armR=({}, {}, {}) armL=({}, {}, {}) gripR={} gripL={} pedalR={} pedalL={}",
-                    bike.position(), rider.position(),
+                    "GURSKY_BIKE_SMOKE_RIDER_COORDINATES bikePos={} bikeRenderPos={} riderPos={} riderRenderPos={} bodyPivot=({}, {}, {}) armR=({}, {}, {}) armL=({}, {}, {}) gripR={} gripL={} pedalR={} pedalL={}",
+                    bike.position(), bikeRenderPosition, rider.position(), riderRenderPosition,
                     model.body.x, model.body.y, model.body.z,
                     model.rightArm.x, model.rightArm.y, model.rightArm.z,
                     model.leftArm.x, model.leftArm.y, model.leftArm.z,
@@ -485,8 +495,9 @@ public abstract class PlayerModelMixin {
     }
 
     @Unique
-    private static Vec3 bikePointToWorld(BikeEntity bike, BikeModelGeometry geometry,
-                                         Vec3 point, BikeAnimationState animation) {
+    private static Vec3 bikePointToWorld(BikeEntity bike, Vec3 bikeRenderPosition,
+                                         BikeModelGeometry geometry, Vec3 point,
+                                         BikeAnimationState animation) {
         double pitch = animation.pitchAngle();
         double pitchCos = Math.cos(pitch);
         double pitchSin = Math.sin(pitch);
@@ -505,12 +516,13 @@ public abstract class PlayerModelMixin {
         double yawSin = Math.sin(yaw);
         double worldX = leanedX * yawCos - centeredZ * yawSin;
         double worldZ = leanedX * yawSin + centeredZ * yawCos;
-        return bike.position().add(worldX, geometry.wheelRadius() + leanedY, worldZ);
+        return bikeRenderPosition.add(worldX, geometry.wheelRadius() + leanedY, worldZ);
     }
 
     @Unique
-    private static Vec3 worldToPlayerModel(Player rider, Vec3 worldPosition) {
-        Vec3 modelOrigin = rider.position().add(0.0D, 1.5D, 0.0D);
+    private static Vec3 worldToPlayerModel(Player rider, Vec3 riderRenderPosition,
+                                           Vec3 worldPosition) {
+        Vec3 modelOrigin = riderRenderPosition.add(0.0D, 1.5D, 0.0D);
         Vec3 delta = worldPosition.subtract(modelOrigin);
         double yaw = Math.toRadians(rider.getYRot());
         double cosine = Math.cos(yaw);
