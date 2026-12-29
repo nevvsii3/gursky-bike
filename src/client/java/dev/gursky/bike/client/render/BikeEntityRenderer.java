@@ -24,8 +24,10 @@ import org.joml.Quaternionf;
  * First in-world renderer for the procedural bicycle meshes.
  *
  * Geometry is submitted through Minecraft's 26.4 render-state pipeline.
- * The white texture lets per-vertex colors define the frame and component
- * finishes while keeping the mesh independent from texture atlases.
+ * Procedural cylinders and wheel surfaces are double-sided: their complete
+ * opaque faces must remain visible from either side of the bicycle. No-cull
+ * cutout rendering prevents winding differences from turning the bike into
+ * a hollow red/blue wireframe. All bike maps are generated fully opaque.
  */
 public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEntityRenderer.State> {
     private static final Identifier WHITE_TEXTURE =
@@ -33,18 +35,18 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     // Frame paint is supplied by dedicated opaque textures, not vertex tinting.
     // This makes the black BMX / blue Dirt Jump finish independent of shader
     // vertex-colour channel conventions used by different Minecraft pipelines.
-    private static final RenderType RENDER_TYPE = RenderTypes.entitySolid(WHITE_TEXTURE);
-    private static final RenderType BMX_FRAME_RENDER_TYPE = RenderTypes.entitySolid(
+    private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(WHITE_TEXTURE);
+    private static final RenderType BMX_FRAME_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/frame_bmx_black.png"));
-    private static final RenderType DJ_FRAME_RENDER_TYPE = RenderTypes.entitySolid(
+    private static final RenderType DJ_FRAME_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/frame_dirt_jump_blue.png"));
-    private static final RenderType TIRE_RENDER_TYPE = RenderTypes.entitySolid(
+    private static final RenderType TIRE_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/tire_black.png"));
-    private static final RenderType SADDLE_RENDER_TYPE = RenderTypes.entitySolid(
+    private static final RenderType SADDLE_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/saddle_black.png"));
-    private static final RenderType GRIP_RENDER_TYPE = RenderTypes.entitySolid(
+    private static final RenderType GRIP_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/grip_black.png"));
-    private static final RenderType METAL_RENDER_TYPE = RenderTypes.entitySolid(
+    private static final RenderType METAL_RENDER_TYPE = RenderTypes.entityCutoutNoCull(
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/brushed_metal.png"));
     private static boolean smokeBmxRenderLogged;
     private static boolean smokeDirtJumpRenderLogged;
