@@ -126,8 +126,12 @@ public final class BikeLogicChecks {
         verifyMesh(BikeMeshBuilder.buildChain(geometry), name + " chain");
         verifyMesh(BikeMeshBuilder.buildWheel(geometry.frontWheel()), name + " front tire");
         verifyMesh(BikeMeshBuilder.buildWheel(geometry.rearWheel()), name + " rear tire");
-        verifyMesh(BikeMeshBuilder.buildWheelStructure(geometry.frontWheel()), name + " front spokes/hub");
-        verifyMesh(BikeMeshBuilder.buildWheelStructure(geometry.rearWheel()), name + " rear spokes/hub");
+        BikeMeshBuilder.Mesh frontWheelStructure = BikeMeshBuilder.buildWheelStructure(geometry.frontWheel());
+        BikeMeshBuilder.Mesh rearWheelStructure = BikeMeshBuilder.buildWheelStructure(geometry.rearWheel());
+        verifyMesh(frontWheelStructure, name + " front spokes/hub");
+        verifyMesh(rearWheelStructure, name + " rear spokes/hub");
+        verifySpokeCount(frontWheelStructure, geometry.frontWheel(), name + " front wheel");
+        verifySpokeCount(rearWheelStructure, geometry.rearWheel(), name + " rear wheel");
         verifyMesh(BikeMeshBuilder.buildWheelRims(geometry.frontWheel()), name + " front rims");
         verifyMesh(BikeMeshBuilder.buildWheelRims(geometry.rearWheel()), name + " rear rims");
         verifyMesh(BikeMeshBuilder.buildBrakeRotor(geometry.frontWheel()), name + " front rotor");
@@ -261,6 +265,15 @@ public final class BikeLogicChecks {
     private static boolean hasTube(BikeModelGeometry geometry, String id) {
         return geometry.frame().stream().anyMatch(tube -> tube.partId().equals(id))
                 || geometry.drivetrain().stream().anyMatch(tube -> tube.partId().equals(id));
+    }
+
+    private static void verifySpokeCount(BikeMeshBuilder.Mesh mesh,
+                                          BikeModelGeometry.Wheel wheel, String label) {
+        // Each six-sided spoke cylinder contributes at least 72 vertices.
+        // The hub contributes additional vertices, so this lower bound catches
+        // accidental loss of spokes without coupling the test to hub detail.
+        require(mesh.vertexCount() >= wheel.spokes() * 72,
+                label + " must render every one of its " + wheel.spokes() + " crossed spokes");
     }
 
     private static void verifyFrameDetailFootprint(BikeMeshBuilder.Mesh mesh, String name) {
