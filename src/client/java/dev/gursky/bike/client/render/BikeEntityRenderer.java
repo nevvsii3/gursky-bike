@@ -197,7 +197,10 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         super.submit(state, poseStack, collector, camera);
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !smokeBikeRenderLogged) {
             smokeBikeRenderLogged = true;
-            dev.gursky.bike.GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED");
+            dev.gursky.bike.GurskyBike.LOGGER.info(
+                    "GURSKY_BIKE_SMOKE_BIKE_RENDERER_SUBMITTED dirtJump={} frameColor={}",
+                    state.dirtJump, String.format("0x%08X",
+                            state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR));
         }
 
         int frameColor = state.dirtJump ? DIRT_JUMP_FRAME_COLOR : BMX_FRAME_COLOR;
