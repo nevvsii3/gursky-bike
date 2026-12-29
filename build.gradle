@@ -47,6 +47,9 @@ tasks.register("generateBikeFrameTextures") {
             new File("src/main/resources/assets/gursky_bike/textures/item/bike_icon.png"),
             new File("src/main/resources/assets/gursky_bike/textures/item/dirt_jump_icon.png")
     )
+    // Source PNGs from the checkout are legacy assets; always replace them
+    // with the reproducible generated artwork before packaging or validation.
+    outputs.upToDateWhen { false }
     doLast {
         bikeFrameTextureDir.mkdirs()
         def renderFrameTexture = { String filename, java.awt.Color dark, java.awt.Color light, java.awt.Color stripe, boolean blue ->
