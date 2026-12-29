@@ -46,7 +46,7 @@ public abstract class GameRendererMixin {
                 || client.gui.overlay() != null
                 || client.player == null
                 || client.player.tickCount < 300
-                || !client.options.hideGui
+                || !client.gui.hud.isHidden()
                 || !(client.player.getVehicle() instanceof BikeEntity)
                 || client.options.getCameraType() == CameraType.FIRST_PERSON
                 || !BikeSmokeState.cameraOrbitReady
