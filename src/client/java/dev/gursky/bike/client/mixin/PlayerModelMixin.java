@@ -3,6 +3,8 @@ package dev.gursky.bike.client.mixin;
 import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.entity.BikeEntityTypes;
+import dev.gursky.bike.physics.BikePart;
+import dev.gursky.bike.physics.BikePartTier;
 import dev.gursky.bike.client.GurskyBikeClient;
 import dev.gursky.bike.client.model.BikeAnimationState;
 import net.minecraft.client.Minecraft;
@@ -24,6 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerModelMixin {
     @Unique private static boolean gurskyBike$smokePoseLogged;
     @Unique private static boolean gurskyBike$setupAnimSmokeLogged;
+    @Unique private static boolean gurskyBike$syncStateSmokeLogged;
 
     @Inject(method = "setupAnim", at = @At("TAIL"))
     private void gurskyBike$applyRidingPose(AvatarRenderState state, CallbackInfo callback) {
@@ -40,6 +43,13 @@ public abstract class PlayerModelMixin {
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokePoseLogged) {
             gurskyBike$smokePoseLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED");
+        }
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
+                && !gurskyBike$syncStateSmokeLogged
+                && bike.getPartTier(BikePart.WHEELS) == BikePartTier.PRO
+                && bike.getCondition() >= 99.0F) {
+            gurskyBike$syncStateSmokeLogged = true;
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED");
         }
         HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
         BikeAnimationState animation = rider == client.player
