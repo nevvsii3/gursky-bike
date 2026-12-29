@@ -417,13 +417,13 @@ public abstract class PlayerModelMixin {
     @Unique
     private static void gurskyBike$followBodyRotation(ModelPart limb, ModelPart body,
                                                        float baseX, float baseY, float baseZ) {
-        // Limb pivots are authored in the vanilla, untransformed player skeleton.
-        // Do NOT subtract body.x/y/z here: body has already been translated to
-        // preserve its pelvis pivot, while limb.x/y/z are still skeleton-local.
-        // Subtracting the translated body origin moved the shoulders and hips
-        // several pixels away from the torso and made the IK stretch off-target.
+        // body is pivoted at the pelvis (the original torso bottom at Y=12).
+        // The supplied head/shoulder/hip anchors are still expressed in the
+        // vanilla skeleton's top-of-torso coordinates, so convert them into
+        // offsets from that pelvis pivot before applying the torso rotation:
+        // head Y=0 -> -12, shoulders Y=2 -> -10, hips Y=12 -> 0.
         double x = baseX;
-        double y = baseY;
+        double y = baseY - 12.0D;
         double z = baseZ;
 
         // ModelPart applies X, then Y, then Z rotations to a point in its local
