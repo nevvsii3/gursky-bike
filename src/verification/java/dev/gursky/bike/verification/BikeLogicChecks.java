@@ -85,6 +85,19 @@ public final class BikeLogicChecks {
         require(Math.abs(saddle.end().x() + saddle.start().x()) < 1.0E-5F
                         && Math.abs(saddle.end().z() - saddle.start().z()) > 0.18F,
                 name + " saddle must be narrow across the axle and elongated along the frame");
+        BikeModelGeometry.Tube leftGrip = geometry.cockpit().stream()
+                .filter(tube -> tube.partId().equals("grip_left")).findFirst()
+                .orElseThrow(() -> new IllegalStateException(name + " left grip is missing"));
+        BikeModelGeometry.Tube rightGrip = geometry.cockpit().stream()
+                .filter(tube -> tube.partId().equals("grip_right")).findFirst()
+                .orElseThrow(() -> new IllegalStateException(name + " right grip is missing"));
+        BikeModelGeometry.Tube barCenter = geometry.cockpit().stream()
+                .filter(tube -> tube.partId().equals("handlebar_center")).findFirst()
+                .orElseThrow(() -> new IllegalStateException(name + " swept handlebar is missing"));
+        require(leftGrip.end().x() < 0.0F && rightGrip.end().x() > 0.0F
+                        && leftGrip.end().z() < barCenter.end().z()
+                        && rightGrip.end().z() < barCenter.end().z(),
+                name + " swept handlebar grips must remain symmetric and backswept");
 
         verifyMesh(BikeMeshBuilder.buildFrame(geometry), name + " frame");
         verifyMesh(BikeMeshBuilder.buildFrameDetails(geometry), name + " frame hardware and accents");
@@ -187,9 +200,13 @@ public final class BikeLogicChecks {
         Vec3 leftGrip = riderModelPoint(geometry, passenger, tubeMidpoint(geometry.cockpit(), "grip_right"));
         Vec3 rightPedal = riderModelPoint(geometry, passenger, tubeEnd(geometry.drivetrain(), "crank_left"));
         Vec3 leftPedal = riderModelPoint(geometry, passenger, tubeEnd(geometry.drivetrain(), "crank_right"));
+        require(rightGrip.x < 0.0D && leftGrip.x > 0.0D,
+                name + " rider's right and left hands must not be crossed over the handlebar");
         require(rightGrip.distanceTo(new Vec3(-5.0D, 2.0D, 0.0D)) < 13.25D
                         && leftGrip.distanceTo(new Vec3(5.0D, 2.0D, 0.0D)) < 13.25D,
                 name + " handlebar grips must remain inside a comfortable bent-arm reach");
+        require(rightPedal.x < 0.0D && leftPedal.x > 0.0D,
+                name + " rider's right and left feet must stay on their matching pedal sides");
         require(rightPedal.distanceTo(new Vec3(-1.9D, 12.0D, 0.0D)) < 13.25D
                         && leftPedal.distanceTo(new Vec3(1.9D, 12.0D, 0.0D)) < 13.25D,
                 name + " pedals must remain inside a natural bent-leg reach");
@@ -471,6 +488,14 @@ public final class BikeLogicChecks {
         Vec3 rearDepth = BikeRiderIK.toPlayerModelCoordinates(0.0D, 0.0D, -1.0D);
         require(rearDepth.z() > 0.0D,
                 "Bike rear direction must map to vanilla player-model +Z (behind rider)");
+        require(BikeRiderIK.forwardRiderLean(false) < 0.0F
+                        && BikeRiderIK.forwardRiderLean(true) < 0.0F,
+                "Both riders must lean toward the handlebar, not backwards");
+        Vec3 rightKneeBend = BikeRiderIK.forwardKneeBendHint(-0.25D);
+        Vec3 leftKneeBend = BikeRiderIK.forwardKneeBendHint(0.25D);
+        require(rightKneeBend.z() < 0.0D && leftKneeBend.z() < 0.0D
+                        && rightKneeBend.x() < 0.0D && leftKneeBend.x() > 0.0D,
+                "Both knees must bend forward while preserving left/right leg identity");
         Vec3 shoulder = new Vec3(-5.0D, 2.0D, 0.0D);
         Vec3 grip = new Vec3(-4.6D, 8.0D, 9.5D);
         BikeRiderIK.Solution arm = BikeRiderIK.solve(
