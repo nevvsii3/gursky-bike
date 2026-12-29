@@ -71,7 +71,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         steerLeft = register("key.gursky_bike.steer_left", InputConstants.KEY_A);
         steerRight = register("key.gursky_bike.steer_right", InputConstants.KEY_D);
         brake = register("key.gursky_bike.brake_v2", InputConstants.KEY_LCONTROL);
-        bunnyHop = register("key.gursky_bike.bunny_hop_v2", InputConstants.KEY_B);
+        bunnyHop = register("key.gursky_bike.bunny_hop_v2", InputConstants.KEY_SPACE);
         manual = register("key.gursky_bike.manual", InputConstants.KEY_C);
         wheelie = register("key.gursky_bike.wheelie", InputConstants.KEY_V);
         spin180 = register("key.gursky_bike.spin_180", InputConstants.KEY_R);
@@ -456,11 +456,13 @@ public final class GurskyBikeClient implements ClientModInitializer {
                 animationSteering, manual.isDown(), wheelie.isDown(),
                 throttle.isDown(), bike.onGround(), wheelRadius);
         boolean vanillaJumpDown = client.options.keyJump.isDown();
-        if (vanillaJumpDown && !wasVanillaJumpDown) {
-            ClientPlayNetworking.send(new BikeJumpPayload());
-        }
+        boolean jumpPressed = vanillaJumpDown && !wasVanillaJumpDown;
         wasVanillaJumpDown = vanillaJumpDown;
+        boolean customJumpPressed = false;
         while (bunnyHop.consumeClick()) {
+            customJumpPressed = true;
+        }
+        if (jumpPressed || customJumpPressed) {
             ClientPlayNetworking.send(new BikeJumpPayload());
         }
         int spinDirection = steerLeft.isDown() && !steerRight.isDown() ? -1 : 1;
