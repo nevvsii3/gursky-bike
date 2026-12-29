@@ -279,7 +279,7 @@ tasks.named("processResources") {
 }
 
 tasks.matching { it.name == "sourcesJar" }.configureEach {
-    dependsOn("generateBikeSounds")
+    dependsOn("generateBikeSounds", "generateBikeFrameTextures")
 }
 
 // Fail the build when an item definition points at a missing model or a
