@@ -261,7 +261,7 @@ jobs:
           # stay black with a headless Vulkan swapchain even when the game is
           # rendering correctly, while F2 reads the actual in-game frame.
           mkdir -p run/screenshots
-          xdotool key --clearmodifiers F2
+          xdotool key --clearmodifiers F2 || true
           screenshot=""
           for attempt in $(seq 1 15); do
             screenshot="$(find run/screenshots -maxdepth 1 -type f -name '*.png' -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
