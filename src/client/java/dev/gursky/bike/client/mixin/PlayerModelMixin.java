@@ -1,45 +1,128 @@
 package dev.gursky.bike.client.mixin;
 
 import dev.gursky.bike.GurskyBike;
+import dev.gursky.bike.client.GurskyBikeClient;
+import dev.gursky.bike.client.model.BikeAnimationState;
+import dev.gursky.bike.client.model.BikeModelGeometry;
+import dev.gursky.bike.client.model.BikeRiderIK;
 import dev.gursky.bike.entity.BikeEntity;
 import dev.gursky.bike.entity.BikeEntityTypes;
 import dev.gursky.bike.physics.BikePart;
 import dev.gursky.bike.physics.BikePartTier;
-import dev.gursky.bike.client.GurskyBikeClient;
-import dev.gursky.bike.client.model.BikeAnimationState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+
 /**
- * Applies a bicycle rider pose after vanilla passenger animation has been set up.
- * The player skin and normal model layers remain intact; only limb rotations
- * are changed for tracked players mounted on a GURSKY_BIKE bicycle.
+ * Adds articulated forearm/shin segments and solves rider limbs against the
+ * actual grip and pedal positions. Vanilla upper limbs and skin layers remain
+ * in use; only their length and joint transforms are adjusted while mounted.
  */
-@Mixin(net.minecraft.client.model.player.PlayerModel.class)
+@Mixin(PlayerModel.class)
 public abstract class PlayerModelMixin {
+    @Shadow @Final @Mutable private List<ModelPart> bodyParts;
+
+    @Unique private ModelPart gurskyBike$rightForearm;
+    @Unique private ModelPart gurskyBike$leftForearm;
+    @Unique private ModelPart gurskyBike$rightShin;
+    @Unique private ModelPart gurskyBike$leftShin;
+    @Unique private ModelPart gurskyBike$rightForearmSleeve;
+    @Unique private ModelPart gurskyBike$leftForearmSleeve;
+    @Unique private ModelPart gurskyBike$rightShinPants;
+    @Unique private ModelPart gurskyBike$leftShinPants;
+
     @Unique private static boolean gurskyBike$smokePoseLogged;
     @Unique private static boolean gurskyBike$setupAnimSmokeLogged;
     @Unique private static boolean gurskyBike$syncStateSmokeLogged;
 
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void gurskyBike$createArticulatedParts(ModelPart root, boolean slim, CallbackInfo callback) {
+        float armWidth = slim ? 3.0F : 4.0F;
+        gurskyBike$rightForearm = createSegment(40, 22, armWidth, 0.0F, false);
+        gurskyBike$leftForearm = createSegment(32, 54, armWidth, 0.0F, true);
+        gurskyBike$rightShin = createSegment(0, 22, 4.0F, 0.0F, false);
+        gurskyBike$leftShin = createSegment(16, 54, 4.0F, 0.0F, true);
+
+        gurskyBike$rightForearmSleeve = createSegment(40, 38, armWidth, 0.25F, false);
+        gurskyBike$leftForearmSleeve = createSegment(48, 54, armWidth, 0.25F, true);
+        gurskyBike$rightShinPants = createSegment(0, 38, 4.0F, 0.25F, false);
+        gurskyBike$leftShinPants = createSegment(0, 54, 4.0F, 0.25F, true);
+
+        List<ModelPart> expandedParts = new ArrayList<>(bodyParts);
+        expandedParts.add(gurskyBike$rightForearm);
+        expandedParts.add(gurskyBike$leftForearm);
+        expandedParts.add(gurskyBike$rightShin);
+        expandedParts.add(gurskyBike$leftShin);
+        expandedParts.add(gurskyBike$rightForearmSleeve);
+        expandedParts.add(gurskyBike$leftForearmSleeve);
+        expandedParts.add(gurskyBike$rightShinPants);
+        expandedParts.add(gurskyBike$leftShinPants);
+        bodyParts = expandedParts;
+        gurskyBike$hideArticulatedParts();
+    }
+
+    @Unique
+    private static ModelPart createSegment(int textureX, int textureY, float width,
+                                           float grow, boolean mirror) {
+        ModelPart.Cube cube = new ModelPart.Cube(
+                textureX, textureY,
+                -width * 0.5F, 0.0F, -2.0F,
+                width, 6.75F, 4.0F,
+                grow, grow, grow,
+                mirror, 64.0F, 64.0F,
+                EnumSet.allOf(Direction.class));
+        ModelPart part = new ModelPart(List.of(cube), Map.of());
+        part.setPos(0.0F, 0.0F, 0.0F);
+        return part;
+    }
+
+    @Unique
+    private void gurskyBike$hideArticulatedParts() {
+        gurskyBike$rightForearm.visible = false;
+        gurskyBike$leftForearm.visible = false;
+        gurskyBike$rightShin.visible = false;
+        gurskyBike$leftShin.visible = false;
+        gurskyBike$rightForearmSleeve.visible = false;
+        gurskyBike$leftForearmSleeve.visible = false;
+        gurskyBike$rightShinPants.visible = false;
+        gurskyBike$leftShinPants.visible = false;
+    }
+
     @Inject(method = "setupAnim", at = @At("TAIL"))
-    private void gurskyBike$applyRidingPose(AvatarRenderState state, CallbackInfo callback) {
+    private void gurskyBike$applyRidingPose(net.minecraft.client.renderer.entity.state.AvatarRenderState state,
+                                            CallbackInfo callback) {
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$setupAnimSmokeLogged) {
             gurskyBike$setupAnimSmokeLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM");
         }
+        PlayerModel model = (PlayerModel) (Object) this;
         Minecraft client = Minecraft.getInstance();
         if (client.level == null
                 || !(client.level.getEntity(state.id) instanceof Player rider)
                 || !(rider.getVehicle() instanceof BikeEntity bike)) {
+            gurskyBike$resetVanillaLimbScale(model);
+            gurskyBike$hideArticulatedParts();
             return;
         }
+
         if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokePoseLogged) {
             gurskyBike$smokePoseLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED");
@@ -51,35 +134,167 @@ public abstract class PlayerModelMixin {
             gurskyBike$syncStateSmokeLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED");
         }
-        HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
+
         BikeAnimationState animation = rider == client.player
                 ? GurskyBikeClient.getInterpolatedAnimationState(0.5F)
                 : BikeAnimationState.fromRemoteBike(bike, 0.5F);
-        float steering = animation.steeringAngle();
-        float lean = animation.leanAngle();
-        float pedalPhase = animation.crankRotation();
-        float pedalSwing = (float) Math.sin(pedalPhase) * 0.24F;
-        float armPitch = bike.getType() == BikeEntityTypes.DIRT_JUMP ? -0.98F : -0.90F;
-        float torsoPitch = bike.getType() == BikeEntityTypes.DIRT_JUMP ? 0.34F : 0.28F;
+        BikeModelGeometry geometry = bike.getType() == BikeEntityTypes.DIRT_JUMP
+                ? BikeModelGeometry.dirtJump() : BikeModelGeometry.bmx();
 
-        // Both hands reach the grips. The wrists subtly follow the handlebar
-        // angle while the torso leans with the bicycle instead of staying rigid.
-        model.body.xRot = torsoPitch + animation.pitchAngle() * 0.28F;
-        model.body.zRot = -lean * 0.32F;
-        model.rightArm.xRot = armPitch;
-        model.leftArm.xRot = armPitch;
-        model.rightArm.yRot = -0.12F + steering * 0.22F;
-        model.leftArm.yRot = 0.12F + steering * 0.22F;
-        model.rightArm.zRot = -0.08F;
-        model.leftArm.zRot = 0.08F;
+        model.body.xRot = (bike.getType() == BikeEntityTypes.DIRT_JUMP ? 0.34F : 0.28F)
+                + animation.pitchAngle() * 0.28F;
+        model.body.zRot = -animation.leanAngle() * 0.32F;
 
-        // The vanilla player model has no knee joint, so use a compact
-        // alternating pedal stroke rather than leaving the legs dangling.
-        model.rightLeg.xRot = -0.76F + pedalSwing;
-        model.leftLeg.xRot = -0.76F - pedalSwing;
-        model.rightLeg.yRot = -0.10F;
-        model.leftLeg.yRot = 0.10F;
-        model.rightLeg.zRot = 0.015F;
-        model.leftLeg.zRot = -0.015F;
+        final float segmentScale = 6.75F / 12.0F;
+        model.rightArm.yScale = segmentScale;
+        model.leftArm.yScale = segmentScale;
+        model.rightLeg.yScale = segmentScale;
+        model.leftLeg.yScale = segmentScale;
+        model.rightSleeve.yScale = segmentScale;
+        model.leftSleeve.yScale = segmentScale;
+        model.rightPants.yScale = segmentScale;
+        model.leftPants.yScale = segmentScale;
+
+        Vec3 rightGrip = worldToPlayerModel(rider, bikePointToWorld(
+                bike, geometry, rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation));
+        Vec3 leftGrip = worldToPlayerModel(rider, bikePointToWorld(
+                bike, geometry, rotateGrip(geometry, findTube(geometry.cockpit(), "grip_right"), animation), animation));
+        Vec3 rightPedal = worldToPlayerModel(rider, bikePointToWorld(
+                bike, geometry, rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_left").end(),
+                        animation.crankRotation()), animation));
+        Vec3 leftPedal = worldToPlayerModel(rider, bikePointToWorld(
+                bike, geometry, rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_right").end(),
+                        animation.crankRotation()), animation));
+
+        applyLimb(model.rightArm, model.rightSleeve, gurskyBike$rightForearm,
+                gurskyBike$rightForearmSleeve, rightGrip, new Vec3(-1.0D, 0.0D, 0.18D), 6.75D);
+        applyLimb(model.leftArm, model.leftSleeve, gurskyBike$leftForearm,
+                gurskyBike$leftForearmSleeve, leftGrip, new Vec3(1.0D, 0.0D, 0.18D), 6.75D);
+        applyLimb(model.rightLeg, model.rightPants, gurskyBike$rightShin,
+                gurskyBike$rightShinPants, rightPedal, new Vec3(-0.25D, 0.0D, 1.0D), 6.75D);
+        applyLimb(model.leftLeg, model.leftPants, gurskyBike$leftShin,
+                gurskyBike$leftShinPants, leftPedal, new Vec3(0.25D, 0.0D, 1.0D), 6.75D);
+    }
+
+    @Unique
+    private static void applyLimb(ModelPart upper, ModelPart upperOverlay,
+                                  ModelPart lower, ModelPart lowerOverlay,
+                                  Vec3 target, Vec3 bendHint, double segmentLength) {
+        Vec3 origin = new Vec3(upper.x, upper.y, upper.z);
+        BikeRiderIK.Solution solution = BikeRiderIK.solve(
+                origin, target, segmentLength, segmentLength, bendHint);
+        BikeRiderIK.Angles upperAngles = BikeRiderIK.angles(solution.upperDirection());
+        upper.setRotation(upperAngles.pitch(), upperAngles.yaw(), 0.0F);
+        copyPartPose(upperOverlay, upper);
+        setLowerPart(lower, solution.joint(), solution.lowerDirection());
+        setLowerPart(lowerOverlay, solution.joint(), solution.lowerDirection());
+        lower.visible = true;
+        lowerOverlay.visible = true;
+    }
+
+    @Unique
+    private static void setLowerPart(ModelPart part, Vec3 position, Vec3 direction) {
+        BikeRiderIK.Angles angles = BikeRiderIK.angles(direction);
+        part.setPos((float) position.x, (float) position.y, (float) position.z);
+        part.setRotation(angles.pitch(), angles.yaw(), 0.0F);
+    }
+
+    @Unique
+    private static void copyPartPose(ModelPart target, ModelPart source) {
+        target.setPos(source.x, source.y, source.z);
+        target.setRotation(source.xRot, source.yRot, source.zRot);
+        target.xScale = source.xScale;
+        target.yScale = source.yScale;
+        target.zScale = source.zScale;
+    }
+
+    @Unique
+    private static void gurskyBike$resetVanillaLimbScale(PlayerModel model) {
+        model.rightArm.yScale = 1.0F;
+        model.leftArm.yScale = 1.0F;
+        model.rightLeg.yScale = 1.0F;
+        model.leftLeg.yScale = 1.0F;
+        model.rightSleeve.yScale = 1.0F;
+        model.leftSleeve.yScale = 1.0F;
+        model.rightPants.yScale = 1.0F;
+        model.leftPants.yScale = 1.0F;
+    }
+
+    @Unique
+    private static BikeModelGeometry.Tube findTube(List<BikeModelGeometry.Tube> tubes, String id) {
+        return tubes.stream().filter(tube -> tube.partId().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Missing rider IK target: " + id));
+    }
+
+    @Unique
+    private static Vec3 rotateGrip(BikeModelGeometry geometry, BikeModelGeometry.Tube grip,
+                                   BikeAnimationState animation) {
+        BikeModelGeometry.Tube headTube = findTube(geometry.frame(), "head_tube");
+        BikeModelGeometry.Vec3 axisVector = headTube.end().subtract(headTube.start());
+        Vec3 axis = new Vec3(axisVector.x(), axisVector.y(), axisVector.z()).normalize();
+        Vec3 pivot = new Vec3(0.0D, geometry.steeringPivotY(), geometry.steeringPivotZ());
+        Vec3 point = midpoint(grip);
+        Vec3 relative = point.subtract(pivot);
+        Quaternionf rotation = new Quaternionf().rotationAxis(animation.steeringAngle(),
+                (float) axis.x, (float) axis.y, (float) axis.z);
+        Vector3f transformed = rotation.transform(new Vector3f(
+                (float) relative.x, (float) relative.y, (float) relative.z));
+        return pivot.add(transformed.x, transformed.y, transformed.z);
+    }
+
+    @Unique
+    private static Vec3 rotateCrank(BikeModelGeometry geometry, BikeModelGeometry.Vec3 point,
+                                    float crankRotation) {
+        double dy = point.y() - geometry.crankPivotY();
+        double dz = point.z() - geometry.crankPivotZ();
+        double cosine = Math.cos(crankRotation);
+        double sine = Math.sin(crankRotation);
+        return new Vec3(point.x(),
+                geometry.crankPivotY() + dy * cosine - dz * sine,
+                geometry.crankPivotZ() + dy * sine + dz * cosine);
+    }
+
+    @Unique
+    private static Vec3 midpoint(BikeModelGeometry.Tube tube) {
+        return new Vec3(
+                (tube.start().x() + tube.end().x()) * 0.5D,
+                (tube.start().y() + tube.end().y()) * 0.5D,
+                (tube.start().z() + tube.end().z()) * 0.5D);
+    }
+
+    @Unique
+    private static Vec3 bikePointToWorld(BikeEntity bike, BikeModelGeometry geometry,
+                                         Vec3 point, BikeAnimationState animation) {
+        double pitch = animation.pitchAngle();
+        double pitchCos = Math.cos(pitch);
+        double pitchSin = Math.sin(pitch);
+        double pitchedY = point.y * pitchCos - point.z * pitchSin;
+        double pitchedZ = point.y * pitchSin + point.z * pitchCos;
+
+        double lean = animation.leanAngle();
+        double leanCos = Math.cos(lean);
+        double leanSin = Math.sin(lean);
+        double leanedX = point.x * leanCos - pitchedY * leanSin;
+        double leanedY = point.x * leanSin + pitchedY * leanCos;
+
+        double centeredZ = pitchedZ - geometry.wheelbase() * 0.5D;
+        double yaw = Math.toRadians(bike.getYRot());
+        double yawCos = Math.cos(yaw);
+        double yawSin = Math.sin(yaw);
+        double worldX = leanedX * yawCos - centeredZ * yawSin;
+        double worldZ = leanedX * yawSin + centeredZ * yawCos;
+        return bike.position().add(worldX, geometry.wheelRadius() + leanedY, worldZ);
+    }
+
+    @Unique
+    private static Vec3 worldToPlayerModel(Player rider, Vec3 worldPosition) {
+        Vec3 modelOrigin = rider.position().add(0.0D, 1.5D, 0.0D);
+        Vec3 delta = worldPosition.subtract(modelOrigin);
+        double yaw = Math.toRadians(rider.getYRot());
+        double cosine = Math.cos(yaw);
+        double sine = Math.sin(yaw);
+        double localX = delta.x * cosine + delta.z * sine;
+        double localZ = -delta.x * sine + delta.z * cosine;
+        return new Vec3(localX * 16.0D, -delta.y * 16.0D, localZ * 16.0D);
     }
 }
