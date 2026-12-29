@@ -311,6 +311,24 @@ jobs:
             exit 1
           fi
 
+          # Exercise the real key -> client payload -> server receiver path,
+          # not only the direct entity method used by the workshop smoke check.
+          sleep 5
+          xdotool key --clearmodifiers space
+          for attempt in $(seq 1 15); do
+            if grep -q "GURSKY_BIKE_SMOKE_JUMP_PACKET_RESULT accepted=true" client-smoke.log 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          if ! grep -q "GURSKY_BIKE_SMOKE_JUMP_INPUT_SENT" client-smoke.log             || ! grep -q "GURSKY_BIKE_SMOKE_JUMP_PACKET_RESULT accepted=true" client-smoke.log; then
+            tail -n 220 client-smoke.log
+            kill "$client_pid" 2>/dev/null || true
+            kill "$xvfb_pid" 2>/dev/null || true
+            echo "Space did not travel through the client key mapping and server bunny-hop receiver."
+            exit 1
+          fi
+
           if ! grep -q "GURSKY_BIKE_SMOKE_GIVE_IDS_OK" client-smoke.log; then
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
