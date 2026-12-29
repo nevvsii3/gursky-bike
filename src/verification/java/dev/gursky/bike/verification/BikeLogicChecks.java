@@ -30,6 +30,7 @@ public final class BikeLogicChecks {
         verifyHandling(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
         verifySteering(BikeHandlingProfile.BMX, "BMX");
         verifySteering(BikeHandlingProfile.DIRT_JUMP, "Dirt Jump");
+        verifyControlInput();
         verifyCollisionResponse();
         verifyAnimation();
         verifyPassengerAnchor();
@@ -199,6 +200,25 @@ public final class BikeLogicChecks {
                 new Vec3(0.0D, 0.0D, 0.20D), left, false, profile);
         require(Math.abs(airborneYaw) < Math.abs(forwardYaw),
                 name + " airborne steering must respect reduced air control");
+    }
+
+    private static void verifyControlInput() {
+        BikeControlInput clamped = new BikeControlInput(3.0F, -4.0F, false, false, false);
+        require(Math.abs(clamped.throttle() - 1.0F) <= EPSILON,
+                "Throttle input must be clamped to the normalized range");
+        require(Math.abs(clamped.steering() + 1.0F) <= EPSILON,
+                "Steering input must be clamped to the normalized range");
+        BikeControlInput exclusiveTrick = new BikeControlInput(0.0F, 0.0F,
+                false, true, true);
+        require(exclusiveTrick.manual() && !exclusiveTrick.wheelie(),
+                "Manual and wheelie controls must not be active simultaneously");
+        boolean rejectedNaN = false;
+        try {
+            new BikeControlInput(Float.NaN, 0.0F, false, false, false);
+        } catch (IllegalArgumentException expected) {
+            rejectedNaN = true;
+        }
+        require(rejectedNaN, "Non-finite network throttle must be rejected");
     }
 
     private static void verifyCollisionResponse() {
