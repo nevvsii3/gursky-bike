@@ -42,7 +42,9 @@ public abstract class PlayerModelMixin {
                 || !(rider.getVehicle() instanceof BikeEntity bike)) {
             return;
         }
-        BikeAnimationState animation = GurskyBikeClient.getInterpolatedAnimationState(0.5F);
+        BikeAnimationState animation = rider == client.player
+                ? GurskyBikeClient.getInterpolatedAnimationState(0.5F)
+                : BikeAnimationState.REST;
         float steering = animation.steeringAngle();
         float lean = animation.leanAngle();
         float pedalPhase = animation.crankRotation();
