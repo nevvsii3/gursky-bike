@@ -131,6 +131,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final int CALIPER_COLOR = 0xFF30343A;
     private static final int TIRE_COLOR = 0xFF111318;
 
+    /** True after the smoke scene has submitted both bike variants to the render pipeline. */
+    public static boolean smokeVisualReady() {
+        return smokeBmxRenderLogged && smokeDirtJumpRenderLogged;
+    }
+
     public BikeEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.45F;
