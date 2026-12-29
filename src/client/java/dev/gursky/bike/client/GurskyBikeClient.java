@@ -471,15 +471,17 @@ public final class GurskyBikeClient implements ClientModInitializer {
         animationState = BikeAnimationState.advance(animationState, signedSpeed,
                 animationSteering, manual.isDown(), wheelie.isDown(),
                 throttle.isDown(), bike.onGround(), wheelRadius);
-        boolean vanillaJumpDown = client.options.keyJump.isDown();
-        boolean jumpPressed = vanillaJumpDown && !wasVanillaJumpDown;
-        wasVanillaJumpDown = vanillaJumpDown;
-        boolean customJumpPressed = false;
-        while (bunnyHop.consumeClick()) {
-            customJumpPressed = true;
-        }
-        if (jumpPressed || customJumpPressed) {
+        // Treat the vanilla jump key and the dedicated bunny-hop mapping as
+        // equivalent inputs. Both are edge-detected together, so Space works
+        // even when one mapping's click counter is consumed by vanilla input.
+        boolean jumpDown = client.options.keyJump.isDown() || bunnyHop.isDown();
+        boolean jumpPressed = jumpDown && !wasVanillaJumpDown;
+        wasVanillaJumpDown = jumpDown;
+        if (jumpPressed) {
             ClientPlayNetworking.send(new BikeJumpPayload());
+            if (Boolean.getBoolean("gursky_bike.smokeTest")) {
+                GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_JUMP_INPUT_SENT");
+            }
         }
         int spinDirection = steerLeft.isDown() && !steerRight.isDown() ? -1 : 1;
         while (spin180.consumeClick()) {
