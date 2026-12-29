@@ -47,5 +47,12 @@
   "itemGroup.gursky_bike.bikes": "Велосипеды",
   "itemGroup.gursky_bike.workshop": "Мастерская",
   "item.gursky_bike.bmx": "Велосипед BMX",
-  "item.gursky_bike.dirt_jump": "Велосипед Dirt Jump"
+  "item.gursky_bike.dirt_jump": "Велосипед Dirt Jump",
+  "message.gursky_bike.upgrade_not_needed": "Это улучшение уже установлено или уступает текущему.",
+  "message.gursky_bike.upgrade_installed": "Улучшение успешно установлено!",
+  "message.gursky_bike.part_not_damaged": "Эта деталь не повреждена.",
+  "message.gursky_bike.part_replaced": "Деталь успешно заменена!",
+  "message.gursky_bike.part_repaired": "Деталь успешно отремонтирована!",
+  "message.gursky_bike.bike_not_damaged": "Велосипед не нуждается в ремонте.",
+  "message.gursky_bike.bike_repaired": "Велосипед успешно отремонтирован!"
 }
