@@ -41,7 +41,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh BMX_BRAKE_CABLES = BikeMeshBuilder.buildBrakeCables(BMX);
     private static final BikeMeshBuilder.Mesh BMX_SADDLE = BikeMeshBuilder.buildSaddle(BMX);
     private static final BikeMeshBuilder.Mesh BMX_SADDLE_RAILS = BikeMeshBuilder.buildSaddleRails(BMX);
-    private static final BikeMeshBuilder.Mesh BMX_FRONT_END = BikeMeshBuilder.buildFrontEnd(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_FORK = BikeMeshBuilder.buildFork(BMX);
+    private static final BikeMeshBuilder.Mesh BMX_COCKPIT = BikeMeshBuilder.buildCockpit(BMX);
     private static final BikeMeshBuilder.Mesh BMX_GRIPS = BikeMeshBuilder.buildGrips(BMX);
     private static final BikeMeshBuilder.Mesh BMX_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(BMX);
     private static final BikeMeshBuilder.Mesh BMX_CHAIN = BikeMeshBuilder.buildChain(BMX);
@@ -61,7 +62,8 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh DJ_BRAKE_CABLES = BikeMeshBuilder.buildBrakeCables(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_SADDLE = BikeMeshBuilder.buildSaddle(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_SADDLE_RAILS = BikeMeshBuilder.buildSaddleRails(DIRT_JUMP);
-    private static final BikeMeshBuilder.Mesh DJ_FRONT_END = BikeMeshBuilder.buildFrontEnd(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_FORK = BikeMeshBuilder.buildFork(DIRT_JUMP);
+    private static final BikeMeshBuilder.Mesh DJ_COCKPIT = BikeMeshBuilder.buildCockpit(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_GRIPS = BikeMeshBuilder.buildGrips(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_DRIVETRAIN = BikeMeshBuilder.buildDrivetrain(DIRT_JUMP);
     private static final BikeMeshBuilder.Mesh DJ_CHAIN = BikeMeshBuilder.buildChain(DIRT_JUMP);
@@ -83,9 +85,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     private static final BikeMeshBuilder.Mesh[] DJ_STATIC_FRAME_GROUP =
             {DJ_FRAME, DJ_CHAIN, DJ_REAR_CALIPER, DJ_SADDLE};
     private static final BikeMeshBuilder.Mesh[] BMX_STEERING_GROUP =
-            {BMX_FRONT_END, BMX_FRONT_CALIPER};
+            {BMX_FORK, BMX_COCKPIT, BMX_FRONT_CALIPER};
     private static final BikeMeshBuilder.Mesh[] DJ_STEERING_GROUP =
-            {DJ_FRONT_END, DJ_FRONT_CALIPER};
+            {DJ_FORK, DJ_COCKPIT, DJ_FRONT_CALIPER};
     private static final BikeMeshBuilder.Mesh[] BMX_GRIP_GROUP = {BMX_GRIPS};
     private static final BikeMeshBuilder.Mesh[] DJ_GRIP_GROUP = {DJ_GRIPS};
     private static final BikeMeshBuilder.Mesh[] BMX_FRONT_WHEEL_GROUP =
@@ -270,8 +272,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         // Fork, cockpit, and front caliper move together as one assembly.
+        int forkColor = 0xFF171C23;
+        int cockpitColor = 0xFF252B33;
         submitMeshes(state.dirtJump ? DJ_STEERING_GROUP : BMX_STEERING_GROUP,
-                new int[]{weatherColor(frameColor, state.frameWear), CALIPER_COLOR},
+                new int[]{weatherColor(forkColor, state.forkDeformation * 0.18F),
+                        cockpitColor, CALIPER_COLOR},
                 poseStack, collector, state.lightCoords);
         // Rubber grips keep their own dark material instead of being painted
         // in the frame color, which makes the cockpit visibly complete.
