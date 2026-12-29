@@ -83,6 +83,8 @@ jobs:
           cat > run/smoke/datapacks/gursky_smoke/data/gursky_smoke/function/tick.mcfunction <<'EOF'
           execute as @a[tag=!gursky_smoke_tick_logged] run say GURSKY_SMOKE_TICK
           tag @a[tag=!gursky_smoke_tick_logged] add gursky_smoke_tick_logged
+          execute as @a[tag=!gursky_smoke_vision] run effect give @s minecraft:night_vision 999999 0 true
+          tag @a[tag=!gursky_smoke_vision] add gursky_smoke_vision
           execute as @a[tag=!gursky_smoke_placed] run tp @s -8 64 0 0 0
           tag @a[tag=!gursky_smoke_placed] add gursky_smoke_placed
           execute as @a at @s unless entity @e[type=gursky_bike:bmx,tag=gursky_smoke_bike,distance=..8] run summon gursky_bike:bmx ~2 ~ ~ {Tags:["gursky_smoke_bike","gursky_smoke_new"]}
@@ -141,7 +143,7 @@ jobs:
 
           mkdir -p run/saves
           cp -a run/smoke run/saves/gursky_smoke
-          printf 'thirdPersonView:1\n' > run/options.txt
+          printf 'thirdPersonView:1\ngamma:1.0\n' > run/options.txt
       - name: Launch world, verify rider pose and mouse camera lock
         shell: bash
         run: |
