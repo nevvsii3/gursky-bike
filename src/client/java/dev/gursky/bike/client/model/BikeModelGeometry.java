@@ -121,8 +121,8 @@ public record BikeModelGeometry(
                         new Tube("saddle", seatTip.offset(-0.13F, 0.025F, -0.04F),
                                 seatTip.offset(0.13F, 0.025F, -0.04F), 0.055F)
                 ),
-                new Wheel(frontAxle, 0.34F, 0.085F, 48),
-                new Wheel(rearAxle, 0.34F, 0.085F, 48)
+                new Wheel(frontAxle, 0.34F, 0.10F, 48),
+                new Wheel(rearAxle, 0.34F, 0.10F, 48)
         );
     }
 
@@ -197,8 +197,8 @@ public record BikeModelGeometry(
                         new Tube("saddle", seatTip.offset(-0.15F, 0.025F, -0.045F),
                                 seatTip.offset(0.15F, 0.025F, -0.045F), 0.060F)
                 ),
-                new Wheel(frontAxle, 0.37F, 0.09F, 48),
-                new Wheel(rearAxle, 0.37F, 0.09F, 48)
+                new Wheel(frontAxle, 0.37F, 0.105F, 48),
+                new Wheel(rearAxle, 0.37F, 0.105F, 48)
         );
     }
 
