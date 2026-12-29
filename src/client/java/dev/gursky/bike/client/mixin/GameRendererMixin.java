@@ -1,8 +1,8 @@
 package dev.gursky.bike.client.mixin;
 
 import dev.gursky.bike.GurskyBike;
+import dev.gursky.bike.client.BikeSmokeState;
 import dev.gursky.bike.client.render.BikeEntityRenderer;
-import dev.gursky.bike.client.mixin.MouseHandlerMixin;
 import dev.gursky.bike.entity.BikeEntity;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -48,7 +48,7 @@ public abstract class GameRendererMixin {
                 || client.player.tickCount < 100
                 || !(client.player.getVehicle() instanceof BikeEntity)
                 || client.options.getCameraType() == CameraType.FIRST_PERSON
-                || !MouseHandlerMixin.smokeCameraOrbitReady()
+                || !BikeSmokeState.cameraOrbitReady
                 || !BikeEntityRenderer.smokeVisualReady()) {
             return;
         }
