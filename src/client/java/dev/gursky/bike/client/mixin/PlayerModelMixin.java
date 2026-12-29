@@ -273,6 +273,14 @@ public abstract class PlayerModelMixin {
         gurskyBike$followBodyRotation(model.rightLeg, model.body);
         gurskyBike$followBodyRotation(model.leftLeg, model.body);
 
+        // The replacement upper segments must inherit the vanilla shoulder and
+        // hip anchor positions before IK is solved. Their default constructor
+        // origin is (0,0,0), which would otherwise attach all limbs to the torso.
+        gurskyBike$rightUpperArm.setPos(model.rightArm.x, model.rightArm.y, model.rightArm.z);
+        gurskyBike$leftUpperArm.setPos(model.leftArm.x, model.leftArm.y, model.leftArm.z);
+        gurskyBike$rightUpperLeg.setPos(model.rightLeg.x, model.rightLeg.y, model.rightLeg.z);
+        gurskyBike$leftUpperLeg.setPos(model.leftLeg.x, model.leftLeg.y, model.leftLeg.z);
+
         Vec3 rightGrip = worldToPlayerModel(rider, bikePointToWorld(
                 bike, geometry, rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation));
         Vec3 leftGrip = worldToPlayerModel(rider, bikePointToWorld(
