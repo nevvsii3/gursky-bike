@@ -78,6 +78,7 @@ public final class BikeLogicChecks {
                     name + " BMX must have front and rear axle pegs");
         }
         verifyWheelClearance(geometry, name);
+        verifyCrankAndTireProportions(geometry, name);
         verifyRiderReach(geometry, name);
         BikeModelGeometry.Tube saddle = geometry.seat().stream()
                 .filter(tube -> tube.partId().equals("saddle")).findFirst()
@@ -154,8 +155,8 @@ public final class BikeLogicChecks {
                     .filter(tube -> tube.partId().equals(crankId))
                     .findFirst()
                     .orElseThrow(() -> new IllegalStateException(name + " is missing " + crankId));
-            expectedMinX = Math.min(expectedMinX, crank.end().x() - 0.065F);
-            expectedMaxX = Math.max(expectedMaxX, crank.end().x() + 0.065F);
+            expectedMinX = Math.min(expectedMinX, crank.end().x() - 0.045F);
+            expectedMaxX = Math.max(expectedMaxX, crank.end().x() + 0.045F);
         }
 
         float actualMinX = Float.POSITIVE_INFINITY;
@@ -245,6 +246,24 @@ public final class BikeLogicChecks {
                 .orElseThrow(() -> new IllegalStateException("Missing rider target " + id)).end();
     }
 
+    private static void verifyCrankAndTireProportions(BikeModelGeometry geometry, String name) {
+        require(geometry.wheelWidth() >= 0.055F && geometry.wheelWidth() <= 0.070F,
+                name + " tire width must match a BMX/Dirt Jump tire, not a fat-bike tire");
+        BikeModelGeometry.Tube spindle = geometry.drivetrain().stream()
+                .filter(tube -> tube.partId().equals("crank_spindle")).findFirst()
+                .orElseThrow(() -> new IllegalStateException(name + " crank spindle is missing"));
+        require(Math.abs(spindle.start().x() + spindle.end().x()) < 1.0E-5F
+                        && Math.max(Math.abs(spindle.start().x()), Math.abs(spindle.end().x())) <= 0.040F,
+                name + " bottom-bracket spindle must stay narrow around the frame");
+        for (String crankId : new String[]{"crank_left", "crank_right"}) {
+            BikeModelGeometry.Tube crank = geometry.drivetrain().stream()
+                    .filter(tube -> tube.partId().equals(crankId)).findFirst()
+                    .orElseThrow(() -> new IllegalStateException(name + " is missing " + crankId));
+            require(Math.abs(crank.start().x() - crank.end().x()) < 1.0E-5F,
+                    name + " crank arm must stay in its own pedal plane instead of flaring outward");
+        }
+    }
+
     private static void verifyWheelClearance(BikeModelGeometry geometry, String name) {
         float rearHalfWidth = geometry.rearWheel().width() * 0.5F;
         float frontHalfWidth = geometry.frontWheel().width() * 0.5F;
@@ -274,6 +293,15 @@ public final class BikeLogicChecks {
         // accidental loss of spokes without coupling the test to hub detail.
         require(mesh.vertexCount() >= wheel.spokes() * 72,
                 label + " must render every one of its " + wheel.spokes() + " crossed spokes");
+        float maximumHubExtent = 0.0F;
+        for (BikeMeshBuilder.Triangle triangle : mesh.triangles()) {
+            for (BikeMeshBuilder.Vertex vertex : new BikeMeshBuilder.Vertex[]{
+                    triangle.a(), triangle.b(), triangle.c()}) {
+                maximumHubExtent = Math.max(maximumHubExtent, Math.abs(vertex.x()));
+            }
+        }
+        require(maximumHubExtent >= wheel.width() * 0.5F + 0.015F,
+                label + " hub must retain its wider axle/flange spacing independently of tire width");
     }
 
     private static void verifyFrameDetailFootprint(BikeMeshBuilder.Mesh mesh, String name) {
