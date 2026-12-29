@@ -78,7 +78,8 @@ public final class BikeLogicChecks {
         verifyMesh(BikeMeshBuilder.buildFrontEnd(geometry), name + " fork/cockpit");
         verifyMesh(BikeMeshBuilder.buildGrips(geometry), name + " rubber grips");
         verifyFrontEndGripSeparation(geometry, name);
-        verifyMesh(BikeMeshBuilder.buildDrivetrain(geometry), name + " drivetrain and platform pedals");
+        verifyMesh(BikeMeshBuilder.buildDrivetrain(geometry), name + " metallic crankset");
+        verifyMesh(BikeMeshBuilder.buildPedals(geometry), name + " black platform pedals");
         verifyMesh(BikeMeshBuilder.buildChain(geometry), name + " chain");
         verifyMesh(BikeMeshBuilder.buildWheel(geometry.frontWheel()), name + " front tire");
         verifyMesh(BikeMeshBuilder.buildWheel(geometry.rearWheel()), name + " rear tire");
