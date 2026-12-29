@@ -170,7 +170,7 @@ jobs:
           xdotool windowmap "$window_id"
           xdotool windowraise "$window_id"
           xdotool windowfocus "$window_id"
-          xdotool key --window "$window_id" F5
+          xdotool key --clearmodifiers F5
           sleep 3
 
           pose_seen=0
@@ -194,9 +194,9 @@ jobs:
             exit 1
           fi
 
-          xdotool mousemove --window "$window_id" 640 360
+          xdotool mousemove 640 360
           sleep 1
-          xdotool mousemove --window "$window_id" 760 360
+          xdotool mousemove 760 360
           for attempt in $(seq 1 10); do
             if grep -q "GURSKY_BIKE_SMOKE_MOUSE_LOOK_BLOCKED" client-smoke.log 2>/dev/null; then
               break
