@@ -359,10 +359,10 @@ public abstract class PlayerModelMixin {
 
         double rightArmReachError = applyLimb(gurskyBike$rightUpperArm, gurskyBike$rightUpperSleeve,
                 gurskyBike$rightForearm, gurskyBike$rightForearmSleeve, rightGrip,
-                new Vec3(-1.0D, 0.0D, 0.18D), 6.0D);
+                new Vec3(-0.65D, 0.0D, -0.75D), 6.0D);
         double leftArmReachError = applyLimb(gurskyBike$leftUpperArm, gurskyBike$leftUpperSleeve,
                 gurskyBike$leftForearm, gurskyBike$leftForearmSleeve, leftGrip,
-                new Vec3(1.0D, 0.0D, 0.18D), 6.0D);
+                new Vec3(0.65D, 0.0D, -0.75D), 6.0D);
         double rightLegReachError = applyLimb(gurskyBike$rightUpperLeg, gurskyBike$rightUpperPants,
                 gurskyBike$rightShin, gurskyBike$rightShinPants, rightPedal,
                 BikeRiderIK.forwardKneeBendHint(-0.25D), 6.0D);
