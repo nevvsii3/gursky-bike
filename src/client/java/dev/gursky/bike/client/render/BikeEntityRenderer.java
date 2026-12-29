@@ -187,16 +187,11 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         if (net.minecraft.client.Minecraft.getInstance().player != null
                 && net.minecraft.client.Minecraft.getInstance().player.getVehicle() == entity) {
             BikeAnimationState localAnimation = GurskyBikeClient.getInterpolatedAnimationState(partialTicks);
-            // Pitch is server-authoritative because it also moves the passenger
-            // anchor. Render that same interpolated pitch so the chassis and
-            // seated rider never use two different manual/wheelie angles.
-            float interpolatedPitch = entity.xRotO
-                    + (entity.getXRot() - entity.xRotO) * renderAlpha;
-            animation = new BikeAnimationState(
-                    localAnimation.frontWheelRotation(), localAnimation.rearWheelRotation(),
-                    localAnimation.crankRotation(), localAnimation.steeringAngle(),
-                    localAnimation.leanAngle(), (float) Math.toRadians(interpolatedPitch)
-            );
+            // The server's chassis yaw is authoritative. Deriving fork angle and
+            // lean from the same yaw delta used by the passenger anchor prevents
+            // a one-tick visual split between handlebar, frame and rider.
+            animation = BikeAnimationState.alignSteeringToVehicle(
+                    localAnimation, entity, renderAlpha);
         } else {
             animation = BikeAnimationState.fromRemoteBike(entity, renderAlpha);
         }
