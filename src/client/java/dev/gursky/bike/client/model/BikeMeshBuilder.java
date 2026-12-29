@@ -162,8 +162,8 @@ public final class BikeMeshBuilder {
         boolean dirtJump = geometry.wheelRadius() > 0.30F;
         // A bicycle saddle is narrow across the frame and long front-to-back.
         addEllipsoid(triangles, center,
-                dirtJump ? 0.080F : 0.075F, 0.034F,
-                dirtJump ? 0.155F : 0.135F);
+                dirtJump ? 0.088F : 0.083F, 0.041F,
+                dirtJump ? 0.170F : 0.145F);
         return new Mesh(triangles);
     }
 
