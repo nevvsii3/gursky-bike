@@ -14,6 +14,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 
 import dev.gursky.bike.physics.BikeControlInput;
 import dev.gursky.bike.physics.BikeHandlingProfile;
@@ -36,6 +39,8 @@ import dev.gursky.bike.item.BikeItems;
  * Server-simulated bicycle entity shared by BMX and Dirt Jump variants.
  */
 public final class BikeEntity extends Entity {
+    private static final EntityDataAccessor<Long> DATA_BIKE_STATE =
+            SynchedEntityData.defineId(BikeEntity.class, EntityDataSerializers.LONG);
     private static final long INPUT_TIMEOUT_TICKS = 10L;
 
     private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
@@ -179,8 +184,26 @@ public final class BikeEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
-        // No custom synchronized fields in the first prototype.
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        // One packed value synchronizes durability and workshop grades to every
+        // client tracking this bike, so remote damage and upgrades render too.
+        builder.define(DATA_BIKE_STATE, BikeStateSync.pristine());
+    }
+
+    private void syncBikeState() {
+        if (level().isClientSide()) {
+            return;
+        }
+        float[] conditions = new float[BikePart.values().length];
+        int[] tiers = new int[BikePart.values().length];
+        for (BikePart part : BikePart.values()) {
+            conditions[part.ordinal()] = partConditions.getOrDefault(part, part.maximumCondition());
+            tiers[part.ordinal()] = bikeBuild.tier(part).id();
+        }
+        long packed = BikeStateSync.pack(condition, conditions, tiers);
+        if (!entityData.get(DATA_BIKE_STATE).equals(packed)) {
+            entityData.set(DATA_BIKE_STATE, packed);
+        }
     }
 
     @Override
@@ -215,7 +238,9 @@ public final class BikeEntity extends Entity {
 
     /** Remaining bike condition, from 0 (broken) to 100 (pristine). */
     public float getCondition() {
-        return condition;
+        return level().isClientSide()
+                ? BikeStateSync.overallCondition(entityData.get(DATA_BIKE_STATE))
+                : condition;
     }
 
     /** A bike at zero condition cannot be mounted or controlled. */
@@ -299,12 +324,18 @@ public final class BikeEntity extends Entity {
     /** Returns the saved condition of one replaceable component. */
     public float getPartCondition(BikePart part) {
         if (part == null) return 0.0F;
+        if (level().isClientSide()) {
+            return BikeStateSync.partCondition(entityData.get(DATA_BIKE_STATE), part);
+        }
         return BikePartConditionModel.clamp(partConditions.getOrDefault(part, part.maximumCondition()));
     }
 
     /** Returns the currently installed component grade. */
     public BikePartTier getPartTier(BikePart part) {
-        return bikeBuild.tier(part);
+        if (part == null) return BikePartTier.STOCK;
+        return level().isClientSide()
+                ? BikeStateSync.partTier(entityData.get(DATA_BIKE_STATE), part)
+                : bikeBuild.tier(part);
     }
 
     /** Installs a component grade on the server and persists it with the bike. */
@@ -680,8 +711,12 @@ public final class BikeEntity extends Entity {
         updatePassengerLeanAngle();
 
         // The server owns physics. Clients render the tracked authoritative transform
-        // and must not run a second, unsynchronized simulation.
-        if (level().isClientSide() || isNoGravity() || isPassenger()) {
+        // and synchronized workshop state, but never run a second simulation.
+        if (level().isClientSide()) {
+            return;
+        }
+        if (isNoGravity() || isPassenger()) {
+            syncBikeState();
             return;
         }
 
@@ -856,5 +891,6 @@ public final class BikeEntity extends Entity {
         if (!getPassengers().isEmpty() && level().getGameTime() % 5L == 0L) {
             BikeNetworking.sendStatus(this);
         }
+        syncBikeState();
     }
 }
