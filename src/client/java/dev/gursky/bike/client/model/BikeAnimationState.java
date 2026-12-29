@@ -15,9 +15,9 @@ public record BikeAnimationState(
         float leanAngle,
         float pitchAngle
 ) {
-    private static final float BMX_WHEEL_RADIUS = 0.34F;
+    private static final float BMX_WHEEL_RADIUS = 0.255F;
     private static final float PEDAL_TO_WHEEL_RATIO = 1.72F;
-    private static final float MAX_STEERING_ANGLE = 0.55F;
+    private static final float MAX_STEERING_ANGLE = 0.48F;
     private static final float MAX_LEAN_ANGLE = 0.32F;
     private static final float MANUAL_PITCH = 0.16F;
     private static final float WHEELIE_PITCH = 0.30F;
@@ -101,10 +101,10 @@ public record BikeAnimationState(
         // the opposite way as well. At a standstill retain forward orientation.
         float travelSteering = speed < -0.02F ? -steering : steering;
         float steeringTarget = travelSteering * MAX_STEERING_ANGLE;
-        float nextSteering = approach(current.steeringAngle, steeringTarget, 0.28F);
+        float nextSteering = approach(current.steeringAngle, steeringTarget, 0.16F);
 
         float speedFactor = clamp(Math.abs(speed) / 0.42F, 0.0F, 1.0F);
-        float leanTarget = grounded ? -travelSteering * MAX_LEAN_ANGLE * speedFactor : 0.0F;
+        float leanTarget = 0.0F;
         float nextLean = approach(current.leanAngle, leanTarget, 0.16F);
 
         // Positive X rotation tips the +Z front wheel downward; lift the nose
