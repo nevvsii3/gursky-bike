@@ -394,6 +394,12 @@ public final class BikeLogicChecks {
     }
 
     private static void verifyRiderInverseKinematics() {
+        Vec3 forwardDepth = BikeRiderIK.toPlayerModelCoordinates(0.0D, 0.0D, 1.0D);
+        require(forwardDepth.z() < 0.0D,
+                "Bike forward direction must map to vanilla player-model -Z (in front of rider)");
+        Vec3 rearDepth = BikeRiderIK.toPlayerModelCoordinates(0.0D, 0.0D, -1.0D);
+        require(rearDepth.z() > 0.0D,
+                "Bike rear direction must map to vanilla player-model +Z (behind rider)");
         Vec3 shoulder = new Vec3(-5.0D, 2.0D, 0.0D);
         Vec3 grip = new Vec3(-4.6D, 8.0D, 9.5D);
         BikeRiderIK.Solution arm = BikeRiderIK.solve(
