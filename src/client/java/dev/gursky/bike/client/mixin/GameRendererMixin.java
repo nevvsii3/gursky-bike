@@ -46,11 +46,18 @@ public abstract class GameRendererMixin {
                 || client.gui.overlay() != null
                 || client.player == null
                 || client.player.tickCount < 300
-                || !client.gui.hud.isHidden()
                 || !(client.player.getVehicle() instanceof BikeEntity)
                 || client.options.getCameraType() == CameraType.FIRST_PERSON
                 || !BikeSmokeState.cameraOrbitReady
                 || !BikeEntityRenderer.smokeVisualReady()) {
+            return;
+        }
+
+        // Hide the HUD/chat through the 26.4 API rather than relying on a
+        // synthetic F1 event being delivered by the headless window manager.
+        if (!client.gui.hud.isHidden()) {
+            client.gui.hud.toggle();
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_HUD_HIDDEN");
             return;
         }
 
