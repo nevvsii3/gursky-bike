@@ -261,11 +261,25 @@ public final class BikeEntity extends Entity {
 
     /** Repairs the bike by one kit, capped at 100 condition. */
     public boolean repair() {
-        if (level().isClientSide() || condition >= 100.0F) {
+        if (level().isClientSide()) {
             return false;
         }
+        boolean repaired = condition < 100.0F;
         condition = BikeConditionModel.repair(condition);
-        return true;
+        // The general repair kit services the whole bicycle, not just its
+        // global durability bar. Previously worn components could remain
+        // damaged while the overall condition was already at 100%.
+        for (BikePart part : BikePart.values()) {
+            float current = getPartCondition(part);
+            if (current < part.maximumCondition()) {
+                float restored = BikePartConditionModel.repair(current, 40.0F);
+                if (restored > current) {
+                    partConditions.put(part, restored);
+                    repaired = true;
+                }
+            }
+        }
+        return repaired;
     }
 
     private void applyCrashDamage(double verticalImpact, double horizontalSpeed) {
@@ -572,8 +586,11 @@ public final class BikeEntity extends Entity {
         }
 
         if (player.getItemInHand(hand).is(BikeItems.REPAIR_KIT)) {
-            if (condition >= 100.0F) {
-                if (!level().isClientSide()) { /* recognized item; feedback is handled by the item effect */ }
+            boolean needsRepair = condition < 100.0F;
+            for (BikePart part : BikePart.values()) {
+                needsRepair |= getPartCondition(part) < part.maximumCondition();
+            }
+            if (!needsRepair) {
                 return InteractionResult.SUCCESS;
             }
             if (level().isClientSide()) return InteractionResult.SUCCESS;
