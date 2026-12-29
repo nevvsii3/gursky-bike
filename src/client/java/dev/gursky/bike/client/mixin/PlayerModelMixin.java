@@ -27,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(HumanoidModel.class)
 public abstract class PlayerModelMixin {
     @Unique private static boolean gurskyBike$smokePoseLogged;
+    @Unique private static boolean gurskyBike$setupAnimSmokeLogged;
 
     @Shadow @Final public ModelPart rightArm;
     @Shadow @Final public ModelPart leftArm;
@@ -36,6 +37,10 @@ public abstract class PlayerModelMixin {
 
     @Inject(method = "setupAnim", at = @At("TAIL"))
     private void gurskyBike$applyRidingPose(HumanoidRenderState renderState, CallbackInfo callback) {
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$setupAnimSmokeLogged) {
+            gurskyBike$setupAnimSmokeLogged = true;
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM");
+        }
         if (!((Object) this instanceof net.minecraft.client.model.player.PlayerModel)
                 || !(renderState instanceof AvatarRenderState state)) {
             return;
