@@ -376,13 +376,9 @@ jobs:
             exit 1
           fi
 
-          # Return to third-person so the diagnostic frame includes the full bike.
-          xdotool key --clearmodifiers F5
-          sleep 2
-
-          # GameRendererMixin requests a capture through Minecraft's own
-          # Screenshot API after the mounted rider and both bike variants have
-          # been submitted. F2 remains a second independent capture request.
+          # MouseHandlerMixin has already restored THIRD_PERSON_BACK after
+          # the first-person lock assertion. Capture that rear riding view.
+          # GameRendererMixin calls Minecraft's Screenshot API after this frame.
           mkdir -p run/screenshots
           for attempt in $(seq 1 20); do
             if grep -q "GURSKY_BIKE_SMOKE_FRAMEBUFFER_CAPTURE_REQUESTED" client-smoke.log 2>/dev/null; then
@@ -395,7 +391,6 @@ jobs:
             tail -n 220 client-smoke.log
             exit 1
           fi
-          xdotool key --clearmodifiers F2 || true
           screenshot=""
           for attempt in $(seq 1 30); do
             screenshot="$(find . -type f -path '*/screenshots/*.png' -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2- || true)"
