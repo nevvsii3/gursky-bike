@@ -16,6 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MouseHandlerMixin {
     @Unique private static boolean gurskyBike$smokeMouseLockLogged;
     @Unique private static boolean gurskyBike$smokeThirdPersonLookLogged;
+    @Unique private static boolean gurskyBike$smokeCameraOrbitLogged;
+
+    public static boolean smokeCameraOrbitReady() {
+        return gurskyBike$smokeCameraOrbitLogged;
+    }
 
     @Inject(method = "turnPlayer(D)V", at = @At("HEAD"), cancellable = true)
     private void gurskyBike$cancelFreeLook(double movementTime, CallbackInfo callback) {
@@ -30,6 +35,12 @@ public abstract class MouseHandlerMixin {
                 GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_FIRST_PERSON_MOUSE_LOCKED");
                 client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
+        } else if (Boolean.getBoolean("gursky_bike.smokeTest")
+                && gurskyBike$smokeMouseLockLogged && !gurskyBike$smokeCameraOrbitLogged) {
+            // After the first-person lock assertion, accept one more genuine
+            // third-person movement so the screenshot is a side view of the bike.
+            gurskyBike$smokeCameraOrbitLogged = true;
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_THIRD_PERSON_CAMERA_ORBITED");
         } else if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokeThirdPersonLookLogged) {
             gurskyBike$smokeThirdPersonLookLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_THIRD_PERSON_LOOK_ALLOWED");
