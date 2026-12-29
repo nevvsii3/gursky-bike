@@ -51,8 +51,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static KeyMapping hudPosition;
 
     private static boolean wasRidingBike;
-    private static boolean wasVanillaJumpDown;
-    private static boolean smokeJumpKeyStateLogged;
+    private static boolean smokeJumpInputInjected;
     private static boolean smokeMountQueued;
     private static boolean smokeBikeReady;
     private static boolean smokeMountDone;
@@ -108,6 +107,28 @@ public final class GurskyBikeClient implements ClientModInitializer {
         // Minecraft 26.4 resolves entity renderers by the entity type's identifier.
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, GurskyBike.id("bmx"), bmxRenderer);
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, GurskyBike.id("dirt_jump"), dirtJumpRenderer);
+    }
+
+    /**
+     * Handles the physical jump key at the keyboard event boundary. This avoids
+     * relying on vanilla's jump click counter, which can be consumed by vehicle input.
+     */
+    public static void handleJumpKey(int key, int action) {
+        if (action != org.lwjgl.glfw.GLFW.GLFW_PRESS || bunnyHop == null) {
+            return;
+        }
+        int customJumpKey = bunnyHop.getKey().getValue();
+        if (key != org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && key != customJumpKey) {
+            return;
+        }
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || !(client.player.getVehicle() instanceof BikeEntity)) {
+            return;
+        }
+        ClientPlayNetworking.send(new BikeJumpPayload());
+        if (Boolean.getBoolean("gursky_bike.smokeTest")) {
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_JUMP_INPUT_SENT key={}", key);
+        }
     }
 
     private static KeyMapping register(String translationKey, int defaultKey) {
@@ -475,27 +496,13 @@ public final class GurskyBikeClient implements ClientModInitializer {
         // Treat the vanilla jump key and the dedicated bunny-hop mapping as
         // equivalent inputs. Both are edge-detected together, so Space works
         // even when one mapping's click counter is consumed by vanilla input.
-        boolean vanillaJumpDown = client.options.keyJump.isDown();
-        boolean customJumpDown = bunnyHop.isDown();
-        boolean jumpDown = vanillaJumpDown || customJumpDown;
-        if (Boolean.getBoolean("gursky_bike.smokeTest") && jumpDown && !smokeJumpKeyStateLogged) {
-            smokeJumpKeyStateLogged = true;
-            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_JUMP_KEY_STATE vanilla={} custom={}",
-                    vanillaJumpDown, customJumpDown);
-        }
-        // Click counters catch quick taps between 20 Hz client ticks; held-state
-        // edge detection also supports remapped/held jump keys.
-        boolean jumpPressed = client.options.keyJump.consumeClick();
-        while (bunnyHop.consumeClick()) {
-            jumpPressed = true;
-        }
-        jumpPressed |= jumpDown && !wasVanillaJumpDown;
-        wasVanillaJumpDown = jumpDown;
-        if (jumpPressed) {
-            ClientPlayNetworking.send(new BikeJumpPayload());
-            if (Boolean.getBoolean("gursky_bike.smokeTest")) {
-                GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_JUMP_INPUT_SENT");
-            }
+        // Smoke mode invokes the same physical-key handler once the bike is grounded.
+        // Normal gameplay sends only from KeyboardHandlerMixin above.
+        if (Boolean.getBoolean("gursky_bike.smokeTest")
+                && !smokeJumpInputInjected && bike.onGround()) {
+            smokeJumpInputInjected = true;
+            handleJumpKey(org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE,
+                    org.lwjgl.glfw.GLFW.GLFW_PRESS);
         }
         int spinDirection = steerLeft.isDown() && !steerRight.isDown() ? -1 : 1;
         while (spin180.consumeClick()) {
