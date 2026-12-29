@@ -457,6 +457,13 @@ tasks.register("verifyBikeAssets") {
             throw new GradleException("Dirt Jump inventory sprite does not show a blue frame.")
         }
 
+        def whiteBase = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/bike_white.png"))
+        def whiteBasePixel = new java.awt.Color(whiteBase.getRGB(64, 64), true)
+        if (!(whiteBasePixel.alpha == 255 && whiteBasePixel.red == 255
+                && whiteBasePixel.green == 255 && whiteBasePixel.blue == 255)) {
+            throw new GradleException("Generic bike material texture must be fully opaque white.")
+        }
+
         def bmxPaint = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/frame_bmx_black.png"))
         def djPaint = javax.imageio.ImageIO.read(new File(assetsRoot, "textures/entity/frame_dirt_jump_blue.png"))
         def bmxPixel = new java.awt.Color(bmxPaint.getRGB(64, 10), true)
@@ -573,6 +580,12 @@ tasks.register("verifyBikeJarAssets") {
                 def image = javax.imageio.ImageIO.read(zip.getInputStream(entry))
                 if (image == null || image.width < 128 || image.height < 128) {
                     throw new GradleException("Distributable JAR contains an invalid/low-resolution texture: " + entryName)
+                }
+                if (entryName.endsWith("bike_white.png")) {
+                    def pixel = new java.awt.Color(image.getRGB(64, 64), true)
+                    if (!(pixel.alpha == 255 && pixel.red == 255 && pixel.green == 255 && pixel.blue == 255)) {
+                        throw new GradleException("Distributable JAR generic bike material texture is not opaque white.")
+                    }
                 }
             }
         }
