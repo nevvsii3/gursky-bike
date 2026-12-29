@@ -20,7 +20,7 @@ public final class BikeRiderIK {
 
     /** Forward chest lean in vanilla player-model space (forward is -Z). */
     public static float forwardRiderLean(boolean dirtJump) {
-        return dirtJump ? -0.27F : -0.42F;
+        return dirtJump ? -0.34F : -0.62F;
     }
 
     /** Knees bend toward the handlebar/front wheel, never behind the cranks. */
