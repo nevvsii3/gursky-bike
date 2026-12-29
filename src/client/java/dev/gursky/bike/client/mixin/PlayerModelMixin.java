@@ -362,8 +362,9 @@ public abstract class PlayerModelMixin {
         double localX = delta.x * cosine + delta.z * sine;
         double localZ = -delta.x * sine + delta.z * cosine;
         // Minecraft player-model +Z points toward the rider's back, while the bike's
-        // model +Z points toward its front. Flip depth when converting grip/pedal
-        // world points or the IK solver sends both arms and legs behind the rider.
-        return new Vec3(localX * 16.0D, -delta.y * 16.0D, -localZ * 16.0D);
+        // model +Z points toward its front. The shared conversion keeps hands and
+        // feet on the front side of the rider and is covered by logic verification.
+        return BikeRiderIK.toPlayerModelCoordinates(
+                localX * 16.0D, -delta.y * 16.0D, localZ * 16.0D);
     }
 }
