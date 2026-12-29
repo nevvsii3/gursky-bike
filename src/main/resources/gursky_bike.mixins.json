@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "package": "dev.gursky.bike.client.mixin",
+  "client": [
+    "PlayerModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
