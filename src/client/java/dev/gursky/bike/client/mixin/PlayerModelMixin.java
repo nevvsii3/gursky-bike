@@ -181,6 +181,21 @@ public abstract class PlayerModelMixin {
                 bike, geometry, rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_right").end(),
                         animation.crankRotation()), animation));
 
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player) {
+            boolean forwardPosture = model.body.xRot < 0.0F
+                    && rightGrip.x < 0.0D && leftGrip.x > 0.0D
+                    && rightPedal.x < 0.0D && leftPedal.x > 0.0D;
+            if (forwardPosture) {
+                GurskyBike.LOGGER.info(
+                        "GURSKY_BIKE_SMOKE_RIDER_FORWARD_POSE_OK torso={} rightGripX={} leftGripX={} rightPedalX={} leftPedalX={}",
+                        model.body.xRot, rightGrip.x, leftGrip.x, rightPedal.x, leftPedal.x);
+            } else {
+                GurskyBike.LOGGER.error(
+                        "GURSKY_BIKE_SMOKE_RIDER_FORWARD_POSE_FAILED torso={} rightGripX={} leftGripX={} rightPedalX={} leftPedalX={}",
+                        model.body.xRot, rightGrip.x, leftGrip.x, rightPedal.x, leftPedal.x);
+            }
+        }
+
         double rightArmReachError = applyLimb(model.rightArm, model.rightSleeve, gurskyBike$rightForearm,
                 gurskyBike$rightForearmSleeve, rightGrip, new Vec3(-1.0D, 0.0D, 0.18D), 6.75D);
         double leftArmReachError = applyLimb(model.leftArm, model.leftSleeve, gurskyBike$leftForearm,
