@@ -265,8 +265,7 @@ jobs:
             exit 1
           fi
 
-          xdotool key --clearmodifiers F5
-          sleep 1
+          # From third-person-front, one F5 returns to first-person.
           xdotool key --clearmodifiers F5
           sleep 2
           xdotool mousemove 640 360
@@ -342,6 +341,10 @@ jobs:
             echo "Workshop condition and upgrade data did not synchronize to the client."
             exit 1
           fi
+
+          # Return to third-person so the diagnostic frame includes the full bike.
+          xdotool key --clearmodifiers F5
+          sleep 2
 
           # Ask Minecraft to capture its own framebuffer. X11 root capture can
           # stay black with a headless Vulkan swapchain even when the game is
