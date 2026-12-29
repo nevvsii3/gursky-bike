@@ -187,11 +187,15 @@ public abstract class PlayerModelMixin {
             gurskyBike$forwardPoseSmokeLogged = true;
             boolean forwardPosture = model.body.xRot < 0.0F
                     && rightGrip.x < 0.0D && leftGrip.x > 0.0D
+                    && rightGrip.z < 0.0D && leftGrip.z < 0.0D
                     && rightPedal.x < 0.0D && leftPedal.x > 0.0D;
             if (forwardPosture) {
                 GurskyBike.LOGGER.info(
-                        "GURSKY_BIKE_SMOKE_RIDER_FORWARD_POSE_OK torso={} rightGripX={} leftGripX={} rightPedalX={} leftPedalX={}",
-                        model.body.xRot, rightGrip.x, leftGrip.x, rightPedal.x, leftPedal.x);
+                        "GURSKY_BIKE_SMOKE_RIDER_FORWARD_POSE_OK torso={} rightGrip=({}, {}, {}) leftGrip=({}, {}, {}) rightPedal=({}, {}, {}) leftPedal=({}, {}, {})",
+                        model.body.xRot, rightGrip.x, rightGrip.y, rightGrip.z,
+                        leftGrip.x, leftGrip.y, leftGrip.z,
+                        rightPedal.x, rightPedal.y, rightPedal.z,
+                        leftPedal.x, leftPedal.y, leftPedal.z);
             } else {
                 GurskyBike.LOGGER.error(
                         "GURSKY_BIKE_SMOKE_RIDER_FORWARD_POSE_FAILED torso={} rightGripX={} leftGripX={} rightPedalX={} leftPedalX={}",
