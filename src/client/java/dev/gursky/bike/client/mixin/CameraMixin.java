@@ -53,9 +53,12 @@ public abstract class CameraMixin {
         // diagnostic frame and the rider's hand-to-grip connection is readable.
         double forwardX = -Math.sin(bikeYaw);
         double forwardZ = Math.cos(bikeYaw);
-        double cameraX = bike.getX() + sideX * 1.55D + forwardX * 0.58D;
-        double cameraY = bike.getY() + 1.04D;
-        double cameraZ = bike.getZ() + sideZ * 1.65D + forwardZ * 0.30D;
+        // Keep enough clearance from the rider and frame: the previous close
+        // camera clipped through the bicycle and hid the rider behind large
+        // foreground polygons in the framebuffer.
+        double cameraX = bike.getX() + sideX * 2.45D + forwardX * 0.72D;
+        double cameraY = bike.getY() + 1.35D;
+        double cameraZ = bike.getZ() + sideZ * 2.45D + forwardZ * 0.42D;
         double targetX = bike.getX();
         double targetY = bike.getY() + 0.76D;
         double targetZ = bike.getZ();
