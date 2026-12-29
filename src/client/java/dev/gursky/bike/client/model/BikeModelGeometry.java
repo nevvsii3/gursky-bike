@@ -90,9 +90,9 @@ public record BikeModelGeometry(
                                 frontAxle.offset(-0.09F, 0.0F, 0.0F), 0.022F),
                         new Tube("fork_right", headBottom.offset(0.09F, 0.0F, 0.0F),
                                 frontAxle.offset(0.09F, 0.0F, 0.0F), 0.022F),
-                        new Tube("front_dropout_left", frontAxle.offset(-0.075F, 0.0F, 0.0F),
+                        new Tube("front_dropout_left", frontAxle.offset(-0.09F, 0.0F, 0.0F),
                                 frontAxle.offset(-0.05F, 0.0F, 0.0F), 0.025F),
-                        new Tube("front_dropout_right", frontAxle.offset(0.075F, 0.0F, 0.0F),
+                        new Tube("front_dropout_right", frontAxle.offset(0.09F, 0.0F, 0.0F),
                                 frontAxle.offset(0.05F, 0.0F, 0.0F), 0.025F)
                 ),
                 List.of(
@@ -166,9 +166,9 @@ public record BikeModelGeometry(
                                 frontAxle.offset(-0.09F, 0.0F, 0.0F), 0.024F),
                         new Tube("fork_right", headBottom.offset(0.09F, 0.0F, 0.0F),
                                 frontAxle.offset(0.09F, 0.0F, 0.0F), 0.024F),
-                        new Tube("front_dropout_left", frontAxle.offset(-0.078F, 0.0F, 0.0F),
+                        new Tube("front_dropout_left", frontAxle.offset(-0.09F, 0.0F, 0.0F),
                                 frontAxle.offset(-0.0525F, 0.0F, 0.0F), 0.027F),
-                        new Tube("front_dropout_right", frontAxle.offset(0.078F, 0.0F, 0.0F),
+                        new Tube("front_dropout_right", frontAxle.offset(0.09F, 0.0F, 0.0F),
                                 frontAxle.offset(0.0525F, 0.0F, 0.0F), 0.027F)
                 ),
                 List.of(
