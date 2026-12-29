@@ -28,10 +28,15 @@ public abstract class MouseHandlerMixin {
             if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokeMouseLockLogged) {
                 gurskyBike$smokeMouseLockLogged = true;
                 GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_FIRST_PERSON_MOUSE_LOCKED");
+                client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
         } else if (Boolean.getBoolean("gursky_bike.smokeTest") && !gurskyBike$smokeThirdPersonLookLogged) {
             gurskyBike$smokeThirdPersonLookLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_THIRD_PERSON_LOOK_ALLOWED");
+            // Headless X11 does not reliably deliver F5 key presses. Switch
+            // modes only in smoke tests so the next real mouse event verifies
+            // the first-person cancellation branch as well.
+            client.options.setCameraType(CameraType.FIRST_PERSON);
         }
     }
 }
