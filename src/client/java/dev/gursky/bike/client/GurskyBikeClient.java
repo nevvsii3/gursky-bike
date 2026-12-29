@@ -52,6 +52,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
     private static boolean wasRidingBike;
     private static boolean wasVanillaJumpDown;
+    private static boolean smokeJumpKeyStateLogged;
     private static boolean smokeMountQueued;
     private static boolean smokeBikeReady;
     private static boolean smokeMountDone;
@@ -71,7 +72,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         steerLeft = register("key.gursky_bike.steer_left", InputConstants.KEY_A);
         steerRight = register("key.gursky_bike.steer_right", InputConstants.KEY_D);
         brake = register("key.gursky_bike.brake_v2", InputConstants.KEY_LCONTROL);
-        bunnyHop = register("key.gursky_bike.bunny_hop_v2", InputConstants.KEY_SPACE);
+        bunnyHop = register("key.gursky_bike.bunny_hop_v2", InputConstants.KEY_G);
         manual = register("key.gursky_bike.manual", InputConstants.KEY_C);
         wheelie = register("key.gursky_bike.wheelie", InputConstants.KEY_V);
         spin180 = register("key.gursky_bike.spin_180", InputConstants.KEY_R);
@@ -474,7 +475,14 @@ public final class GurskyBikeClient implements ClientModInitializer {
         // Treat the vanilla jump key and the dedicated bunny-hop mapping as
         // equivalent inputs. Both are edge-detected together, so Space works
         // even when one mapping's click counter is consumed by vanilla input.
-        boolean jumpDown = client.options.keyJump.isDown() || bunnyHop.isDown();
+        boolean vanillaJumpDown = client.options.keyJump.isDown();
+        boolean customJumpDown = bunnyHop.isDown();
+        boolean jumpDown = vanillaJumpDown || customJumpDown;
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && jumpDown && !smokeJumpKeyStateLogged) {
+            smokeJumpKeyStateLogged = true;
+            GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_JUMP_KEY_STATE vanilla={} custom={}",
+                    vanillaJumpDown, customJumpDown);
+        }
         // Click counters catch quick taps between 20 Hz client ticks; held-state
         // edge detection also supports remapped/held jump keys.
         boolean jumpPressed = client.options.keyJump.consumeClick();
