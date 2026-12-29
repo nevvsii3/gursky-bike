@@ -18,9 +18,9 @@ public final class BikeRiderIK {
         return new Vec3(x, y, -bikeForwardDepth);
     }
 
-    /** Forward chest lean in vanilla player-model space (forward is -Z). */
+    /** Forward chest lean in vanilla player-model space (forward is -Z); positive X rotation moves the upper torso toward -Z. */
     public static float forwardRiderLean(boolean dirtJump) {
-        return dirtJump ? -0.34F : -0.62F;
+        return dirtJump ? 0.34F : 0.62F;
     }
 
     /** Knees bend toward the handlebar/front wheel, never behind the cranks. */
