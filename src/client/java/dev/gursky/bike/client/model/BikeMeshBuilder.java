@@ -227,13 +227,26 @@ public final class BikeMeshBuilder {
         return new Mesh(triangles);
     }
 
-    /** Independently animated crank arms, spindle, chainring, and platform pedals. */
+    /** Independently animated crank arms, spindle and chainring. */
     public static Mesh buildDrivetrain(BikeModelGeometry geometry) {
         List<Triangle> triangles = new ArrayList<>();
         addTubes(triangles, geometry.drivetrain());
-        // Platform pedals sit at the outboard end of each crank arm. Their
-        // broad transverse bodies make the drivetrain read as a real bicycle
-        // instead of bare metal crank rods.
+        // Derive the chainring from this bike's crank spindle. BMX and Dirt
+        // Jump have different bottom-bracket positions, so fixed coordinates
+        // make the Dirt Jump chainring visibly miss the crank.
+        BikeModelGeometry.Tube spindle = findTube(geometry, "crank_spindle");
+        Vector crankCenter = midpoint(spindle);
+        addCylinder(triangles,
+                new BikeModelGeometry.Vec3(0.10F, crankCenter.y(), crankCenter.z()),
+                new BikeModelGeometry.Vec3(0.12F, crankCenter.y(), crankCenter.z()),
+                0.022F, 10);
+        addSprocket(triangles, crankCenter, 0.115F, 0.12F);
+        return new Mesh(triangles);
+    }
+
+    /** Platform pedal bodies, separated for a realistic black composite finish. */
+    public static Mesh buildPedals(BikeModelGeometry geometry) {
+        List<Triangle> triangles = new ArrayList<>();
         for (String crankId : new String[]{"crank_left", "crank_right"}) {
             BikeModelGeometry.Tube crank = geometry.drivetrain().stream()
                     .filter(tube -> tube.partId().equals(crankId)).findFirst()
@@ -244,18 +257,6 @@ public final class BikeMeshBuilder {
                     new BikeModelGeometry.Vec3(pedalCenter.x() + 0.065F, pedalCenter.y(), pedalCenter.z()),
                     0.024F, 8);
         }
-        // Derive the chainring from this bike's crank spindle. BMX and Dirt
-        // Jump have different bottom-bracket positions, so fixed coordinates
-        // make the Dirt Jump chainring visibly miss the crank.
-        BikeModelGeometry.Tube spindle = findTube(geometry, "crank_spindle");
-        Vector crankCenter = midpoint(spindle);
-        // The chainring rotates with the crank; the chain and rear driver do not.
-        // A short drive-side boss joins the spindle end to the chainring plane.
-        addCylinder(triangles,
-                new BikeModelGeometry.Vec3(0.10F, crankCenter.y(), crankCenter.z()),
-                new BikeModelGeometry.Vec3(0.12F, crankCenter.y(), crankCenter.z()),
-                0.022F, 10);
-        addSprocket(triangles, crankCenter, 0.115F, 0.12F);
         return new Mesh(triangles);
     }
 
