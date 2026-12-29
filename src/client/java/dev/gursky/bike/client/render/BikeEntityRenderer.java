@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 /**
@@ -208,10 +207,10 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // apply the rear-axle model-origin offset in bike-local space. Applying
         // the Z offset before yaw leaves the wheelbase center behind during turns.
         poseStack.translate(0.0F, state.wheelRadius, 0.0F);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(-state.yaw)));
+        poseStack.rotateDegrees(Axis.YP, -state.yaw);
         poseStack.translate(0.0F, 0.0F, -state.wheelbase * 0.5F);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.ZP.rotation(state.leanAngle)));
-        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.pitchAngle)));
+        poseStack.rotate(Axis.ZP, state.leanAngle);
+        poseStack.rotate(Axis.XP, state.pitchAngle);
 
         // Static chassis, chain, and rear caliper share one geometry submission.
         submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
@@ -228,10 +227,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         submitMesh(state.dirtJump ? DJ_BRAKE_CABLES : BMX_BRAKE_CABLES,
                 poseStack, collector, state.lightCoords, 0xFF101317);
 
+        // Build the steering quaternion once and reuse it for both the
+        // cockpit and front wheel. This avoids per-bike per-frame matrix churn.
+        Quaternionf steeringRotation = new Quaternionf().rotationAxis(
+                state.steeringAngle, state.steeringAxisX, state.steeringAxisY, state.steeringAxisZ);
         // The fork and cockpit pivot together around the steering axis.
         poseStack.pushPose();
         poseStack.translate(0.0F, state.steeringPivotY, state.steeringPivotZ);
-        poseStack.mulPose(new Matrix4f().rotation(new Quaternionf().rotationAxis(state.steeringAngle, state.steeringAxisX, state.steeringAxisY, state.steeringAxisZ)));
+        poseStack.rotate(steeringRotation);
         poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         // Fork, cockpit, and front caliper move together as one assembly.
@@ -250,7 +253,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // Crank arms rotate around the bottom bracket (model-space pivot).
         poseStack.pushPose();
         poseStack.translate(0.0F, state.crankPivotY, state.crankPivotZ);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.crankRotation)));
+        poseStack.rotate(Axis.XP, state.crankRotation);
         poseStack.translate(0.0F, -state.crankPivotY, -state.crankPivotZ);
         submitMeshes(state.dirtJump ? DJ_DRIVETRAIN_GROUP : BMX_DRIVETRAIN_GROUP,
                 new int[]{METAL_COLOR, 0xFF17191D}, poseStack, collector, state.lightCoords);
@@ -262,12 +265,12 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         // Rotating only the wheel around its own hub leaves it detached from the
         // fork as the handlebar turns, creating a visible gap at larger angles.
         poseStack.translate(0.0F, state.steeringPivotY, state.steeringPivotZ);
-        poseStack.mulPose(new Matrix4f().rotation(new Quaternionf().rotationAxis(state.steeringAngle, state.steeringAxisX, state.steeringAxisY, state.steeringAxisZ)));
+        poseStack.rotate(steeringRotation);
         poseStack.translate(0.0F, -state.steeringPivotY, -state.steeringPivotZ);
         poseStack.translate(0.0F, 0.0F, -state.forkDeformation * 0.018F);
         poseStack.translate(wheelWobbleOffset(state.frontWheelRotation, state.wheelWobble),
                 state.frontWheelY, state.frontWheelZ);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.frontWheelRotation)));
+        poseStack.rotate(Axis.XP, state.frontWheelRotation);
         poseStack.translate(0.0F, -state.frontWheelY, -state.frontWheelZ);
         submitMeshes(state.dirtJump ? DJ_FRONT_WHEEL_GROUP : BMX_FRONT_WHEEL_GROUP,
                 new int[]{
@@ -278,7 +281,7 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
         poseStack.pushPose();
         poseStack.translate(wheelWobbleOffset(state.rearWheelRotation, state.wheelWobble), state.rearWheelY, state.rearWheelZ);
-        poseStack.mulPose(new Matrix4f().rotation(Axis.XP.rotation(state.rearWheelRotation)));
+        poseStack.rotate(Axis.XP, state.rearWheelRotation);
         poseStack.translate(0.0F, -state.rearWheelY, -state.rearWheelZ);
         submitMeshes(state.dirtJump ? DJ_REAR_WHEEL_GROUP : BMX_REAR_WHEEL_GROUP,
                 new int[]{
