@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * The player skin and normal model layers remain intact; only limb rotations
  * are changed for tracked players mounted on a GURSKY_BIKE bicycle.
  */
-@Mixin(HumanoidModel.class)
+@Mixin(net.minecraft.client.model.player.PlayerModel.class)
 public abstract class PlayerModelMixin {
     @Unique private static boolean gurskyBike$smokePoseLogged;
     @Unique private static boolean gurskyBike$setupAnimSmokeLogged;
@@ -41,8 +41,7 @@ public abstract class PlayerModelMixin {
             gurskyBike$setupAnimSmokeLogged = true;
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_PLAYER_MODEL_SETUP_ANIM");
         }
-        if (!((Object) this instanceof net.minecraft.client.model.player.PlayerModel)
-                || !(renderState instanceof AvatarRenderState state)) {
+        if (!(renderState instanceof AvatarRenderState state)) {
             return;
         }
         Minecraft client = Minecraft.getInstance();
