@@ -72,6 +72,7 @@ public final class BikeLogicChecks {
         verifyMesh(BikeMeshBuilder.buildFrameDetails(geometry), name + " frame hardware and accents");
         verifyMesh(BikeMeshBuilder.buildBrakeCables(geometry), name + " front/rear brake cables");
         verifyMesh(BikeMeshBuilder.buildSaddle(geometry), name + " padded saddle");
+        verifyMesh(BikeMeshBuilder.buildSaddleRails(geometry), name + " metallic saddle rails and clamp");
         verifyMesh(BikeMeshBuilder.buildFrontEnd(geometry), name + " fork/cockpit");
         verifyMesh(BikeMeshBuilder.buildGrips(geometry), name + " rubber grips");
         verifyMesh(BikeMeshBuilder.buildDrivetrain(geometry), name + " drivetrain and platform pedals");
