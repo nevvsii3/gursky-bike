@@ -30,7 +30,14 @@ import org.joml.Quaternionf;
 public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEntityRenderer.State> {
     private static final Identifier WHITE_TEXTURE =
             Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/bike_white.png");
+    // Frame paint is supplied by dedicated opaque textures, not vertex tinting.
+    // This makes the black BMX / blue Dirt Jump finish independent of shader
+    // vertex-colour channel conventions used by different Minecraft pipelines.
     private static final RenderType RENDER_TYPE = RenderTypes.entitySolid(WHITE_TEXTURE);
+    private static final RenderType BMX_FRAME_RENDER_TYPE = RenderTypes.entitySolid(
+            Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/frame_bmx_black.png"));
+    private static final RenderType DJ_FRAME_RENDER_TYPE = RenderTypes.entitySolid(
+            Identifier.fromNamespaceAndPath("gursky_bike", "textures/entity/frame_dirt_jump_blue.png"));
     private static boolean smokeBmxRenderLogged;
     private static boolean smokeDirtJumpRenderLogged;
 
@@ -84,9 +91,9 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
     // Reuse immutable mesh groups instead of allocating mesh arrays for every
     // bike on every render frame. This also reduces custom-geometry submissions.
     private static final BikeMeshBuilder.Mesh[] BMX_STATIC_FRAME_GROUP =
-            {BMX_FRAME, BMX_CHAIN, BMX_REAR_CALIPER, BMX_SADDLE};
+            {BMX_CHAIN, BMX_REAR_CALIPER, BMX_SADDLE};
     private static final BikeMeshBuilder.Mesh[] DJ_STATIC_FRAME_GROUP =
-            {DJ_FRAME, DJ_CHAIN, DJ_REAR_CALIPER, DJ_SADDLE};
+            {DJ_CHAIN, DJ_REAR_CALIPER, DJ_SADDLE};
     private static final BikeMeshBuilder.Mesh[] BMX_STEERING_GROUP =
             {BMX_FORK, BMX_COCKPIT, BMX_FRONT_CALIPER};
     private static final BikeMeshBuilder.Mesh[] DJ_STEERING_GROUP =
@@ -222,9 +229,14 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
         poseStack.rotate(Axis.ZP, state.leanAngle);
         poseStack.rotate(Axis.XP, state.pitchAngle);
 
-        // Static chassis, chain, and rear caliper share one geometry submission.
+        // Paint the main frame from a dedicated opaque texture. This is the
+        // actual in-world frame material; vertex tinting is used only for details.
+        submitMesh(state.dirtJump ? DJ_FRAME : BMX_FRAME,
+                poseStack, collector, state.lightCoords, 0xFFFFFFFF,
+                state.dirtJump ? DJ_FRAME_RENDER_TYPE : BMX_FRAME_RENDER_TYPE);
+        // Chain, rear caliper and saddle retain independent metal/rubber finishes.
         submitMeshes(state.dirtJump ? DJ_STATIC_FRAME_GROUP : BMX_STATIC_FRAME_GROUP,
-                weatherColor(frameColor, state.frameWear), 0xFF858D96, CALIPER_COLOR, 0xFF171B20,
+                0xFF858D96, CALIPER_COLOR, 0xFF171B20, 0,
                 poseStack, collector, state.lightCoords);
         submitMesh(state.dirtJump ? DJ_SADDLE_RAILS : BMX_SADDLE_RAILS,
                 poseStack, collector, state.lightCoords, 0xFF9AA3AD);
@@ -340,7 +352,13 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
 
     private static void submitMesh(BikeMeshBuilder.Mesh mesh, PoseStack poseStack,
                                    SubmitNodeCollector collector, int light, int color) {
-        collector.submitCustomGeometry(poseStack, RENDER_TYPE, (ignoredPose, buffer) -> {
+        submitMesh(mesh, poseStack, collector, light, color, RENDER_TYPE);
+    }
+
+    private static void submitMesh(BikeMeshBuilder.Mesh mesh, PoseStack poseStack,
+                                   SubmitNodeCollector collector, int light, int color,
+                                   RenderType renderType) {
+        collector.submitCustomGeometry(poseStack, renderType, (ignoredPose, buffer) -> {
             for (BikeMeshBuilder.Triangle triangle : mesh.triangles()) {
                 putVertex(buffer, ignoredPose, triangle.a(), light, color);
                 putVertex(buffer, ignoredPose, triangle.b(), light, color);
