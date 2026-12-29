@@ -200,13 +200,13 @@ public final class BikeEntityRenderer extends EntityRenderer<BikeEntity, BikeEnt
             if (state.dirtJump && !smokeDirtJumpRenderLogged) {
                 smokeDirtJumpRenderLogged = true;
                 dev.gursky.bike.GurskyBike.LOGGER.info(
-                        "GURSKY_BIKE_SMOKE_DIRT_JUMP_RENDERED_BLUE frameColor=0x%08X",
-                        DIRT_JUMP_FRAME_COLOR);
+                        "GURSKY_BIKE_SMOKE_DIRT_JUMP_RENDERED_BLUE frameColor={}",
+                        String.format("0x%08X", DIRT_JUMP_FRAME_COLOR));
             } else if (!state.dirtJump && !smokeBmxRenderLogged) {
                 smokeBmxRenderLogged = true;
                 dev.gursky.bike.GurskyBike.LOGGER.info(
-                        "GURSKY_BIKE_SMOKE_BMX_RENDERED_BLACK frameColor=0x%08X",
-                        BMX_FRAME_COLOR);
+                        "GURSKY_BIKE_SMOKE_BMX_RENDERED_BLACK frameColor={}",
+                        String.format("0x%08X", BMX_FRAME_COLOR));
             }
         }
 
