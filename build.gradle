@@ -533,8 +533,43 @@ tasks.register("verifyBikeLogic", JavaExec) {
     mainClass = "dev.gursky.bike.verification.BikeLogicChecks"
 }
 
+// Verify the files that will actually ship, not only the generated source assets.
+// This catches resource filtering/order mistakes that otherwise pass unit checks
+// but leave a packaged JAR with old tiny paint maps or missing material textures.
+tasks.register("verifyBikeJarAssets") {
+    group = "verification"
+    description = "Checks the exact texture files packaged inside the distributable JAR."
+    dependsOn(tasks.named("jar"))
+    doLast {
+        def archive = tasks.named("jar").get().archiveFile.get().asFile
+        def requiredTextures = [
+                "assets/gursky_bike/textures/entity/frame_bmx_black.png",
+                "assets/gursky_bike/textures/entity/frame_dirt_jump_blue.png",
+                "assets/gursky_bike/textures/entity/tire_black.png",
+                "assets/gursky_bike/textures/entity/saddle_black.png",
+                "assets/gursky_bike/textures/entity/grip_black.png",
+                "assets/gursky_bike/textures/entity/brushed_metal.png",
+                "assets/gursky_bike/textures/item/bike_icon.png",
+                "assets/gursky_bike/textures/item/dirt_jump_icon.png"
+        ]
+        new java.util.zip.ZipFile(archive).withCloseable { zip ->
+            requiredTextures.each { entryName ->
+                def entry = zip.getEntry(entryName)
+                if (entry == null) {
+                    throw new GradleException("Distributable JAR is missing texture: \${entryName}")
+                }
+                def image = javax.imageio.ImageIO.read(zip.getInputStream(entry))
+                if (image == null || image.width < 128 || image.height < 128) {
+                    throw new GradleException("Distributable JAR contains an invalid/low-resolution texture: \${entryName}")
+                }
+            }
+        }
+        println("Verified all eight 128px bike paint/material/inventory textures inside \${archive.name}.")
+    }
+}
+
 tasks.named("check") {
-    dependsOn("verifyBikeAssets", "verifyBikeLogic")
+    dependsOn("verifyBikeAssets", "verifyBikeLogic", "verifyBikeJarAssets")
 }
 
 tasks.withType(JavaCompile).configureEach {
