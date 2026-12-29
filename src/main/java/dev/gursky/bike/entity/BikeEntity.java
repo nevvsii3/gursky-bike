@@ -42,6 +42,7 @@ public final class BikeEntity extends Entity {
     private static final EntityDataAccessor<Long> DATA_BIKE_STATE =
             SynchedEntityData.defineId(BikeEntity.class, EntityDataSerializers.LONG);
     private static final long INPUT_TIMEOUT_TICKS = 10L;
+    private static final BikePart[] BIKE_PARTS = BikePart.values();
 
     private BikeControlInput controlInput = BikeControlInput.NEUTRAL;
     private long lastControlInputGameTime = Long.MIN_VALUE;
@@ -74,6 +75,9 @@ public final class BikeEntity extends Entity {
     private int fallRecoveryTicks;
     private float condition = 100.0F;
     private final Map<BikePart, Float> partConditions = new EnumMap<>(BikePart.class);
+    // Reused by the 20 Hz sync path to avoid per-tick array allocation.
+    private final float[] syncPartConditions = new float[BIKE_PARTS.length];
+    private final int[] syncPartTiers = new int[BIKE_PARTS.length];
     private final BikeBuildModel bikeBuild = new BikeBuildModel();
     private float passengerLeanAngle;
     private float smoothedSteeringInput;
