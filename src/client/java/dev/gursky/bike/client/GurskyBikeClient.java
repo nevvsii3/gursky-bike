@@ -58,6 +58,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static boolean smokeWorkshopDone;
     private static BikeAnimationState previousAnimationState = BikeAnimationState.REST;
     private static BikeAnimationState animationState = BikeAnimationState.REST;
+    private static boolean cameraHeadingInitialized;
+    private static float smoothedCameraHeading;
 
     /** Returns the rider animation interpolated for the current render frame. */
     public static BikeAnimationState getInterpolatedAnimationState(float partialTick) {
@@ -176,6 +178,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static void resetAnimationState() {
         previousAnimationState = BikeAnimationState.REST;
         animationState = BikeAnimationState.REST;
+        cameraHeadingInitialized = false;
     }
 
     /**
@@ -202,8 +205,21 @@ public final class GurskyBikeClient implements ClientModInitializer {
         if (client.options.getCameraType() != CameraType.FIRST_PERSON) {
             return;
         }
-        client.player.setYRot(BikeAnimationState.cameraYaw(
-                bike.getYRot(), getInterpolatedAnimationState(1.0F).steeringAngle()));
+        float actualForkAngle = BikeAnimationState.fromRemoteBike(bike, 0.5F).steeringAngle();
+        float targetHeading = BikeAnimationState.cameraYaw(bike.getYRot(), actualForkAngle);
+        if (!cameraHeadingInitialized) {
+            smoothedCameraHeading = targetHeading;
+            cameraHeadingInitialized = true;
+        } else {
+            float difference = (targetHeading - smoothedCameraHeading) % 360.0F;
+            if (difference > 180.0F) difference -= 360.0F;
+            if (difference < -180.0F) difference += 360.0F;
+            // Smooth the first-person view across discrete server rotation
+            // updates. Setting raw entity yaw here bypassed renderer
+            // interpolation and was a direct source of camera snapping.
+            smoothedCameraHeading += difference * 0.42F;
+        }
+        client.player.setYRot(smoothedCameraHeading);
         client.player.setXRot(0.0F);
     }
 
