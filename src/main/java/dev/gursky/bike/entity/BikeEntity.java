@@ -203,7 +203,7 @@ public final class BikeEntity extends Entity {
             syncPartTiers[part.ordinal()] = bikeBuild.tier(part).id();
         }
         long packed = BikeStateSync.pack(condition, syncPartConditions, syncPartTiers);
-        if (!entityData.get(DATA_BIKE_STATE).equals(packed)) {
+        if (entityData.get(DATA_BIKE_STATE) != packed) {
             entityData.set(DATA_BIKE_STATE, packed);
         }
     }
