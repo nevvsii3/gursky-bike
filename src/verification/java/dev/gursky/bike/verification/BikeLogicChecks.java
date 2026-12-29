@@ -330,6 +330,29 @@ public final class BikeLogicChecks {
         build.install(BikePart.DRIVETRAIN, BikePartTier.SPORT);
         require(build.accelerationFactor() > 1.0D,
                 "A SPORT drivetrain upgrade must improve acceleration");
+
+        BikeBuildModel brakingBuild = new BikeBuildModel();
+        brakingBuild.install(BikePart.BRAKES, BikePartTier.PRO);
+        require(brakingBuild.brakingFactor() > 1.0D,
+                "A PRO brake upgrade must improve braking response");
+
+        BikeBuildModel steeringBuild = new BikeBuildModel();
+        steeringBuild.install(BikePart.FRAME, BikePartTier.SPORT);
+        steeringBuild.install(BikePart.WHEELS, BikePartTier.SPORT);
+        require(steeringBuild.steeringFactor() > 1.0D,
+                "SPORT frame and wheel upgrades must improve steering response");
+
+        BikeBuildModel airBuild = new BikeBuildModel();
+        airBuild.install(BikePart.FORK, BikePartTier.PRO);
+        airBuild.install(BikePart.FRAME, BikePart.PRO);
+        require(airBuild.airControlFactor() > 1.0D,
+                "PRO fork and frame upgrades must improve airborne control");
+
+        require(BikePartTier.PRO.durability() > BikePartTier.STOCK.durability(),
+                "PRO components must have a durability advantage over stock parts");
+        require(BikePartTier.fromId(-1) == BikePartTier.STOCK
+                        && BikePartTier.fromId(99) == BikePartTier.STOCK,
+                "Invalid saved upgrade IDs must safely fall back to stock components");
     }
 
     private static float signedAngleDelta(float from, float to) {
