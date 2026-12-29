@@ -117,11 +117,12 @@ public final class GurskyBikeClient implements ClientModInitializer {
         if (action != org.lwjgl.glfw.GLFW.GLFW_PRESS || bunnyHop == null) {
             return;
         }
+        Minecraft client = Minecraft.getInstance();
+        int vanillaJumpKey = client.options.keyJump.getKey().getValue();
         int customJumpKey = bunnyHop.getKey().getValue();
-        if (key != org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && key != customJumpKey) {
+        if (key != vanillaJumpKey && key != customJumpKey) {
             return;
         }
-        Minecraft client = Minecraft.getInstance();
         if (client.player == null || !(client.player.getVehicle() instanceof BikeEntity)) {
             return;
         }
