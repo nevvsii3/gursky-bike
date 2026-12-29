@@ -137,9 +137,10 @@ jobs:
             exit 1
           fi
 
-          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset > xvfb.log 2>&1 &
+          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset -ac > xvfb.log 2>&1 &
           xvfb_pid=$!
           export DISPLAY=:99
+          sleep 2
 
           timeout -k 10s 210s env LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1 \
             VK_ICD_FILENAMES="$vulkan_icd" ALSOFT_DRIVERS=null \
@@ -149,7 +150,7 @@ jobs:
 
           window_id=""
           for attempt in $(seq 1 60); do
-            window_id="$(xdotool search --onlyvisible --name 'Minecraft' 2>/dev/null | head -n 1 || true)"
+            window_id="$(xdotool search --name 'Minecraft' 2>/dev/null | head -n 1 || true)"
             if [ -n "$window_id" ]; then
               break
             fi
@@ -160,6 +161,12 @@ jobs:
           done
 
           if [ -z "$window_id" ]; then
+            echo "X11 windows found:"
+            xdotool search --name '.*' 2>/dev/null | while read -r candidate; do
+              echo "WINDOW $candidate: $(xdotool getwindowname "$candidate" 2>/dev/null || true)"
+            done
+            xwininfo -root -tree 2>/dev/null || true
+            ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png || true
             tail -n 220 client-smoke.log
             kill "$client_pid" 2>/dev/null || true
             kill "$xvfb_pid" 2>/dev/null || true
