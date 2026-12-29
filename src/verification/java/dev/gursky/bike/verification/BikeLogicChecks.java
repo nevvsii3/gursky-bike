@@ -344,7 +344,7 @@ public final class BikeLogicChecks {
 
         BikeBuildModel airBuild = new BikeBuildModel();
         airBuild.install(BikePart.FORK, BikePartTier.PRO);
-        airBuild.install(BikePart.FRAME, BikePart.PRO);
+        airBuild.install(BikePart.FRAME, BikePartTier.PRO);
         require(airBuild.airControlFactor() > 1.0D,
                 "PRO fork and frame upgrades must improve airborne control");
 
