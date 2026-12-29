@@ -57,6 +57,8 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static boolean smokeMountDone;
     private static boolean smokeWorkshopDone;
     private static int smokeControlLogCooldown;
+    private static int smokeSteeringDelayTicks = -1;
+    private static int smokeSteeringTicksRemaining;
     private static BikeAnimationState previousAnimationState = BikeAnimationState.REST;
     private static BikeAnimationState animationState = BikeAnimationState.REST;
     private static boolean cameraHeadingInitialized;
@@ -245,6 +247,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
                 for (var serverPlayer : server.getPlayerList().getPlayers()) {
                     if (serverPlayer.getVehicle() instanceof BikeEntity mountedBike) {
                         smokeMountDone = true;
+                        smokeSteeringDelayTicks = 100;
                         runSmokeWorkshopChecks(serverPlayer, mountedBike);
                         return;
                     }
@@ -279,6 +282,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
                     }
                     if (serverPlayer.startRiding(bike, true, true)) {
                         smokeMountDone = true;
+                        smokeSteeringDelayTicks = 100;
                         GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_SERVER_MOUNTED");
                         runSmokeWorkshopChecks(serverPlayer, bike);
                         return;
@@ -520,6 +524,21 @@ public final class GurskyBikeClient implements ClientModInitializer {
                 - (reverse.isDown() ? 1.0F : 0.0F);
         float steeringAxis = (steerLeft.isDown() ? 1.0F : 0.0F)
                 - (steerRight.isDown() ? 1.0F : 0.0F);
+        // Deterministic CI-only input: exercise the exact normal control payload
+        // and authoritative server simulation without relying on X11 key focus.
+        if (Boolean.getBoolean("gursky_bike.smokeTest") && smokeSteeringDelayTicks >= 0) {
+            if (smokeSteeringDelayTicks > 0) {
+                smokeSteeringDelayTicks--;
+            } else if (smokeSteeringTicksRemaining < 40) {
+                smokeSteeringTicksRemaining++;
+                throttleAxis = 1.0F;
+                steeringAxis = 1.0F;
+                if (smokeSteeringTicksRemaining == 40) {
+                    GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_LIVE_STEERING_INPUT_COMPLETE");
+                    smokeSteeringDelayTicks = -1;
+                }
+            }
+        }
 
         if (Boolean.getBoolean("gursky_bike.smokeTest")
                 && (throttleAxis != 0.0F || steeringAxis != 0.0F)
