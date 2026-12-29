@@ -87,13 +87,17 @@ jobs:
             echo stop
           ) | timeout 150s gradle runServer --no-daemon > smoke-server.log 2>&1
 
-          tail -n 100 smoke-server.log
+          tail -n 160 smoke-server.log
           if ! grep -q 'Done (' smoke-server.log; then
             echo "The test server did not finish world generation."
             exit 1
           fi
           if [ ! -f run/smoke/level.dat ]; then
             echo "The server did not create the expected smoke world."
+            exit 1
+          fi
+          if ! grep -q 'Found new data pack file/gursky_smoke' smoke-server.log; then
+            echo "The test datapack was not discovered by the server."
             exit 1
           fi
 
@@ -170,16 +174,19 @@ jobs:
 
           ffmpeg -hide_banner -loglevel error -f x11grab -video_size 1280x720 -i :99.0 -frames:v 1 /tmp/gursky-bike-smoke.png
           grep -E "Mixing .*MouseHandlerMixin|Mixing .*PlayerModelMixin|GURSKY_BIKE_SMOKE_RIDER_POSE_APPLIED|GURSKY_BIKE_SMOKE_MOUSE_LOOK_BLOCKED" client-smoke.log
-          tail -n 100 client-smoke.log
+          tail -n 160 client-smoke.log
 
           kill "$client_pid" 2>/dev/null || true
           kill "$xvfb_pid" 2>/dev/null || true
           wait "$client_pid" 2>/dev/null || true
           wait "$xvfb_pid" 2>/dev/null || true
-      - name: Upload in-game bicycle screenshot
+      - name: Upload in-game smoke diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gursky-bike-in-game-smoke
-          path: /tmp/gursky-bike-smoke.png
-          if-no-files-found: ignore
+          path: |
+            /tmp/gursky-bike-smoke.png
+            smoke-server.log
+            client-smoke.log
+          if-no-files-found: warn
