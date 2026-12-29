@@ -232,6 +232,18 @@ public final class BikeLogicChecks {
                 -0.20D, 1.0F, false, false, true, true, 0.34F);
         require(forward.steeringAngle() > 0.0F, "Forward left steering has the wrong sign");
         require(reverse.steeringAngle() < 0.0F, "Reverse left steering is not mirrored");
+        require(forward.leanAngle() < 0.0F,
+                "A forward left turn must lean the bicycle into the turn");
+        require(reverse.leanAngle() > 0.0F,
+                "A reverse left turn must mirror the bicycle lean into the turn");
+        BikeAnimationState stopped = BikeAnimationState.advance(BikeAnimationState.REST,
+                0.0D, 1.0F, false, false, false, true, 0.255F);
+        require(Math.abs(stopped.leanAngle()) <= EPSILON,
+                "A stationary bicycle must not lean from steering input alone");
+        BikeAnimationState airborne = BikeAnimationState.advance(forward,
+                0.20D, 1.0F, false, false, false, false, 0.255F);
+        require(airborne.leanAngle() > forward.leanAngle(),
+                "Airborne lean target must smoothly return toward neutral");
         require(signedAngleDelta(0.0F, forward.frontWheelRotation()) > 0.0F
                         && signedAngleDelta(0.0F, reverse.frontWheelRotation()) < 0.0F,
                 "Wheel rotation does not follow signed travel speed");
