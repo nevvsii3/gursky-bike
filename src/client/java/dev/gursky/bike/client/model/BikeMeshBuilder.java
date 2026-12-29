@@ -92,18 +92,18 @@ public final class BikeMeshBuilder {
         // when the bike is viewed from the opposite side.
         for (float side : new float[]{-1.0F, 1.0F}) {
             addCylinder(triangles,
-                    new BikeModelGeometry.Vec3(side * 0.019F,
+                    new BikeModelGeometry.Vec3(side * 0.020F,
                             topStart.y() + (topEnd.y() - topStart.y()) * 0.28F,
                             topStart.z() + (topEnd.z() - topStart.z()) * 0.28F),
-                    new BikeModelGeometry.Vec3(side * 0.026F,
+                    new BikeModelGeometry.Vec3(side * 0.020F,
                             topStart.y() + (topEnd.y() - topStart.y()) * 0.78F,
                             topStart.z() + (topEnd.z() - topStart.z()) * 0.78F),
                     0.006F, 6);
             addCylinder(triangles,
-                    new BikeModelGeometry.Vec3(side * 0.024F,
+                    new BikeModelGeometry.Vec3(side * 0.025F,
                             downStart.y() + (downEnd.y() - downStart.y()) * 0.20F,
                             downStart.z() + (downEnd.z() - downStart.z()) * 0.20F),
-                    new BikeModelGeometry.Vec3(side * 0.032F,
+                    new BikeModelGeometry.Vec3(side * 0.025F,
                             downStart.y() + (downEnd.y() - downStart.y()) * 0.76F,
                             downStart.z() + (downEnd.z() - downStart.z()) * 0.76F),
                     0.007F, 6);
