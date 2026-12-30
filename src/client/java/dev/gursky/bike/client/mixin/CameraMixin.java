@@ -56,7 +56,7 @@ public abstract class CameraMixin {
         // PlayerRenderer orients the model from body yaw, which can differ
         // from vehicle yaw after steering. Put the diagnostic camera on the
         // actual rendered rider's front side, not blindly on bike-local +Z.
-        double riderYaw = Math.toRadians(client.player.getYBodyRot());
+        double riderYaw = Math.toRadians(client.player.yBodyRot);
         double sideX = Math.cos(riderYaw);
         double sideZ = Math.sin(riderYaw);
         // A close front three-quarter angle keeps the frame triangle and both
