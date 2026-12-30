@@ -28,6 +28,45 @@ public final class BikeRiderIK {
         return new Vec3(lateral, 0.0D, -1.0D);
     }
 
+    /**
+     * Transforms an independently rendered player part as though it were
+     * attached to the torso rotating around the pelvis at (0, 12, 0).
+     *
+     * ModelPart applies X, then Y, then Z rotations. Its torso position is
+     * already compensated by (pivot - R*pivot); adding that compensated
+     * torso origin again to a separately transformed head/limb double-applies
+     * the translation. Return the actual transformed skeleton point instead:
+     * pivot + R(point - pivot).
+     */
+    public static Vec3 rotateAroundPelvis(Vec3 skeletonPoint,
+                                          float xRotation, float yRotation, float zRotation) {
+        if (skeletonPoint == null
+                || !Double.isFinite(xRotation)
+                || !Double.isFinite(yRotation)
+                || !Double.isFinite(zRotation)) {
+            throw new IllegalArgumentException("Invalid pelvis transform input");
+        }
+
+        double x = skeletonPoint.x;
+        double y = skeletonPoint.y - 12.0D;
+        double z = skeletonPoint.z;
+
+        double cosX = Math.cos(xRotation), sinX = Math.sin(xRotation);
+        double rotatedY = y * cosX - z * sinX;
+        double rotatedZ = y * sinX + z * cosX;
+
+        double cosY = Math.cos(yRotation), sinY = Math.sin(yRotation);
+        double rotatedX = x * cosY + rotatedZ * sinY;
+        double finalZ = -x * sinY + rotatedZ * cosY;
+
+        double cosZ = Math.cos(zRotation), sinZ = Math.sin(zRotation);
+        double finalX = rotatedX * cosZ - rotatedY * sinZ;
+        double finalY = rotatedX * sinZ + rotatedY * cosZ;
+
+        return new Vec3(finalX, 12.0D + finalY, finalZ);
+    }
+
+
     public static Solution solve(Vec3 origin, Vec3 target, double upperLength,
                                  double lowerLength, Vec3 bendHint) {
         if (origin == null || target == null || bendHint == null
