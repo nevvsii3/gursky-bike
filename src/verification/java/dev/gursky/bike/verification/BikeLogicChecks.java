@@ -588,6 +588,11 @@ public final class BikeLogicChecks {
                 new Vec3(-5.0D, 2.0D, 0.0D), bmxLean, 0.0F, 0.0F);
         Vec3 leftSmokeShoulder = BikeRiderIK.rotateAroundPelvis(
                 new Vec3(5.0D, 2.0D, 0.0D), bmxLean, 0.0F, 0.0F);
+        double rightElbowBendDistance = rightSmokeShoulder.distanceTo(rightSmokeGrip);
+        double leftElbowBendDistance = leftSmokeShoulder.distanceTo(leftSmokeGrip);
+        require(rightElbowBendDistance >= 6.5D && rightElbowBendDistance <= 7.5D
+                        && leftElbowBendDistance >= 6.5D && leftElbowBendDistance <= 7.5D,
+                "BMX elbows must stay naturally bent toward the grips instead of folding into the chest or locking straight");
         Vec3 rightSmokeHip = BikeRiderIK.rotateAroundPelvis(
                 new Vec3(-2.0D, 12.0D, 0.0D), bmxLean, 0.0F, 0.0F);
         Vec3 leftSmokeHip = BikeRiderIK.rotateAroundPelvis(
