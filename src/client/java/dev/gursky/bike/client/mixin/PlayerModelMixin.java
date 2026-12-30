@@ -322,18 +322,20 @@ public abstract class PlayerModelMixin {
         Vec3 bikeRenderPosition = bike.getPosition(renderPartialTick);
         Vec3 rightGrip = worldToPlayerModel(riderRenderPosition, bikePointToWorld(
                 bikeRenderPosition, geometry, bikeRenderYaw,
-                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation), riderRenderBodyYaw));
-        Vec3 leftGrip = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
-                bike, bikeRenderPosition, geometry,
-                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_right"), animation), animation), riderRenderBodyYaw));
-        Vec3 rightPedal = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
-                bike, bikeRenderPosition, geometry,
+                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation),
+                riderRenderBodyYaw);
+        Vec3 leftGrip = worldToPlayerModel(riderRenderPosition, bikePointToWorld(
+                bikeRenderPosition, geometry, bikeRenderYaw,
+                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_right"), animation), animation),
+                riderRenderBodyYaw);
+        Vec3 rightPedal = worldToPlayerModel(riderRenderPosition, bikePointToWorld(
+                bikeRenderPosition, geometry, bikeRenderYaw,
                 rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_left").end(),
-                        animation.crankRotation()), animation), riderRenderBodyYaw));
-        Vec3 leftPedal = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
-                bike, bikeRenderPosition, geometry,
+                        animation.crankRotation()), animation), riderRenderBodyYaw);
+        Vec3 leftPedal = worldToPlayerModel(riderRenderPosition, bikePointToWorld(
+                bikeRenderPosition, geometry, bikeRenderYaw,
                 rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_right").end(),
-                        animation.crankRotation()), animation), riderRenderBodyYaw));
+                        animation.crankRotation()), animation), riderRenderBodyYaw);
 
         if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
                 && !gurskyBike$forwardPoseSmokeLogged) {
