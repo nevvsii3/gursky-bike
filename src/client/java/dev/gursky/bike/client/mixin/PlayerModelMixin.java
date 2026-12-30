@@ -417,29 +417,12 @@ public abstract class PlayerModelMixin {
     @Unique
     private static void gurskyBike$followBodyRotation(ModelPart limb, ModelPart body,
                                                        float baseX, float baseY, float baseZ) {
-        // body is pivoted at the pelvis (the original torso bottom at Y=12).
-        // The supplied head/shoulder/hip anchors are still expressed in the
-        // vanilla skeleton's top-of-torso coordinates, so convert them into
-        // offsets from that pelvis pivot before applying the torso rotation:
-        // head Y=0 -> -12, shoulders Y=2 -> -10, hips Y=12 -> 0.
-        double x = baseX;
-        double y = baseY - 12.0D;
-        double z = baseZ;
-
-        // ModelPart applies X, then Y, then Z rotations to a point in its local
-        // space (the resulting matrix is Rz * Ry * Rx).
-        double cosX = Math.cos(body.xRot), sinX = Math.sin(body.xRot);
-        double rotatedY = y * cosX - z * sinX;
-        double rotatedZ = y * sinX + z * cosX;
-
-        double cosY = Math.cos(body.yRot), sinY = Math.sin(body.yRot);
-        double rotatedX = x * cosY + rotatedZ * sinY;
-        double finalZ = -x * sinY + rotatedZ * cosY;
-
-        double cosZ = Math.cos(body.zRot), sinZ = Math.sin(body.zRot);
-        double finalX = rotatedX * cosZ - rotatedY * sinZ;
-        double finalY = rotatedX * sinZ + rotatedY * cosZ;
-        limb.setPos(body.x + (float) finalX, body.y + (float) finalY, body.z + (float) finalZ);
+        // Keep independently rendered head/limb pivots on the exact same
+        // pelvis-centered transform as the torso. Do not add body.x/y/z:
+        // those coordinates already contain the torso's pivot compensation.
+        Vec3 transformed = BikeRiderIK.rotateAroundPelvis(
+                new Vec3(baseX, baseY, baseZ), body.xRot, body.yRot, body.zRot);
+        limb.setPos((float) transformed.x, (float) transformed.y, (float) transformed.z);
     }
 
     @Unique
