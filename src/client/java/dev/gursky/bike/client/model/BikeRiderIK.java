@@ -20,7 +20,11 @@ public final class BikeRiderIK {
 
     /** Forward chest lean in vanilla player-model space (forward is -Z); positive X rotation moves the upper torso toward -Z. */
     public static float forwardRiderLean(boolean dirtJump) {
-        return dirtJump ? 0.42F : 0.80F;
+        // BMX bars are high and close, so its race/street posture is a
+        // moderate forward hinge. A 0.80 rad lean folded the elbows almost
+        // shut and drove the head into the bar line in third-person. Dirt Jump
+        // uses a more upright, longer-travel posture.
+        return dirtJump ? 0.32F : 0.48F;
     }
 
     /** Knees bend toward the handlebar/front wheel, never behind the cranks. */
