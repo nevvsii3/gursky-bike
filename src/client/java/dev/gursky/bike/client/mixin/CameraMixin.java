@@ -3,6 +3,7 @@ package dev.gursky.bike.client.mixin;
 import dev.gursky.bike.GurskyBike;
 import dev.gursky.bike.client.BikeSmokeState;
 import dev.gursky.bike.entity.BikeEntity;
+import dev.gursky.bike.client.model.BikeAnimationState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -56,7 +57,8 @@ public abstract class CameraMixin {
         // PlayerRenderer orients the model from body yaw, which can differ
         // from vehicle yaw after steering. Put the diagnostic camera on the
         // actual rendered rider's front side, not blindly on bike-local +Z.
-        double riderYaw = Math.toRadians(client.player.yBodyRot);
+        double riderYaw = Math.toRadians(BikeAnimationState.smoothHeading(
+                client.player.yBodyRotO, client.player.yBodyRot, renderPartialTick));
         double sideX = Math.cos(riderYaw);
         double sideZ = Math.sin(riderYaw);
         // A close front three-quarter angle keeps the frame triangle and both
