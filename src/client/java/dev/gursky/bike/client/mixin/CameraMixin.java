@@ -58,15 +58,17 @@ public abstract class CameraMixin {
         // produces a true side profile instead of looking down the frame.
         double sideX = Math.cos(bikeYaw);
         double sideZ = Math.sin(bikeYaw);
-        // Bias the close three-quarter camera toward the bicycle's front.
-        // The previous side-heavy ratio hid most of the rider's face and
-        // placed the far arm behind the torso in the screenshot. A frontward
-        // view exposes the face, both bent elbows, grips, saddle and pedals.
+        // Use a close front three-quarter angle: enough side offset to read
+        // the frame triangle and both wheels, but more forward offset than
+        // the 45-degree view so the rider's face and both handlebar arms stay
+        // visible instead of stacking behind the torso.
         double forwardX = -Math.sin(bikeYaw);
         double forwardZ = Math.cos(bikeYaw);
-        double cameraX = bikeRenderPosition.x + sideX * 2.40D + forwardX * 2.40D;
+        double sideOffset = 1.45D;
+        double forwardOffset = 2.20D;
+        double cameraX = bikeRenderPosition.x + sideX * sideOffset + forwardX * forwardOffset;
         double cameraY = bikeRenderPosition.y + 1.65D;
-        double cameraZ = bikeRenderPosition.z + sideZ * 2.40D + forwardZ * 2.40D;
+        double cameraZ = bikeRenderPosition.z + sideZ * sideOffset + forwardZ * forwardOffset;
         double targetX = bikeRenderPosition.x;
         double targetY = bikeRenderPosition.y + 1.25D;
         double targetZ = bikeRenderPosition.z;
