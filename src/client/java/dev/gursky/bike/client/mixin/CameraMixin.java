@@ -89,7 +89,7 @@ public abstract class CameraMixin {
             Vec3 expectedHeadTop = client.player.getPosition(renderPartialTick).add(0.0D, 1.88D, 0.0D);
             GurskyBike.LOGGER.info(
                     "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED bikeYaw={} riderYaw={} bodyYaw={} headYaw={} cameraYaw={} pitch={} camera={} forward={} target=({}, {}, {}) expectedHeadTop={} headToTarget={} ",
-                    bikeYaw, client.player.getYRot(), client.player.getYBodyRot(), client.player.getYHeadRot(),
+                    bikeYaw, client.player.getYRot(), client.player.yBodyRot, client.player.getYHeadRot(),
                     yaw, pitch, camera.position(), camera.forwardVector(),
                     targetX, targetY, targetZ, expectedHeadTop,
                     expectedHeadTop.distanceTo(new Vec3(targetX, targetY, targetZ)));
