@@ -555,6 +555,53 @@ public final class BikeLogicChecks {
         require(BikeRiderIK.forwardRiderLean(false) > BikeRiderIK.forwardRiderLean(true)
                         && BikeRiderIK.forwardRiderLean(true) > 0.0F,
                 "BMX posture must lean farther forward than Dirt Jump, with both riders leaning toward the handlebar");
+
+        float bmxLean = BikeRiderIK.forwardRiderLean(false);
+        Vec3 transformedHead = BikeRiderIK.rotateAroundPelvis(Vec3.ZERO, bmxLean, 0.0F, 0.0F);
+        Vec3 expectedHead = new Vec3(0.0D,
+                12.0D - 12.0D * Math.cos(bmxLean),
+                -12.0D * Math.sin(bmxLean));
+        require(transformedHead.distanceTo(expectedHead) < 1.0E-6D,
+                "Rider head must rotate once around the pelvis, without applying torso pivot translation twice");
+
+        Vec3 transformedShoulder = BikeRiderIK.rotateAroundPelvis(
+                new Vec3(-5.0D, 2.0D, 0.0D), bmxLean, 0.0F, 0.0F);
+        Vec3 expectedShoulder = new Vec3(-5.0D,
+                12.0D - 10.0D * Math.cos(bmxLean),
+                -10.0D * Math.sin(bmxLean));
+        require(transformedShoulder.distanceTo(expectedShoulder) < 1.0E-6D,
+                "Rider shoulder must follow the torso's pelvis-centered rotation exactly once");
+
+        Vec3 transformedHip = BikeRiderIK.rotateAroundPelvis(
+                new Vec3(-2.0D, 12.0D, 0.0D), bmxLean, 0.0F, 0.0F);
+        require(transformedHip.distanceTo(new Vec3(-2.0D, 12.0D, 0.0D)) < 1.0E-6D,
+                "Pelvis/hip pivot must remain fixed on the saddle while torso leans");
+
+        // Match the current smoke-world BMX coordinates. These checks ensure
+        // the rendered shoulder and hip anchors can actually reach the grips
+        // and pedals after the same torso rotation that is used by PlayerModel.
+        Vec3 rightSmokeGrip = new Vec3(-4.32D, 8.736D, -8.768D);
+        Vec3 leftSmokeGrip = new Vec3(4.32D, 8.736D, -8.768D);
+        Vec3 rightSmokePedal = new Vec3(-0.64D, 20.656D, -0.88D);
+        Vec3 leftSmokePedal = new Vec3(0.64D, 15.536D, -0.88D);
+        Vec3 rightSmokeShoulder = BikeRiderIK.rotateAroundPelvis(
+                new Vec3(-5.0D, 2.0D, 0.0D), bmxLean, 0.0F, 0.0F);
+        Vec3 leftSmokeShoulder = BikeRiderIK.rotateAroundPelvis(
+                new Vec3(5.0D, 2.0D, 0.0D), bmxLean, 0.0F, 0.0F);
+        Vec3 rightSmokeHip = BikeRiderIK.rotateAroundPelvis(
+                new Vec3(-2.0D, 12.0D, 0.0D), bmxLean, 0.0F, 0.0F);
+        Vec3 leftSmokeHip = BikeRiderIK.rotateAroundPelvis(
+                new Vec3(2.0D, 12.0D, 0.0D), bmxLean, 0.0F, 0.0F);
+        require(BikeRiderIK.solve(rightSmokeShoulder, rightSmokeGrip, 6.0D, 6.0D,
+                        new Vec3(-0.65D, 0.0D, -0.75D)).reachableTarget().distanceTo(rightSmokeGrip) < 1.0E-4D
+                        && BikeRiderIK.solve(leftSmokeShoulder, leftSmokeGrip, 6.0D, 6.0D,
+                        new Vec3(0.65D, 0.0D, -0.75D)).reachableTarget().distanceTo(leftSmokeGrip) < 1.0E-4D,
+                "Both rendered BMX shoulders must reach their grips after pelvis rotation");
+        require(BikeRiderIK.solve(rightSmokeHip, rightSmokePedal, 6.0D, 6.0D,
+                        BikeRiderIK.forwardKneeBendHint(-0.25D)).reachableTarget().distanceTo(rightSmokePedal) < 1.0E-4D
+                        && BikeRiderIK.solve(leftSmokeHip, leftSmokePedal, 6.0D, 6.0D,
+                        BikeRiderIK.forwardKneeBendHint(0.25D)).reachableTarget().distanceTo(leftSmokePedal) < 1.0E-4D,
+                "Both rendered BMX hips must reach their pedals after pelvis rotation");
         Vec3 rightKneeBend = BikeRiderIK.forwardKneeBendHint(-0.25D);
         Vec3 leftKneeBend = BikeRiderIK.forwardKneeBendHint(0.25D);
         require(rightKneeBend.z() < 0.0D && leftKneeBend.z() < 0.0D
