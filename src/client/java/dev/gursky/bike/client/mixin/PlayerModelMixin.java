@@ -336,7 +336,7 @@ public abstract class PlayerModelMixin {
             GurskyBike.LOGGER.info(
                     "GURSKY_BIKE_SMOKE_RIDER_COORDINATES bikePos={} bikeRenderPos={} riderPos={} riderRenderPos={} riderYaw={} riderBodyYaw={} riderHeadYaw={} bikeYaw={} bodyPivot=({}, {}, {}) armR=({}, {}, {}) armL=({}, {}, {}) gripR={} gripL={} pedalR={} pedalL={}",
                     bike.position(), bikeRenderPosition, rider.position(), riderRenderPosition,
-                    rider.getYRot(), rider.getYBodyRot(), rider.getYHeadRot(), bike.getYRot(),
+                    rider.getYRot(), rider.yBodyRot, rider.yHeadRot, bike.getYRot(),
                     model.body.x, model.body.y, model.body.z,
                     model.rightArm.x, model.rightArm.y, model.rightArm.z,
                     model.leftArm.x, model.leftArm.y, model.leftArm.z,
