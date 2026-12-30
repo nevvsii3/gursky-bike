@@ -133,12 +133,36 @@ public final class BikeLogicChecks {
         verifyMesh(rearWheelStructure, name + " rear spokes/hub");
         verifySpokeCount(frontWheelStructure, geometry.frontWheel(), name + " front wheel");
         verifySpokeCount(rearWheelStructure, geometry.rearWheel(), name + " rear wheel");
-        verifyMesh(BikeMeshBuilder.buildWheelRims(geometry.frontWheel()), name + " front rims");
-        verifyMesh(BikeMeshBuilder.buildWheelRims(geometry.rearWheel()), name + " rear rims");
+        BikeMeshBuilder.Mesh frontRims = BikeMeshBuilder.buildWheelRims(geometry.frontWheel());
+        BikeMeshBuilder.Mesh rearRims = BikeMeshBuilder.buildWheelRims(geometry.rearWheel());
+        verifyMesh(frontRims, name + " front rims");
+        verifyMesh(rearRims, name + " rear rims");
+        verifyRimSidewallVisibility(frontRims, geometry.frontWheel(), name + " front rim");
+        verifyRimSidewallVisibility(rearRims, geometry.rearWheel(), name + " rear rim");
         verifyMesh(BikeMeshBuilder.buildBrakeRotor(geometry.frontWheel()), name + " front rotor");
         verifyMesh(BikeMeshBuilder.buildBrakeRotor(geometry.rearWheel()), name + " rear rotor");
         verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.frontWheel()), name + " front caliper");
         verifyMesh(BikeMeshBuilder.buildBrakeCaliper(geometry.rearWheel()), name + " rear caliper");
+    }
+
+    /** Metallic rim lips must extend beyond the rubber sidewall so they are visible in-game. */
+    private static void verifyRimSidewallVisibility(BikeMeshBuilder.Mesh rims,
+                                                    BikeModelGeometry.Wheel wheel,
+                                                    String name) {
+        float minX = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY;
+        for (BikeMeshBuilder.Triangle triangle : rims.triangles()) {
+            for (BikeMeshBuilder.Vertex vertex : new BikeMeshBuilder.Vertex[]{
+                    triangle.a(), triangle.b(), triangle.c()}) {
+                minX = Math.min(minX, vertex.x());
+                maxX = Math.max(maxX, vertex.x());
+            }
+        }
+        float centerX = wheel.center().x();
+        float halfTireWidth = wheel.width() * 0.5F;
+        require(minX < centerX - halfTireWidth - 0.005F
+                        && maxX > centerX + halfTireWidth + 0.005F,
+                name + " must protrude from both tire sidewalls instead of being buried inside the rubber");
     }
 
     /** Ensure both black platform pedals are centered on their crank-arm ends. */
