@@ -249,10 +249,16 @@ public abstract class PlayerModelMixin {
             GurskyBike.LOGGER.info("GURSKY_BIKE_SMOKE_WORKSHOP_STATE_SYNCED");
         }
 
+        float renderPartialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float bikeRenderYaw = BikeAnimationState.smoothHeading(
+                bike.yRotO, bike.getYRot(), renderPartialTick);
+        float riderRenderBodyYaw = BikeAnimationState.smoothHeading(
+                rider.yBodyRotO, rider.yBodyRot, renderPartialTick);
         BikeAnimationState animation = rider == client.player
                 ? BikeAnimationState.alignSteeringToVehicle(
-                        GurskyBikeClient.getInterpolatedAnimationState(0.5F), bike, 0.5F)
-                : BikeAnimationState.fromRemoteBike(bike, 0.5F);
+                        GurskyBikeClient.getInterpolatedAnimationState(renderPartialTick),
+                        bike, renderPartialTick)
+                : BikeAnimationState.fromRemoteBike(bike, renderPartialTick);
         BikeModelGeometry geometry = bike.getType() == BikeEntityTypes.DIRT_JUMP
                 ? BikeModelGeometry.dirtJump() : BikeModelGeometry.bmx();
 
@@ -313,30 +319,30 @@ public abstract class PlayerModelMixin {
         // mixing current entity coordinates with interpolated model transforms
         // can leave the rendered player floating while the IK math still passes.
         Vec3 riderRenderPosition = new Vec3(state.x, state.y, state.z);
-        float renderPartialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 bikeRenderPosition = bike.getPosition(renderPartialTick);
-        Vec3 rightGrip = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
-                bike, bikeRenderPosition, geometry,
-                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation));
+        Vec3 rightGrip = worldToPlayerModel(riderRenderPosition, bikePointToWorld(
+                bikeRenderPosition, geometry, bikeRenderYaw,
+                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_left"), animation), animation), riderRenderBodyYaw));
         Vec3 leftGrip = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
                 bike, bikeRenderPosition, geometry,
-                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_right"), animation), animation));
+                rotateGrip(geometry, findTube(geometry.cockpit(), "grip_right"), animation), animation), riderRenderBodyYaw));
         Vec3 rightPedal = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
                 bike, bikeRenderPosition, geometry,
                 rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_left").end(),
-                        animation.crankRotation()), animation));
+                        animation.crankRotation()), animation), riderRenderBodyYaw));
         Vec3 leftPedal = worldToPlayerModel(rider, riderRenderPosition, bikePointToWorld(
                 bike, bikeRenderPosition, geometry,
                 rotateCrank(geometry, findTube(geometry.drivetrain(), "crank_right").end(),
-                        animation.crankRotation()), animation));
+                        animation.crankRotation()), animation), riderRenderBodyYaw));
 
         if (Boolean.getBoolean("gursky_bike.smokeTest") && rider == client.player
                 && !gurskyBike$forwardPoseSmokeLogged) {
             gurskyBike$forwardPoseSmokeLogged = true;
             GurskyBike.LOGGER.info(
-                    "GURSKY_BIKE_SMOKE_RIDER_COORDINATES bikePos={} bikeRenderPos={} riderPos={} riderRenderPos={} riderYaw={} riderBodyYaw={} riderHeadYaw={} bikeYaw={} bodyPivot=({}, {}, {}) armR=({}, {}, {}) armL=({}, {}, {}) gripR={} gripL={} pedalR={} pedalL={}",
+                    "GURSKY_BIKE_SMOKE_RIDER_COORDINATES bikePos={} bikeRenderPos={} riderPos={} riderRenderPos={} riderYaw={} riderBodyYawO={} riderBodyYaw={} riderHeadYaw={} riderRenderBodyYaw={} bikeYaw={} bikeRenderYaw={} bodyPivot=({}, {}, {}) armR=({}, {}, {}) armL=({}, {}, {}) gripR={} gripL={} pedalR={} pedalL={}",
                     bike.position(), bikeRenderPosition, rider.position(), riderRenderPosition,
-                    rider.getYRot(), rider.yBodyRot, rider.yHeadRot, bike.getYRot(),
+                    rider.getYRot(), rider.yBodyRotO, rider.yBodyRot, rider.yHeadRot,
+                    riderRenderBodyYaw, bike.getYRot(), bikeRenderYaw,
                     model.body.x, model.body.y, model.body.z,
                     model.rightArm.x, model.rightArm.y, model.rightArm.z,
                     model.leftArm.x, model.leftArm.y, model.leftArm.z,
@@ -520,9 +526,9 @@ public abstract class PlayerModelMixin {
     }
 
     @Unique
-    private static Vec3 bikePointToWorld(BikeEntity bike, Vec3 bikeRenderPosition,
-                                         BikeModelGeometry geometry, Vec3 point,
-                                         BikeAnimationState animation) {
+    private static Vec3 bikePointToWorld(Vec3 bikeRenderPosition,
+                                         BikeModelGeometry geometry, float bikeRenderYaw,
+                                         Vec3 point, BikeAnimationState animation) {
         double pitch = animation.pitchAngle();
         double pitchCos = Math.cos(pitch);
         double pitchSin = Math.sin(pitch);
@@ -536,7 +542,7 @@ public abstract class PlayerModelMixin {
         double leanedY = point.x * leanSin + pitchedY * leanCos;
 
         double centeredZ = pitchedZ - geometry.wheelbase() * 0.5D;
-        double yaw = Math.toRadians(bike.getYRot());
+        double yaw = Math.toRadians(bikeRenderYaw);
         double yawCos = Math.cos(yaw);
         double yawSin = Math.sin(yaw);
         double worldX = leanedX * yawCos - centeredZ * yawSin;
@@ -545,14 +551,14 @@ public abstract class PlayerModelMixin {
     }
 
     @Unique
-    private static Vec3 worldToPlayerModel(Player rider, Vec3 riderRenderPosition,
-                                           Vec3 worldPosition) {
+    private static Vec3 worldToPlayerModel(Vec3 riderRenderPosition,
+                                           Vec3 worldPosition, float riderRenderBodyYaw) {
         Vec3 modelOrigin = riderRenderPosition.add(0.0D, 1.5D, 0.0D);
         Vec3 delta = worldPosition.subtract(modelOrigin);
-        // PlayerModel is rendered from body yaw (not head/camera yaw).
-        // Use the same axis here so grip/pedal targets remain in the exact
-        // coordinate frame used by the visible torso and limbs.
-        double yaw = Math.toRadians(rider.yBodyRot);
+        // Use the interpolated body yaw actually applied by PlayerRenderer,
+        // not the free camera/head yaw. This keeps both targets and limbs in
+        // the rendered rider's local coordinate frame while the bike steers.
+        double yaw = Math.toRadians(riderRenderBodyYaw);
         double cosine = Math.cos(yaw);
         double sine = Math.sin(yaw);
         double localX = delta.x * cosine + delta.z * sine;
