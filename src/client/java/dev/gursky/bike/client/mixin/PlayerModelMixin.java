@@ -334,8 +334,9 @@ public abstract class PlayerModelMixin {
                 && !gurskyBike$forwardPoseSmokeLogged) {
             gurskyBike$forwardPoseSmokeLogged = true;
             GurskyBike.LOGGER.info(
-                    "GURSKY_BIKE_SMOKE_RIDER_COORDINATES bikePos={} bikeRenderPos={} riderPos={} riderRenderPos={} bodyPivot=({}, {}, {}) armR=({}, {}, {}) armL=({}, {}, {}) gripR={} gripL={} pedalR={} pedalL={}",
+                    "GURSKY_BIKE_SMOKE_RIDER_COORDINATES bikePos={} bikeRenderPos={} riderPos={} riderRenderPos={} riderYaw={} riderBodyYaw={} riderHeadYaw={} bikeYaw={} bodyPivot=({}, {}, {}) armR=({}, {}, {}) armL=({}, {}, {}) gripR={} gripL={} pedalR={} pedalL={}",
                     bike.position(), bikeRenderPosition, rider.position(), riderRenderPosition,
+                    rider.getYRot(), rider.getYBodyRot(), rider.getYHeadRot(), bike.getYRot(),
                     model.body.x, model.body.y, model.body.z,
                     model.rightArm.x, model.rightArm.y, model.rightArm.z,
                     model.leftArm.x, model.leftArm.y, model.leftArm.z,
@@ -548,7 +549,10 @@ public abstract class PlayerModelMixin {
                                            Vec3 worldPosition) {
         Vec3 modelOrigin = riderRenderPosition.add(0.0D, 1.5D, 0.0D);
         Vec3 delta = worldPosition.subtract(modelOrigin);
-        double yaw = Math.toRadians(rider.getYRot());
+        // PlayerModel is rendered from body yaw (not head/camera yaw).
+        // Use the same axis here so grip/pedal targets remain in the exact
+        // coordinate frame used by the visible torso and limbs.
+        double yaw = Math.toRadians(rider.getYBodyRot());
         double cosine = Math.cos(yaw);
         double sine = Math.sin(yaw);
         double localX = delta.x * cosine + delta.z * sine;
