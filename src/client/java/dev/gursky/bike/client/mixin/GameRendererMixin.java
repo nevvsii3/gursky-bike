@@ -46,7 +46,12 @@ public abstract class GameRendererMixin {
                 || client.gui.overlay() != null
                 || client.player == null
                 || client.player.tickCount < 300
-                || !(client.player.getVehicle() instanceof BikeEntity)
+                || !(client.player.getVehicle() instanceof BikeEntity bike)
+                // The smoke sequence deliberately tests bunny-hop before capture.
+                // Wait for the bike to land so the reference screenshot shows the
+                // normal seated riding pose, not an airborne/folded trick frame.
+                || !bike.onGround()
+                || Math.abs(bike.getDeltaMovement().y) > 0.06D
                 || client.options.getCameraType() == CameraType.FIRST_PERSON
                 || !BikeSmokeState.cameraOrbitReady
                 || !BikeEntityRenderer.smokeVisualReady()) {
