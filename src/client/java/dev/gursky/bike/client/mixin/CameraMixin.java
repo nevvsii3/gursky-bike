@@ -53,17 +53,16 @@ public abstract class CameraMixin {
         if (yawDelta > 180.0F) yawDelta -= 360.0F;
         if (yawDelta < -180.0F) yawDelta += 360.0F;
         double bikeYaw = Math.toRadians(bike.yRotO + yawDelta * renderPartialTick);
-        // BikeEntity uses forward=(-sin(yaw), cos(yaw)) and right=(cos(yaw), sin(yaw)).
-        // Place the smoke camera on that perpendicular/right axis so yaw=0
-        // produces a true side profile instead of looking down the frame.
-        double sideX = Math.cos(bikeYaw);
-        double sideZ = Math.sin(bikeYaw);
-        // Use a close front three-quarter angle: enough side offset to read
-        // the frame triangle and both wheels, but more forward offset than
-        // the 45-degree view so the rider's face and both handlebar arms stay
-        // visible instead of stacking behind the torso.
-        double forwardX = -Math.sin(bikeYaw);
-        double forwardZ = Math.cos(bikeYaw);
+        // PlayerRenderer orients the model from body yaw, which can differ
+        // from vehicle yaw after steering. Put the diagnostic camera on the
+        // actual rendered rider's front side, not blindly on bike-local +Z.
+        double riderYaw = Math.toRadians(client.player.getYBodyRot());
+        double sideX = Math.cos(riderYaw);
+        double sideZ = Math.sin(riderYaw);
+        // A close front three-quarter angle keeps the frame triangle and both
+        // wheels visible while exposing the rider's face and both bent arms.
+        double forwardX = -Math.sin(riderYaw);
+        double forwardZ = Math.cos(riderYaw);
         double sideOffset = 1.45D;
         double forwardOffset = 2.20D;
         double cameraX = bikeRenderPosition.x + sideX * sideOffset + forwardX * forwardOffset;
@@ -89,7 +88,8 @@ public abstract class CameraMixin {
             gurskyBike$sideCameraLogged = true;
             Vec3 expectedHeadTop = client.player.getPosition(renderPartialTick).add(0.0D, 1.88D, 0.0D);
             GurskyBike.LOGGER.info(
-                    "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED yaw={} pitch={} camera={} forward={} target=({}, {}, {}) expectedHeadTop={} headToTarget={} ",
+                    "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED bikeYaw={} riderYaw={} bodyYaw={} headYaw={} cameraYaw={} pitch={} camera={} forward={} target=({}, {}, {}) expectedHeadTop={} headToTarget={} ",
+                    bikeYaw, client.player.getYRot(), client.player.getYBodyRot(), client.player.getYHeadRot(),
                     yaw, pitch, camera.position(), camera.forwardVector(),
                     targetX, targetY, targetZ, expectedHeadTop,
                     expectedHeadTop.distanceTo(new Vec3(targetX, targetY, targetZ)));
