@@ -63,6 +63,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
     private static BikeAnimationState animationState = BikeAnimationState.REST;
     private static boolean cameraHeadingInitialized;
     private static float smoothedCameraHeading;
+    private static boolean riderBodyHeadingInitialized;
 
     /** Returns the rider animation interpolated for the current render frame. */
     public static BikeAnimationState getInterpolatedAnimationState(float partialTick) {
@@ -182,6 +183,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
         previousAnimationState = BikeAnimationState.REST;
         animationState = BikeAnimationState.REST;
         cameraHeadingInitialized = false;
+        riderBodyHeadingInitialized = false;
     }
 
     /**
@@ -204,6 +206,27 @@ public final class GurskyBikeClient implements ClientModInitializer {
      * subtracting it follows the actual left/right handlebar direction in
      * Minecraft's yaw convention without allowing raw mouse-look to drift.
      */
+    /**
+     * Keep the rider's torso yaw aligned with the bicycle while leaving the
+     * player's view/head yaw free for third-person camera orbit. Without this,
+     * the chassis can turn underneath a stationary body, so IK targets appear
+     * reachable in model space while the rendered arms/legs point away from
+     * the actual grips and pedals.
+     */
+    private static void alignRiderBodyToBike(Minecraft client, BikeEntity bike) {
+        float targetHeading = bike.getYRot();
+        if (!riderBodyHeadingInitialized) {
+            client.player.yBodyRotO = targetHeading;
+            client.player.yBodyRot = targetHeading;
+            riderBodyHeadingInitialized = true;
+            return;
+        }
+        float currentHeading = client.player.yBodyRot;
+        float nextHeading = BikeAnimationState.smoothHeading(currentHeading, targetHeading, 0.42F);
+        client.player.yBodyRotO = currentHeading;
+        client.player.yBodyRot = nextHeading;
+    }
+
     private static void applyRiderCameraHeading(Minecraft client, BikeEntity bike) {
         if (client.options.getCameraType() != CameraType.FIRST_PERSON) {
             return;
@@ -483,6 +506,7 @@ public final class GurskyBikeClient implements ClientModInitializer {
 
         wasRidingBike = true;
         BikeEntity bike = (BikeEntity) client.player.getVehicle();
+        alignRiderBodyToBike(client, bike);
 
         while (hudPosition.consumeClick()) {
             BikeHud.cyclePosition();
