@@ -265,16 +265,17 @@ public abstract class PlayerModelMixin {
         model.body.zRot = -animation.leanAngle() * 0.32F;
         gurskyBike$anchorBodyAtSaddle(model.body);
 
-        // PlayerModel renders head, hat, torso and jacket as independent root
-        // parts. Rotating only the torso leaves the head at the standing pose,
-        // which is exactly the floating-head defect visible in the smoke PNG.
-        // Carry the head pivot through the torso transform, then compose the
-        // rider's look direction with the forward chest lean.
+        // Head, hat, torso and jacket are independent root parts. Move the
+        // head pivot with the torso, but do not pitch the whole head by the
+        // full chest angle: that drove the face down into the handlebar and
+        // hid the rider's expression in the reference-style front view.
+        // A small 15% counter-hinge keeps the neck connected while the face
+        // remains upright and readable, as on the supplied Mine BMX reference.
         gurskyBike$followBodyRotation(model.head, model.body, 0.0F, 0.0F, 0.0F);
         model.head.setRotation(
-                model.head.xRot + model.body.xRot,
-                model.head.yRot + model.body.yRot,
-                model.head.zRot + model.body.zRot);
+                model.head.xRot + model.body.xRot * 0.15F,
+                model.head.yRot,
+                model.head.zRot + model.body.zRot * 0.15F);
         copyPartPose(model.hat, model.head);
         copyPartPose(model.jacket, model.body);
 
