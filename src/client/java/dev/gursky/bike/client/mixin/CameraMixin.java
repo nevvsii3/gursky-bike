@@ -64,11 +64,11 @@ public abstract class CameraMixin {
         // view exposes the face, both bent elbows, grips, saddle and pedals.
         double forwardX = -Math.sin(bikeYaw);
         double forwardZ = Math.cos(bikeYaw);
-        double cameraX = bikeRenderPosition.x + sideX * 1.50D + forwardX * 1.50D;
-        double cameraY = bikeRenderPosition.y + 1.75D;
-        double cameraZ = bikeRenderPosition.z + sideZ * 1.50D + forwardZ * 1.50D;
+        double cameraX = bikeRenderPosition.x + sideX * 2.40D + forwardX * 2.40D;
+        double cameraY = bikeRenderPosition.y + 1.65D;
+        double cameraZ = bikeRenderPosition.z + sideZ * 2.40D + forwardZ * 2.40D;
         double targetX = bikeRenderPosition.x;
-        double targetY = bikeRenderPosition.y + 1.30D;
+        double targetY = bikeRenderPosition.y + 1.25D;
         double targetZ = bikeRenderPosition.z;
 
         double dx = targetX - cameraX;
