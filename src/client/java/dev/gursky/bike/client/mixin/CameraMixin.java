@@ -45,11 +45,12 @@ public abstract class CameraMixin {
         }
 
         double bikeYaw = Math.toRadians(bike.getYRot());
-        // Use the same interpolated entity position as the renderer. The raw
-        // getX/Y/Z values can still be one server tick behind the extracted
-        // render state, which previously aimed the camera 1.4 blocks below
-        // the actual bike/rider and clipped the rider out of the framebuffer.
-        Vec3 bikeRenderPosition = bike.getPosition(partialTick);
+        // Use exactly the same render partial tick as PlayerModelMixin and
+        // EntityRenderer. Camera.alignWithEntity's argument can be zero while
+        // the extracted model is rendered at the live frame delta; using that
+        // stale value kept the camera about one tick behind the rider and bike.
+        float renderPartialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 bikeRenderPosition = bike.getPosition(renderPartialTick);
         // BikeEntity uses forward=(-sin(yaw), cos(yaw)) and right=(cos(yaw), sin(yaw)).
         // Place the smoke camera on that perpendicular/right axis so yaw=0
         // produces a true side profile instead of looking down the frame.
@@ -80,7 +81,7 @@ public abstract class CameraMixin {
 
         if (!gurskyBike$sideCameraLogged) {
             gurskyBike$sideCameraLogged = true;
-            Vec3 expectedHeadTop = client.player.getPosition(partialTick).add(0.0D, 1.88D, 0.0D);
+            Vec3 expectedHeadTop = client.player.getPosition(renderPartialTick).add(0.0D, 1.88D, 0.0D);
             GurskyBike.LOGGER.info(
                     "GURSKY_BIKE_SMOKE_SIDE_CAMERA_APPLIED yaw={} pitch={} camera={} forward={} target=({}, {}, {}) expectedHeadTop={} headToTarget={} ",
                     yaw, pitch, camera.position(), camera.forwardVector(),
