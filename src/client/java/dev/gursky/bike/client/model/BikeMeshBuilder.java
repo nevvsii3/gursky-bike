@@ -474,8 +474,11 @@ public final class BikeMeshBuilder {
         Vector center = vector(wheel.center());
         float majorRadius = wheel.radius() * 0.88F;
         float halfWidth = wheel.width() * 0.5F;
-        addRim(triangles, center, majorRadius, halfWidth * 0.72F, 0.012F);
-        addRim(triangles, center, majorRadius, -halfWidth * 0.72F, 0.012F);
+        // Put both bright metal rim lips on the outside edge of the tire
+        // sidewalls so the silver/white rim remains readable in-game instead
+        // of being hidden inside the black rubber torus.
+        addRim(triangles, center, majorRadius, halfWidth * 0.95F, 0.009F);
+        addRim(triangles, center, majorRadius, -halfWidth * 0.95F, 0.009F);
         return new Mesh(triangles);
     }
 
@@ -639,7 +642,10 @@ public final class BikeMeshBuilder {
 
                 boolean headIn = (i & 1) == 0;
                 float hubX = center.x() + side * hubHalfWidth * (headIn ? 0.55F : 0.70F);
-                float rimX = center.x() + side * halfWidth * (headIn ? 0.78F : 0.70F);
+                // Spokes must terminate on the visible rim bed, not inside
+                // the tire's sidewall. The old 0.70-0.78 offsets buried their
+                // outer ends beneath the rubber from normal third-person views.
+                float rimX = center.x() + side * halfWidth * 0.95F;
                 BikeModelGeometry.Vec3 hub = new BikeModelGeometry.Vec3(hubX, hubY, hubZ);
                 BikeModelGeometry.Vec3 rim = new BikeModelGeometry.Vec3(rimX, rimY, rimZ);
                 // Keep the spokes fine, but thick enough to survive Minecraft's
