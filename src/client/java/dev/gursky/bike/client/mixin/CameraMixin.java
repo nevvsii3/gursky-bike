@@ -45,24 +45,26 @@ public abstract class CameraMixin {
         }
 
         double bikeYaw = Math.toRadians(bike.getYRot());
+        // Use the same interpolated entity position as the renderer. The raw
+        // getX/Y/Z values can still be one server tick behind the extracted
+        // render state, which previously aimed the camera 1.4 blocks below
+        // the actual bike/rider and clipped the rider out of the framebuffer.
+        Vec3 bikeRenderPosition = bike.getPosition(partialTick);
         // BikeEntity uses forward=(-sin(yaw), cos(yaw)) and right=(cos(yaw), sin(yaw)).
         // Place the smoke camera on that perpendicular/right axis so yaw=0
         // produces a true side profile instead of looking down the frame.
         double sideX = Math.cos(bikeYaw);
         double sideZ = Math.sin(bikeYaw);
-        // Move closer and slightly toward the front so the bike fills more of the
-        // diagnostic frame and the rider's hand-to-grip connection is readable.
+        // Keep a front three-quarter view: it exposes the rider's torso,
+        // both arm bends, saddle and crank area in one frame.
         double forwardX = -Math.sin(bikeYaw);
         double forwardZ = Math.cos(bikeYaw);
-        // Keep enough clearance from the rider and frame: the previous close
-        // camera clipped through the bicycle and hid the rider behind large
-        // foreground polygons in the framebuffer.
-        double cameraX = bike.getX() + sideX * 2.00D + forwardX * 1.40D;
-        double cameraY = bike.getY() + 1.65D;
-        double cameraZ = bike.getZ() + sideZ * 2.00D + forwardZ * 1.40D;
-        double targetX = bike.getX();
-        double targetY = bike.getY() + 1.05D;
-        double targetZ = bike.getZ();
+        double cameraX = bikeRenderPosition.x + sideX * 2.00D + forwardX * 1.40D;
+        double cameraY = bikeRenderPosition.y + 1.65D;
+        double cameraZ = bikeRenderPosition.z + sideZ * 2.00D + forwardZ * 1.40D;
+        double targetX = bikeRenderPosition.x;
+        double targetY = bikeRenderPosition.y + 1.05D;
+        double targetZ = bikeRenderPosition.z;
 
         double dx = targetX - cameraX;
         double dy = targetY - cameraY;
