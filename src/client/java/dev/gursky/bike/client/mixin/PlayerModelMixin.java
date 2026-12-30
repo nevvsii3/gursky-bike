@@ -552,7 +552,7 @@ public abstract class PlayerModelMixin {
         // PlayerModel is rendered from body yaw (not head/camera yaw).
         // Use the same axis here so grip/pedal targets remain in the exact
         // coordinate frame used by the visible torso and limbs.
-        double yaw = Math.toRadians(rider.getYBodyRot());
+        double yaw = Math.toRadians(rider.yBodyRot);
         double cosine = Math.cos(yaw);
         double sine = Math.sin(yaw);
         double localX = delta.x * cosine + delta.z * sine;
